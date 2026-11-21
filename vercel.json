@@ -92,8 +92,16 @@
       "destination": "/api/index.js"
     },
     {
-      "source": "/((?!assets/).*)",
+      "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/fr",
+      "destination": "/fr/index.html"
+    },
+    {
+      "source": "/((?!assets/).*)",
+      "destination": "/app-shell.html"
     }
   ]
 }

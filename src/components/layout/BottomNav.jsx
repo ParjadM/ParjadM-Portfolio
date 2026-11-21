@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { openMobileMenu } from '../../utils/mobileMenuEvents.js';
 import { LocalizedLink } from '../ui/LocalizedLink.jsx';
+import { Mail } from '../ui/Icons.jsx';
 import { stripLocalePrefix } from '../../utils/i18nRouting.js';
 import { haptic } from '../../utils/haptics.js';
 import { getAccent } from '../../utils/themeTokens.js';
@@ -25,7 +26,7 @@ export const BottomNav = React.memo(function BottomNav({ theme }) {
         { name: t('nav.Home'), path: '/', icon: HomeIcon },
         { name: t('nav.Projects'), path: '/projects', icon: ProjectsIcon },
         { name: t('nav.Explore'), path: '/explore', icon: ExploreIcon },
-        { name: t('nav.Stats'), path: '/stats', icon: StatsIcon },
+        { name: t('nav.Contact'), path: '/contact', icon: Mail },
         { name: t('nav.Menu'), action: 'menu', icon: MenuIcon },
     ];
 
@@ -80,10 +81,6 @@ const ProjectsIcon = ({ className }) => (
 
 const ExploreIcon = ({ className }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-);
-
-const StatsIcon = ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
 );
 
 const MenuIcon = ({ className }) => (

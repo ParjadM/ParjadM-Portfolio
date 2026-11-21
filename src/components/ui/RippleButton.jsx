@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { getAccent } from '../../utils/themeTokens.js';
+import { LocalizedLink } from './LocalizedLink.jsx';
 
-export const RippleButton = ({ children, onClick, className = '', theme = 'green', ...props }) => {
+export const RippleButton = ({ children, onClick, to, className = '', theme = 'green', ...props }) => {
   const [ripples, setRipples] = useState([]);
   const accent = getAccent(theme);
 
@@ -28,10 +29,12 @@ export const RippleButton = ({ children, onClick, className = '', theme = 'green
   };
 
   const gradientClass = accent.gradientBtn;
+  const Component = to ? LocalizedLink : 'button';
 
   return (
-    <button
-      className={`primary-button relative overflow-hidden transform transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg active:scale-95 ${gradientClass} ${className}`}
+    <Component
+      {...(to ? { to } : {})}
+      className={`primary-button inline-flex items-center justify-center relative overflow-hidden transform transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-lg active:scale-95 ${gradientClass} ${className}`}
       onClick={handleClick}
       {...props}
     >
@@ -52,6 +55,6 @@ export const RippleButton = ({ children, onClick, className = '', theme = 'green
       
       {/* Button Content */}
       <span className="relative z-10">{children}</span>
-    </button>
+    </Component>
   );
 };

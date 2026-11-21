@@ -14,11 +14,14 @@ export const BlogSection = ({ theme }) => {
     const { t, i18n } = useTranslation();
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [page, setPage] = useState(1);
-    const params = new URLSearchParams({ page: String(page), limit: String(GRID_PAGE_SIZE), includeFeatured: selectedCategory === 'all' ? 'true' : 'false' });
+    const params = new URLSearchParams({ page: String(page), limit: String(GRID_PAGE_SIZE) });
     if (selectedCategory !== 'all') params.set('category', selectedCategory);
     const { data, isLoading: loading, error: fetchError } = useFetchWithCache(`/api/blog?${params}`);
     const posts = Array.isArray(data?.posts) ? data.posts : [];
-    const featuredPost = selectedCategory === 'all' ? data?.featuredPost : null;
+    // The API sorts featured articles first. Give the first one the feature slot
+    // on page one while keeping it in the server's page count.
+    const featuredPost = selectedCategory === 'all' && page === 1 && posts[0]?.featured ? posts[0] : null;
+    const gridPosts = featuredPost ? posts.slice(1) : posts;
     const totalItems = data?.pagination?.totalItems ?? posts.length;
     const error = fetchError ? t('blog.error') : '';
 
@@ -78,7 +81,7 @@ export const BlogSection = ({ theme }) => {
                 </div>
                 </Reveal>
 
-                {selectedCategory === 'all' && featuredPost && (
+                {featuredPost && (
                     <Reveal className="mb-12">
                         <h3 className="text-2xl font-bold text-white mb-6 text-center">{t('blog.featured')}</h3>
                         <Link to={`/blog/${featuredPost.id}`} className="block">
@@ -115,15 +118,15 @@ export const BlogSection = ({ theme }) => {
                 )}
 
                 <div>
-                    <Reveal>
+                    {(!featuredPost || gridPosts.length > 0) && <Reveal>
                     <h3 className="text-2xl font-bold text-white mb-8 text-center">
                         {selectedCategory === 'all' ? t('blog.blogLabel') : `${categories[selectedCategory]} ${t('blog.articlesLabel')}`}
                     </h3>
-                    </Reveal>
+                    </Reveal>}
                     {error && <div className="text-center text-red-300">{error}</div>}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {loading && Array.from({ length: 6 }, (_, i) => <BlogCardSkeleton key={`skeleton-${i}`} />)}
-                        {!loading && posts.map(post => (
+                        {!loading && gridPosts.map(post => (
                             <Reveal key={post.id}>
                             <Link to={`/blog/${post.id}`} className="block">
                             <GlassCard theme={theme} className="p-0 group cursor-pointer hover:-translate-y-1 transition-transform duration-300 overflow-hidden">

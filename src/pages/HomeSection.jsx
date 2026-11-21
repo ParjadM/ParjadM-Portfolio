@@ -1,5 +1,4 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Github, Linkedin, Instagram } from '../components/ui/Icons.jsx';
 import { RippleButton } from '../components/ui/RippleButton.jsx';
 import { Reveal } from '../components/Reveal.jsx';
@@ -18,6 +17,13 @@ const SKILLS = [
   'JavaScript', 'C++', 'Java', 'SQL', 'Git',
 ];
 
+// These demos ship with the site and can be linked before the API responds.
+const BUILT_IN_PROJECTS = [
+  { key: 'algoMem', liveUrl: '/algorithm-memorizer' },
+  { key: 'cameraFx', liveUrl: '/projects/cameraFx' },
+  { key: 'qaLab', liveUrl: '/projects/qaLab' },
+];
+
 const ChevronDownIcon = (props) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
     <path d="m6 9 6 6 6-6" />
@@ -25,12 +31,15 @@ const ChevronDownIcon = (props) => (
 );
 
 export const HomeSection = ({ theme }) => {
-  const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const accent = getAccent(theme);
 
   const { data: projectsData } = useFetchWithCache('/api/projects?page=1&limit=3');
-  const featuredProjects = Array.isArray(projectsData?.projects) ? projectsData.projects : [];
+  const featuredProjects = Array.isArray(projectsData?.projects) ? projectsData.projects : BUILT_IN_PROJECTS.map(({ key, liveUrl }) => ({
+    liveUrl,
+    title: t(`explore.links.${key}.label`),
+    description: t(`explore.links.${key}.desc`),
+  }));
 
   const { data: blogData } = useFetchWithCache('/api/blog?page=1&limit=2');
   const latestPosts = Array.isArray(blogData?.posts) ? blogData.posts : [];
@@ -72,8 +81,8 @@ export const HomeSection = ({ theme }) => {
             <a href="https://www.linkedin.com/in/parjadminooei" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-200 hover:text-white hover:bg-white/15 hover:border-white/25 transition-all duration-300 hover:-translate-y-0.5"><Linkedin size={26} /></a>
             <a href="https://www.instagram.com/parjad.m/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-200 hover:text-white hover:bg-white/15 hover:border-white/25 transition-all duration-300 hover:-translate-y-0.5"><Instagram size={26} /></a>
           </div>
-          <RippleButton 
-            onClick={() => navigate('/contact')} 
+          <RippleButton
+            to="/contact"
             className="mt-10 w-full sm:w-auto px-8 py-3.5 rounded-full text-lg font-semibold shadow-lg"
             theme={theme}
           >
@@ -214,7 +223,7 @@ export const HomeSection = ({ theme }) => {
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3">{t('home.ctaTitle')}</h2>
           <p className="text-gray-300 text-base md:text-lg mb-8 max-w-xl mx-auto">{t('home.ctaSubtitle')}</p>
           <RippleButton
-            onClick={() => navigate('/contact')}
+            to="/contact"
             className="w-full sm:w-auto px-10 py-3.5 rounded-full text-lg font-semibold shadow-lg"
             theme={theme}
           >

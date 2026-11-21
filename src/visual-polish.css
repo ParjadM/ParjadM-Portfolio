@@ -12,6 +12,7 @@
 .responsive-content .primary-button:active { transform: translateY(0); }
 .responsive-content .reveal-up { transform: translateY(14px); }
 .responsive-content .reveal-visible { transform: none; }
+.prerendered-home .reveal { opacity: 1; transform: none; }
 .responsive-content .reveal { transition-duration: .35s; }
 .responsive-content .section-glow::before { opacity: .25; }
 /* Open section bands give the card grids room to stand out. */
