@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CHATBOT_OPEN_EVENT } from '../utils/chatbotEvents.js';
 import { getAccent } from '../utils/themeTokens.js';
 
@@ -15,23 +16,24 @@ const BotIcon = (props) => (
 
 export function ChatbotLauncher({ theme = 'green' }) {
   const [Chatbot, setChatbot] = useState(null);
-  const [autoOpenDetail, setAutoOpenDetail] = useState(null);
-  const loadingRef = useRef(false);
+  const { t } = useTranslation();
+  const [openRequest, setOpenRequest] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const importRef = useRef(null);
 
   const gradientClass = getAccent(theme).gradientBtn;
 
-  const loadChatbot = useCallback(async (openDetail = null) => {
-    if (Chatbot || loadingRef.current) {
-      if (openDetail) setAutoOpenDetail(openDetail);
-      return;
-    }
-    loadingRef.current = true;
+  const loadChatbot = useCallback(async (detail) => {
+    setOpenRequest(detail);
+    setLoadFailed(false);
+    if (Chatbot) return;
     try {
-      const mod = await import('./Chatbot.jsx');
-      setAutoOpenDetail(openDetail);
+      importRef.current ??= import('./Chatbot.jsx');
+      const mod = await importRef.current;
       setChatbot(() => mod.default);
-    } finally {
-      loadingRef.current = false;
+    } catch {
+      importRef.current = null;
+      setLoadFailed(true);
     }
   }, [Chatbot]);
 
@@ -41,20 +43,19 @@ export function ChatbotLauncher({ theme = 'green' }) {
     return () => window.removeEventListener(CHATBOT_OPEN_EVENT, onOpen);
   }, [loadChatbot]);
 
-  if (Chatbot) {
-    return <Chatbot theme={theme} autoOpenDetail={autoOpenDetail} />;
-  }
-
   return (
     <div className="fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 z-[9999] pointer-events-none">
+      {loadFailed && <p role="alert" className="absolute bottom-24 right-4 w-64 rounded-lg bg-gray-900 p-3 text-white sm:bottom-16 sm:right-0">{t('chatbot.loadFailed')}</p>}
       <button
         type="button"
         onClick={() => loadChatbot({})}
         className={`absolute bottom-safe-fab right-4 sm:bottom-0 sm:right-0 p-4 min-w-[56px] min-h-[56px] flex items-center justify-center rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 shadow-emerald-500/20 pointer-events-auto ${gradientClass}`}
-        aria-label="Open chat"
+        aria-label={t('chatbot.openLabel')}
+        aria-haspopup="dialog"
       >
         <BotIcon className="w-6 h-6 text-white" />
       </button>
+      {Chatbot && <Chatbot theme={theme} openRequest={openRequest} onClose={() => setOpenRequest(null)} />}
     </div>
   );
 }

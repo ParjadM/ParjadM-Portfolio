@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { getAccent } from '../../utils/themeTokens.js'
 
 const PAGE_SIZE = 12
@@ -13,10 +14,8 @@ export function Pagination({
   onChange,
   theme = 'emerald',
   className = '',
-  prevLabel = 'Previous',
-  nextLabel = 'Next',
-  pageLabel = 'Page {{page}} of {{total}}',
 }) {
+  const { t } = useTranslation()
   const totalPages = Math.max(1, Math.ceil((totalItems || 0) / pageSize))
   if (totalPages <= 1) return null
 
@@ -24,10 +23,6 @@ export function Pagination({
   const accent = accentTokens.paginationAccent
   const idle = 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10 hover:text-white'
   const active = accentTokens.paginationActive
-
-  const status = pageLabel
-    .replace('{{page}}', String(page))
-    .replace('{{total}}', String(totalPages))
 
   // Show a compact window of page numbers around the current page
   const windowSize = 5
@@ -40,16 +35,16 @@ export function Pagination({
   return (
     <nav
       className={`mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 ${className}`}
-      aria-label="Pagination"
+      aria-label={t('pagination.label')}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex max-w-full flex-wrap justify-center items-center gap-2">
         <button
           type="button"
           onClick={() => onChange(Math.max(1, page - 1))}
           disabled={page <= 1}
           className={`px-3 py-2 text-sm rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${idle}`}
         >
-          {prevLabel}
+          {t('pagination.prev')}
         </button>
         {pages.map((n) => (
           <button
@@ -57,6 +52,7 @@ export function Pagination({
             type="button"
             onClick={() => onChange(n)}
             aria-current={n === page ? 'page' : undefined}
+            aria-label={t('pagination.page', { page: n })}
             className={`min-w-[2.25rem] px-2.5 py-2 text-sm rounded-lg border transition-colors ${
               n === page ? active : idle
             }`}
@@ -70,11 +66,11 @@ export function Pagination({
           disabled={page >= totalPages}
           className={`px-3 py-2 text-sm rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${accent}`}
         >
-          {nextLabel}
+          {t('pagination.next')}
         </button>
       </div>
       <p className="text-xs text-gray-400" aria-live="polite">
-        {status}
+        {t('pagination.status', { page, total: totalPages })}
       </p>
     </nav>
   )

@@ -1,21 +1,17 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { localizePath, stripLocalePrefix } from '../../utils/i18nRouting.js';
+import { getLocaleFromPath, localizePath } from '../../utils/i18nRouting.js';
 
 export const LanguageSwitcher = ({ onLanguageChange }) => {
-  const { i18n, t } = useTranslation();
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const current = i18n.language?.startsWith('fr') ? 'fr' : 'en';
+  const current = getLocaleFromPath(location.pathname);
 
   const changeLanguage = (lng) => {
     if (lng === current) return;
-    const stripped = stripLocalePrefix(location.pathname);
-    const search = location.search || '';
-    const hash = location.hash || '';
-    const newPath = `${localizePath(stripped, lng)}${search}${hash}`;
-    i18n.changeLanguage(lng);
+    const newPath = `${localizePath(location.pathname, lng)}${location.search}${location.hash}`;
     navigate(newPath, { replace: true });
     onLanguageChange?.(lng === 'fr' ? t('language.toastFr') : t('language.toastEn'));
   };
@@ -28,6 +24,8 @@ export const LanguageSwitcher = ({ onLanguageChange }) => {
     >
       <button
         type="button"
+        lang="en"
+        aria-label={t('language.english')}
         onClick={() => changeLanguage('en')}
         aria-pressed={current === 'en'}
         className={`px-2.5 py-1.5 min-h-[36px] min-w-[36px] rounded-full transition-colors ${
@@ -38,6 +36,8 @@ export const LanguageSwitcher = ({ onLanguageChange }) => {
       </button>
       <button
         type="button"
+        lang="fr"
+        aria-label={t('language.french')}
         onClick={() => changeLanguage('fr')}
         aria-pressed={current === 'fr'}
         className={`px-2.5 py-1.5 min-h-[36px] min-w-[36px] rounded-full transition-colors ${

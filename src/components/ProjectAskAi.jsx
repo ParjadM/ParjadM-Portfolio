@@ -1,8 +1,10 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { openChatbot, buildProjectPageContext } from '../utils/chatbotEvents.js';
 import { getAccent } from '../utils/themeTokens.js';
 
 export function ProjectAskAi({ project, theme = 'green' }) {
+  const { t } = useTranslation();
   const accentTokens = getAccent(theme);
   const accent = `${accentTokens.text300} ${accentTokens.btnIdle}`;
 
@@ -10,7 +12,7 @@ export function ProjectAskAi({ project, theme = 'green' }) {
     e.preventDefault();
     e.stopPropagation();
     openChatbot({
-      message: `Tell me about the ${project.title} project — what it does and what tech it uses.`,
+      message: t('chatbot.projectQuestion', { title: project.title }),
       pageContext: buildProjectPageContext(project),
       autoSend: true,
     });
@@ -21,9 +23,9 @@ export function ProjectAskAi({ project, theme = 'green' }) {
       type="button"
       onClick={handleClick}
       className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors ${accent}`}
-      aria-label={`Ask AI about ${project.title}`}
+      aria-label={t('chatbot.askProjectLabel', { title: project.title })}
     >
-      Ask AI
+      {t('chatbot.askProject')}
     </button>
   );
 }

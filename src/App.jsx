@@ -30,10 +30,10 @@ function App() {
     // Load preferences on mount — apply today's EST default unless user picked today
     useEffect(() => {
         syncThemeForToday();
-        const savedCursorTheme = localStorage.getItem('portfolio_cursor_theme_id');
-        if (savedCursorTheme) {
-            setCursorThemeId(savedCursorTheme);
-        }
+        try {
+            const savedCursorTheme = localStorage.getItem('portfolio_cursor_theme_id');
+            if (savedCursorTheme) setCursorThemeId(savedCursorTheme);
+        } catch { /* Storage is optional for cursor preferences. */ }
     }, [syncThemeForToday]);
 
     // Force the new daily default at EST midnight and when the tab returns on a new day
@@ -76,7 +76,7 @@ function App() {
 
     const updateCursorTheme = (newCursorThemeId) => {
         setCursorThemeId(newCursorThemeId);
-        localStorage.setItem('portfolio_cursor_theme_id', newCursorThemeId);
+        try { localStorage.setItem('portfolio_cursor_theme_id', newCursorThemeId); } catch {}
     };
 
     return (

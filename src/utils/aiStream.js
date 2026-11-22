@@ -6,13 +6,14 @@ export async function consumeAiChatStream(response, { onMeta, onToken }) {
     if (!response.ok) {
       throw new Error(data.error || 'Stream request failed')
     }
+    if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('Empty chat reply')
     onMeta?.({ source: data.source || 'gemini' })
-    onToken?.(data.reply || '')
-    return { fullText: data.reply || '', source: data.source || 'gemini' }
+    onToken?.(data.reply)
+    return { fullText: data.reply, source: data.source || 'gemini' }
   }
 
-  if (!response.body) {
-    throw new Error('Streaming not supported in this browser')
+  if (!response.ok || !response.body || !contentType.includes('text/event-stream')) {
+    throw new Error('Invalid chat response')
   }
 
   const reader = response.body.getReader()
@@ -54,28 +55,31 @@ export async function consumeAiChatStream(response, { onMeta, onToken }) {
     }
   }
 
-  while (true) {
-    const { done, value } = await reader.read()
-    if (done) break
-    buffer += decoder.decode(value, { stream: true })
-    const blocks = buffer.split('\n\n')
-    buffer = blocks.pop() || ''
-    for (const block of blocks) {
-      if (block.trim()) processEventBlock(block)
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      const blocks = buffer.split(/\r?\n\r?\n/)
+      buffer = blocks.pop() || ''
+      for (const block of blocks) processEventBlock(block)
     }
+    processEventBlock(buffer + decoder.decode())
+    if (!fullText.trim()) throw new Error('Empty chat reply')
+    return { fullText, source }
+  } catch (error) {
+    await reader.cancel().catch(() => {})
+    throw error
+  } finally {
+    reader.releaseLock()
   }
-
-  if (buffer.trim()) {
-    processEventBlock(buffer)
-  }
-
-  return { fullText, source }
 }
 
-export async function sendChatStream(payload) {
+export async function sendChatStream(payload, signal) {
   return fetch('/api/ai/chat/stream', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+    signal,
   })
 }

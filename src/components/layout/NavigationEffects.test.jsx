@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import i18n from 'i18next';
@@ -62,10 +62,12 @@ describe('NavigationEffects', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
   it('focuses main content and resets scroll on push navigation', async () => {
+    vi.useFakeTimers();
     render(
       <I18nextProvider i18n={testI18n}>
         <MemoryRouter initialEntries={['/']}>
@@ -73,12 +75,29 @@ describe('NavigationEffects', () => {
         </MemoryRouter>
       </I18nextProvider>,
     );
-    screen.getByText('Go about').click();
-    await waitFor(() => {
-      expect(document.activeElement).toBe(document.getElementById('main-content'));
-    });
+    const goAbout = screen.getByText('Go about');
+    fireEvent.click(goAbout);
+    await act(() => vi.advanceTimersByTimeAsync(60));
+    expect(document.activeElement).toBe(document.getElementById('main-content'));
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
     expect(screen.getByText(/Navigated to About/i)).toBeTruthy();
+    goAbout.focus();
+    await act(() => vi.advanceTimersByTimeAsync(600));
+    expect(goAbout).toHaveFocus();
+  });
+
+  it('focuses a fragment containing a literal percent and keeps its link tabbable', async () => {
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <MemoryRouter initialEntries={['/#100%']}>
+          <a id="100%" href="/about" ref={(node) => { if (node) node.scrollIntoView = vi.fn(); }}>Details</a>
+          <NavigationEffects />
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+    const link = screen.getByRole('link', { name: 'Details' });
+    await waitFor(() => expect(link).toHaveFocus());
+    expect(link.tabIndex).toBe(0);
   });
 
   it('does not steal focus on locale-only path changes', async () => {

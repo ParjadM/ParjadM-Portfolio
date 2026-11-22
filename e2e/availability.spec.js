@@ -1,5 +1,20 @@
 import { test, expect } from '@playwright/test'
 
+test('homepage works with storage blocked and links to the featured demo', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() { throw new DOMException('Storage is blocked', 'SecurityError') },
+    })
+  })
+  await page.route('**/api/projects?*', route => route.fulfill({
+    json: { projects: [{ id: 'demo', title: 'External demo', liveUrl: 'https://example.org/demo' }] },
+  }))
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'External demo' })).toHaveAttribute('href', 'https://example.org/demo')
+  await page.getByRole('button', { name: 'Open AI assistant' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+})
+
 test('visitor badge recovers from an outage without showing cached zero', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('cachedVisitors', '0'))
   let attempts = 0
@@ -26,6 +41,8 @@ for (const type of ['projects', 'blog']) {
         : { json: { [type === 'blog' ? 'posts' : 'projects']: [item], pagination: { page: 1, totalPages: 1, totalItems: 1 }, featuredPost: null } })
     })
     await page.goto(`/${type}`)
+    await expect(page.getByRole('alert')).toContainText(type === 'projects' ? 'Failed to load projects' : 'Failed to load posts')
+    await expect(page.getByText(type === 'projects' ? 'No projects yet.' : 'No articles found.')).toHaveCount(0)
     await expect(page.getByText(`Recovered ${type}`, { exact: true }).first()).toBeVisible({ timeout: 20000 })
     expect(attempts).toBeGreaterThanOrEqual(2)
   })

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Github } from '../components/ui/Icons.jsx';
 import { GlassCard } from '../components/ui/GlassCard.jsx';
 import { Reveal } from '../components/Reveal.jsx';
@@ -27,6 +27,7 @@ function isInternalAppPath(url) {
 export const ProjectsSection = ({ theme }) => {
     const { t } = useTranslation();
     const [page, setPage] = useState(1);
+    const titleRef = useRef(null);
     const listUrl = `/api/projects?page=${page}&limit=${GRID_PAGE_SIZE}`;
     const { data, isLoading: loading, error: fetchError } = useFetchWithCache(listUrl);
     const projects = Array.isArray(data?.projects) ? data.projects : [];
@@ -55,9 +56,10 @@ export const ProjectsSection = ({ theme }) => {
                 descriptionKey="seo.projectsDesc"
             />
             <Reveal>
-            <h2 className="text-4xl font-bold text-white mb-8 md:mb-12 text-center">{t('projects.title')}</h2>
+            <h1 ref={titleRef} tabIndex={-1} className="scroll-mt-28 text-4xl font-bold text-white mb-8 md:mb-12 text-center">{t('projects.title')}</h1>
             </Reveal>
-            {error && <div className="text-red-300 mb-4">{error}</div>}
+            {!loading && error && <div role="alert" className="text-red-300 mb-4">{error}</div>}
+            {loading && <p role="status" className="sr-only">{t('projects.loading')}</p>}
             <div className="container mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {loading && Array.from({ length: 6 }, (_, i) => <ProjectCardSkeleton key={`skeleton-${i}`} />)}
@@ -82,7 +84,7 @@ export const ProjectsSection = ({ theme }) => {
                         </div>
                         
                         <div className="p-6 flex flex-col flex-grow">
-                        <h3 className="text-2xl font-bold text-white mb-2">{project.title}</h3>
+                        <h2 className="text-2xl font-bold text-white mb-2">{project.title}</h2>
                         <div className="flex flex-wrap gap-2 mb-4 min-h-[1.75rem]">
                             {(project.tags || []).slice(0, 3).map(tag => <span key={tag} className={`${tagClasses} text-xs font-semibold px-2.5 py-1 rounded-full`}>{tag}</span>)}
                         </div>
@@ -90,18 +92,18 @@ export const ProjectsSection = ({ theme }) => {
                         <div className="project-actions flex flex-wrap items-center justify-between mt-auto gap-3">
                           <ProjectAskAi project={project} theme={theme} />
                           <div className="flex flex-wrap gap-2">
-                           {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="project-link" aria-label={`${project.title} on GitHub`}><Github size={18} /><span>{t('projects.sourceCode')}</span></a>}
+                           {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="project-link" aria-label={`${t('projects.sourceCode')} — ${project.title} (GitHub)`}><Github size={18} /><span>{t('projects.sourceCode')}</span></a>}
                            {project.liveUrl && (
                              isInternalAppPath(project.liveUrl) ? (
                                <LocalizedLink
                                  to={project.liveUrl}
                                  className="project-link"
-                                 aria-label={`Open ${project.title}`}
+                                 aria-label={`${t('projects.liveDemo')} — ${project.title}`}
                                >
                                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>{t('projects.liveDemo')}</span>
                                </LocalizedLink>
                              ) : (
-                               <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="project-link" aria-label={`${project.title} live demo`}>
+                               <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="project-link project-link-demo" aria-label={`${t('projects.liveDemo')} — ${project.title}`}>
                                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>{t('projects.liveDemo')}</span>
                                </a>
                              )
@@ -112,8 +114,8 @@ export const ProjectsSection = ({ theme }) => {
                     </GlassCard>
                     </Reveal>
                 ))}
-                {!loading && projects.length === 0 && (
-                    <div className="col-span-full text-center text-gray-400">{t('projects.empty')}</div>
+                {!loading && !error && projects.length === 0 && (
+                    <div role="status" className="col-span-full text-center text-gray-400">{t('projects.empty')}</div>
                 )}
                 </div>
                 {!loading && totalItems > 0 && (
@@ -121,11 +123,11 @@ export const ProjectsSection = ({ theme }) => {
                     page={page}
                     totalItems={totalItems}
                     pageSize={GRID_PAGE_SIZE}
-                    onChange={setPage}
+                    onChange={nextPage => {
+                      setPage(nextPage);
+                      titleRef.current?.focus();
+                    }}
                     theme={theme}
-                    prevLabel={t('pagination.prev')}
-                    nextLabel={t('pagination.next')}
-                    pageLabel={t('pagination.status')}
                   />
                 )}
             </div>

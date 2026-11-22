@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { useSwipeDown } from './useSwipeDown.js';
 
 const Swipeable = ({ onSwipeDown, threshold }) => {
-    const handlers = useSwipeDown(onSwipeDown, threshold);
-    return <div data-testid="panel" {...handlers} />;
+    const scrollRef = useRef(null);
+    const handlers = useSwipeDown(onSwipeDown, threshold, scrollRef);
+    return <div data-testid="panel" {...handlers}><div ref={scrollRef} data-testid="content" /></div>;
 };
 
 const touch = (y) => ({ touches: [{ clientY: y }] });
@@ -32,6 +33,21 @@ describe('useSwipeDown', () => {
         fireEvent.touchStart(panel, touch(300));
         fireEvent.touchMove(panel, touch(100));
         expect(onSwipeDown).not.toHaveBeenCalled();
+    });
+
+    it('lets a downward swipe scroll back through menu content', () => {
+        const onSwipeDown = vi.fn();
+        const { getByTestId } = render(<Swipeable onSwipeDown={onSwipeDown} />);
+        const content = getByTestId('content');
+        content.scrollTop = 120;
+        fireEvent.touchStart(content, touch(100));
+        content.scrollTop = 0;
+        fireEvent.touchMove(content, touch(250));
+        expect(onSwipeDown).not.toHaveBeenCalled();
+        fireEvent.touchEnd(content);
+        fireEvent.touchStart(content, touch(100));
+        fireEvent.touchMove(content, touch(250));
+        expect(onSwipeDown).toHaveBeenCalledOnce();
     });
 
     it('resets between gestures', () => {

@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { GlassCard } from '../components/ui/GlassCard.jsx';
 import { MarkdownContent } from '../components/ui/MarkdownContent.jsx';
 import { ArticleSkeleton } from '../components/ui/Skeleton.jsx';
@@ -9,7 +9,6 @@ import { setActivePageContext, clearActivePageContext, buildBlogPageContext } fr
 import { BlogAiExplain } from '../components/BlogAiExplain.jsx';
 import { readingTimeMinutes } from '../utils/readingTime.js';
 import { formatDate } from '../utils/formatDate.js';
-import { extractHeadings } from '../utils/extractHeadings.js';
 import { LocalizedLink } from '../components/ui/LocalizedLink.jsx';
 import { BlogTableOfContents } from '../components/blog/BlogTableOfContents.jsx';
 import { BlogComments } from '../components/blog/BlogComments.jsx';
@@ -20,7 +19,7 @@ import { getAccent } from '../utils/themeTokens.js';
 export const BlogPostPage = ({ theme }) => {
     const { t, i18n } = useTranslation();
     const { id } = useParams();
-    const navigate = useNavigate();
+    const [headings, setHeadings] = useState([]);
 
     const { data, isLoading: loading, errorStatus } = useFetchWithCache(`/api/blog/${id}`);
     const post = data?.post;
@@ -37,6 +36,7 @@ export const BlogPostPage = ({ theme }) => {
         return (
             <section className="min-h-screen py-32 px-4">
                 <SEO titleKey="blog.seoTitle" descriptionKey="blog.seoDesc" noindex canonicalPath={`/blog/${id}`} englishOnly />
+                <p role="status" className="sr-only">{t('blog.loading')}</p>
                 <ArticleSkeleton />
             </section>
         );
@@ -48,8 +48,8 @@ export const BlogPostPage = ({ theme }) => {
                 <SEO titleKey="seo.notFoundTitle" descriptionKey="seo.notFoundDesc" noindex canonicalPath={`/blog/${id}`} englishOnly />
                 <div className="container mx-auto max-w-3xl text-center">
                     <GlassCard className="p-8">
-                        <h2 className="text-2xl font-bold text-white mb-4">{t(errorStatus === 404 ? 'blog.notFound' : 'blog.error')}</h2>
-                        <button type="button" onClick={() => navigate('/blog', { replace: true })} className="text-emerald-400 hover:underline">{t('blog.backToBlog').replace('← ', '')}</button>
+                        <h1 className="text-2xl font-bold text-white mb-4">{t(errorStatus === 404 ? 'blog.notFound' : 'blog.error')}</h1>
+                        <LocalizedLink to="/blog" replace className="text-emerald-400 hover:underline">{t('blog.backToBlog')}</LocalizedLink>
                     </GlassCard>
                 </div>
             </section>
@@ -59,7 +59,6 @@ export const BlogPostPage = ({ theme }) => {
     const accent = getAccent(theme);
     const tagColor = accent.tag;
     const ogImage = `${SITE_URL}/api/og/${post.id || id}`;
-    const headings = extractHeadings(post.content);
     const readMins = readingTimeMinutes(post.content);
 
     const jsonLd = [
@@ -100,7 +99,7 @@ export const BlogPostPage = ({ theme }) => {
             />
             <div className="container mx-auto max-w-5xl">
                 <div className="mb-6">
-                    <button type="button" onClick={() => navigate('/blog', { replace: true })} className="text-gray-300 hover:text-white">{t('blog.backToBlog')}</button>
+                    <LocalizedLink to="/blog" replace className="text-gray-300 hover:text-white">{t('blog.backToBlog')}</LocalizedLink>
                 </div>
 
                 <div className="lg:grid lg:grid-cols-[minmax(0,200px)_1fr] lg:gap-10">
@@ -123,10 +122,10 @@ export const BlogPostPage = ({ theme }) => {
                                     />
                                 </div>
                             )}
-                            <h1 className="text-3xl font-bold text-white mb-6">{post.title}</h1>
+                            <h1 lang="en" className="text-3xl font-bold text-white mb-6">{post.title}</h1>
                             <BlogTableOfContents headings={headings} theme={theme} mode="mobile" />
                             <BlogAiExplain postId={post.id || id} theme={theme} />
-                            <MarkdownContent content={post.content} withHeadingIds />
+                            <MarkdownContent lang="en" content={post.content} onHeadings={setHeadings} />
                         </article>
 
                         <BlogComments postId={post.id || id} />
@@ -141,10 +140,10 @@ export const BlogPostPage = ({ theme }) => {
                                                 <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold mb-3 ${tagColor}`}>
                                                     {p.category || 'personal'}
                                                 </span>
-                                                <h3 className="text-sm font-bold text-white mb-2 group-hover:text-gray-200 transition-colors line-clamp-2">
+                                                <h3 lang="en" className="text-sm font-bold text-white mb-2 group-hover:text-gray-200 transition-colors line-clamp-2">
                                                     {p.title}
                                                 </h3>
-                                                <p className="text-gray-400 text-xs line-clamp-3">{p.excerpt}</p>
+                                                <p lang="en" className="text-gray-400 text-xs line-clamp-3">{p.excerpt}</p>
                                             </GlassCard>
                                         </LocalizedLink>
                                     ))}

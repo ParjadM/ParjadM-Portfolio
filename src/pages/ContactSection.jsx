@@ -22,6 +22,7 @@ export const ContactSection = ({ theme }) => {
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
+        setSubmitStatus('');
         setFormData(prev => ({
             ...prev,
             [name]: value
@@ -39,16 +40,15 @@ export const ContactSection = ({ theme }) => {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
             });
-            if (!res.ok) {
+            if (!res.ok || (await res.json())?.ok !== true) {
                 throw new Error('Failed to send');
             }
             setSubmitStatus('success');
             setFormData({ name: '', email: '', subject: '', message: '', company: '' });
-        } catch (err) {
+        } catch {
             setSubmitStatus('error');
         } finally {
             setIsSubmitting(false);
-            setTimeout(() => setSubmitStatus(''), 3000);
         }
     };
 
@@ -89,7 +89,7 @@ export const ContactSection = ({ theme }) => {
                 {/* Header */}
                 <Reveal>
                 <div className="text-center mb-10 md:mb-16">
-                    <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">{t('contact.title')}</h2>
+                    <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">{t('contact.title')}</h1>
                     <p className="text-gray-300 max-w-2xl mx-auto text-lg">
                         {t('contact.subtitle')}
                     </p>
@@ -100,13 +100,13 @@ export const ContactSection = ({ theme }) => {
                     {/* Contact Form */}
                     <Reveal>
                     <GlassCard className="p-6 md:p-8">
-                        <h3 className="text-2xl font-bold text-white mb-6">{t('contact.form.title')}</h3>
+                        <h2 className="text-2xl font-bold text-white mb-6">{t('contact.form.title')}</h2>
                         <form onSubmit={handleSubmit} className="space-y-6 mobile-input">
                             {/* Honeypot field */}
                             <div className="hidden" aria-hidden="true">
                                 <label>
                                     Company
-                                    <input name="company" tabIndex={-1} autoComplete="off" onChange={(e)=>setFormData(prev=>({...prev, company: e.target.value}))} />
+                                    <input name="company" tabIndex={-1} autoComplete="off" value={formData.company} onChange={handleInputChange} />
                                 </label>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -119,11 +119,12 @@ export const ContactSection = ({ theme }) => {
                                         id="name"
                                         name="name"
                                         value={formData.name}
+                                        readOnly={isSubmitting}
                                         onChange={handleInputChange}
                                         required
                                         autoComplete="name"
                                         inputMode="text"
-                                        className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-white/40 focus:bg-white/10 transition-all duration-300"
+                                        className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:border-white/40 focus:bg-white/10 transition-all duration-300"
                                         placeholder={t('contact.form.namePlaceholder')}
                                     />
                                 </div>
@@ -136,11 +137,12 @@ export const ContactSection = ({ theme }) => {
                                         id="email"
                                         name="email"
                                         value={formData.email}
+                                        readOnly={isSubmitting}
                                         onChange={handleInputChange}
                                         required
                                         autoComplete="email"
                                         inputMode="email"
-                                        className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-white/40 focus:bg-white/10 transition-all duration-300"
+                                        className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:border-white/40 focus:bg-white/10 transition-all duration-300"
                                         placeholder={t('contact.form.emailPlaceholder')}
                                     />
                                 </div>
@@ -155,10 +157,11 @@ export const ContactSection = ({ theme }) => {
                                     id="subject"
                                     name="subject"
                                     value={formData.subject}
+                                    readOnly={isSubmitting}
                                     onChange={handleInputChange}
                                     required
                                     autoComplete="off"
-                                    className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-white/40 focus:bg-white/10 transition-all duration-300"
+                                    className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:border-white/40 focus:bg-white/10 transition-all duration-300"
                                     placeholder={t('contact.form.subjectPlaceholder')}
                                 />
                             </div>
@@ -171,10 +174,11 @@ export const ContactSection = ({ theme }) => {
                                     id="message"
                                     name="message"
                                     value={formData.message}
+                                    readOnly={isSubmitting}
                                     onChange={handleInputChange}
                                     required
                                     rows={6}
-                                    className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-white/40 focus:bg-white/10 transition-all duration-300 resize-none"
+                                    className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:border-white/40 focus:bg-white/10 transition-all duration-300 resize-y"
                                     placeholder={t('contact.form.messagePlaceholder')}
                                 />
                             </div>
@@ -194,13 +198,11 @@ export const ContactSection = ({ theme }) => {
                                 )}
                             </button>
                             
-                            {submitStatus === 'success' && (
-                                <div className="p-4 bg-green-500/20 border border-green-500/30 rounded-lg text-green-300 text-center">
-                                    {t('contact.form.success')}
-                                </div>
-                            )}
+                            <div role="status" className={submitStatus === 'success' ? 'p-4 bg-green-500/20 border border-green-500/30 rounded-lg text-green-300 text-center' : 'sr-only'}>
+                                {isSubmitting ? t('contact.form.sending') : submitStatus === 'success' && t('contact.form.success')}
+                            </div>
                             {submitStatus === 'error' && (
-                                <div className="p-4 bg-red-500/20 border border-red-500/30 rounded-lg text-red-300 text-center">
+                                <div role="alert" className="p-4 bg-red-500/20 border border-red-500/30 rounded-lg text-red-300 text-center">
                                     {t('contact.form.error')}
                                 </div>
                             )}
@@ -212,7 +214,7 @@ export const ContactSection = ({ theme }) => {
                     <div className="space-y-6 md:space-y-8">
                         <Reveal>
                         <GlassCard className="p-6 md:p-8">
-                            <h3 className="text-2xl font-bold text-white mb-6">{t('contact.info.title')}</h3>
+                            <h2 className="text-2xl font-bold text-white mb-6">{t('contact.info.title')}</h2>
                             <div className="space-y-6">
                                 {contactMethods.map((method, index) => (
                                     <a
@@ -222,13 +224,13 @@ export const ContactSection = ({ theme }) => {
                                         rel={method.href.startsWith('http') ? 'noopener noreferrer' : ''}
                                         className="flex items-center p-4 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 hover:border-white/20 transition-all duration-300 group"
                                     >
-                                        <div className={`shrink-0 p-3 rounded-lg bg-white/10 group-hover:bg-white/20 transition-all duration-300 ${accent.text}`}>
+                                        <div aria-hidden="true" className={`shrink-0 p-3 rounded-lg bg-white/10 group-hover:bg-white/20 transition-all duration-300 ${accent.text}`}>
                                             {method.icon}
                                         </div>
                                         <div className="ml-4 flex-1 min-w-0">
-                                            <h4 className="font-semibold text-white group-hover:text-white transition-colors duration-300">
+                                            <h3 className="font-semibold text-white group-hover:text-white transition-colors duration-300">
                                                 {method.title}
-                                            </h4>
+                                            </h3>
                                             <p className="text-sm text-gray-400 group-hover:text-gray-300 transition-colors duration-300">
                                                 {method.description}
                                             </p>
@@ -245,7 +247,7 @@ export const ContactSection = ({ theme }) => {
                         <Reveal>
                         <GlassCard className="p-6 md:p-8 overflow-hidden relative">
                             <div className="relative z-10">
-                                <h3 className="text-2xl font-bold text-white mb-4">{t('contact.info.availability')}</h3>
+                                <h2 className="text-2xl font-bold text-white mb-4">{t('contact.info.availability')}</h2>
                                 <div className="flex items-center space-x-4">
                                     <div className="relative">
                                         <div className={`w-4 h-4 rounded-full ${accent.bgPing} animate-ping absolute`}></div>

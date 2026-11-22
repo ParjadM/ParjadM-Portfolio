@@ -7,11 +7,15 @@ import { isFullscreenPath, stripLocalePrefix } from '../../utils/i18nRouting.js'
 const scrollPositions = new Map();
 
 function focusHashTarget(hash) {
-  const id = decodeURIComponent(String(hash || '').replace(/^#/, ''));
-  if (!id) return false;
+  let id = hash.slice(1);
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    // A literal percent sign is valid in an element ID.
+  }
   const el = document.getElementById(id);
   if (!el) return false;
-  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+  if (el.tabIndex < 0 && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
   el.scrollIntoView({ block: 'start' });
   try {
     el.focus({ preventScroll: true });
@@ -31,15 +35,29 @@ function focusMain() {
   }
 }
 
-function runAfterLazyPaint(fn) {
-  const timers = [];
-  requestAnimationFrame(() => {
-    requestAnimationFrame(fn);
-  });
-  timers.push(setTimeout(fn, 50));
-  timers.push(setTimeout(fn, 200));
-  timers.push(setTimeout(fn, 500));
-  return () => timers.forEach(clearTimeout);
+function runAfterLazyPaint(restore, fallback) {
+  // Lazy routes can mount after the navigation. Stop retrying as soon as
+  // the destination is ready or the visitor starts interacting with it.
+  const events = ['keydown', 'pointerdown', 'wheel', 'touchstart'];
+  const tryRestore = () => {
+    if (restore()) cancel();
+  };
+  const frame = requestAnimationFrame(tryRestore);
+  const timers = [
+    setTimeout(tryRestore, 50),
+    setTimeout(tryRestore, 200),
+    setTimeout(() => {
+      if (!restore()) fallback?.();
+      cancel();
+    }, 500),
+  ];
+  function cancel() {
+    cancelAnimationFrame(frame);
+    timers.forEach(clearTimeout);
+    events.forEach(event => window.removeEventListener(event, cancel, true));
+  }
+  events.forEach(event => window.addEventListener(event, cancel, { capture: true, passive: true }));
+  return cancel;
 }
 
 /**
@@ -48,10 +66,9 @@ function runAfterLazyPaint(fn) {
 export function NavigationEffects() {
   const location = useLocation();
   const navigationType = useNavigationType();
-  const { t } = useTranslation();
+  const { i18n } = useTranslation();
   const [announcement, setAnnouncement] = useState('');
-  const isInitialLoad = useRef(true);
-  const prevPathname = useRef(location.pathname);
+  const previousLocation = useRef(location);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
@@ -75,57 +92,49 @@ export function NavigationEffects() {
     const key = location.key || pathname;
     const stripped = stripLocalePrefix(pathname) || '/';
     const fullscreen = isFullscreenPath(pathname);
-    const prev = prevPathname.current;
-    const localeOnly =
-      stripLocalePrefix(prev) === stripped &&
-      prev !== pathname;
-
-    if (isInitialLoad.current) {
-      isInitialLoad.current = false;
-      prevPathname.current = pathname;
+    const prev = previousLocation.current;
+    previousLocation.current = location;
+    if (prev === location) {
       if (hash) {
         return runAfterLazyPaint(() => focusHashTarget(hash));
       }
       return undefined;
     }
 
+    const localeOnly = stripLocalePrefix(prev.pathname) === stripped && prev.pathname !== pathname;
     if (localeOnly && !hash) {
-      prevPathname.current = pathname;
       return undefined;
     }
 
     const routeMeta = getRouteMeta(stripped);
     const title = routeMeta?.titleKey
-      ? t(routeMeta.titleKey)
+      ? i18n.t(routeMeta.titleKey)
       : (document.title || stripped);
-    setAnnouncement(t('a11y.routeAnnouncement', { title }));
-
-    let cancelPaint = () => {};
+    setAnnouncement(i18n.t('a11y.routeAnnouncement', { title }));
 
     if (navigationType === 'POP') {
       const y = scrollPositions.get(key) ?? 0;
-      cancelPaint = runAfterLazyPaint(() => {
-        if (hash && focusHashTarget(hash)) return;
+      const restoreScroll = () => {
         window.scrollTo(0, y);
-      });
-    } else if (hash) {
-      cancelPaint = runAfterLazyPaint(() => {
-        if (!focusHashTarget(hash) && !fullscreen) {
-          window.scrollTo(0, 0);
-          focusMain();
-        }
-      });
-    } else if (!fullscreen) {
-      window.scrollTo(0, 0);
-      cancelPaint = runAfterLazyPaint(() => {
-        window.scrollTo(0, 0);
-        focusMain();
-      });
+        return Math.abs(window.scrollY - y) < 1;
+      };
+      return hash ? runAfterLazyPaint(() => focusHashTarget(hash), restoreScroll)
+        : runAfterLazyPaint(restoreScroll);
     }
 
-    prevPathname.current = pathname;
-    return cancelPaint;
-  }, [location.pathname, location.hash, location.key, navigationType, t]);
+    const moveToMain = () => {
+      window.scrollTo(0, 0);
+      focusMain();
+      return true;
+    };
+    if (hash) {
+      return runAfterLazyPaint(() => focusHashTarget(hash), fullscreen ? undefined : moveToMain);
+    }
+    if (!fullscreen && prev.pathname !== pathname) {
+      return runAfterLazyPaint(moveToMain);
+    }
+    return undefined;
+  }, [location, navigationType, i18n]);
 
   return (
     <div className="sr-only" aria-live="polite" aria-atomic="true">

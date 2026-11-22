@@ -105,7 +105,7 @@ export async function resolveAiPipeline({
     ? { version: '0', text: '' }
     : await getKnowledgeContext(knowledgeKey || 'global', resolvedMessage)
   const contextSlug = buildContextSlug(pageContext, context)
-  const cacheKey = buildCacheKey(feature, resolvedMessage, contextSlug, knowledge.version)
+  const cacheKey = buildCacheKey(feature, resolvedMessage, contextSlug, knowledge.version, locale)
 
   if (!skipCache) {
     const cached = await getCached(cacheKey, responseFormat === 'json')

@@ -55,7 +55,8 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
         if (setIsMobileMenuOpen) setIsMobileMenuOpen(false);
     };
 
-    const menuSwipeHandlers = useSwipeDown(() => setIsMobileMenuOpen?.(false));
+    const menuScrollRef = useRef(null);
+    const menuSwipeHandlers = useSwipeDown(() => setIsMobileMenuOpen?.(false), 80, menuScrollRef);
     const menuTrapRef = useFocusTrap(isMobileMenuOpen, () => setIsMobileMenuOpen?.(false));
 
     const isActive = (path) => stripLocalePrefix(location.pathname) === path;
@@ -251,64 +252,70 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
             id={paletteMenuId}
             role="menu"
             aria-label={t('a11y.themeMenu')}
-            className="fixed z-[9999] w-60 rounded-xl bg-gray-900 border border-gray-700 shadow-2xl overflow-hidden"
-            style={{ top: paletteRect.top, left: paletteRect.left }}
+            className="fixed z-[9999] w-60 rounded-xl bg-gray-900 border border-gray-700 shadow-2xl overflow-y-auto overscroll-contain"
+            style={{ top: paletteRect.top, left: paletteRect.left, maxHeight: `calc(100dvh - ${paletteRect.top + 8}px)` }}
         >
-            <div className="px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">{t('a11y.themes')}</div>
-            <div className="px-3 pb-2 text-[11px] text-gray-400 tabular-nums">
-                {t('a11y.themeDefaultCountdown', { time: themeCountdown, tz: THEME_TIME_ZONE_LABEL })}
+            <div role="group" aria-label={t('a11y.themes')}>
+                <div className="px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">{t('a11y.themes')}</div>
+                <div className="px-3 pb-2 text-[11px] text-gray-400 tabular-nums">
+                    {t('a11y.themeDefaultCountdown', { time: themeCountdown, tz: THEME_TIME_ZONE_LABEL })}
+                </div>
+                {Object.values(THEMES).map((themeOption) => {
+                    const isSelected = currentThemeId === themeOption.id;
+                    const isToday = themeOption.id === dailyDefaultThemeId;
+                    const isNext = themeOption.id === nextDailyThemeId;
+                    return (
+                    <button
+                        key={themeOption.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={isSelected}
+                        onClick={() => {
+                            setThemeId(themeOption.id);
+                            setIsPaletteOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm transition-colors flex items-center justify-between gap-2 ${
+                            isSelected
+                                ? accent.menuActive
+                                : isNext
+                                  ? `text-gray-100 bg-white/5 border-l-2 ${accent.borderSolid}`
+                                  : 'text-gray-300 hover:bg-gray-800'
+                        }`}
+                    >
+                        <span className="min-w-0 truncate">{themeOption.name}</span>
+                        {isNext ? (
+                            <span className={`shrink-0 text-[10px] font-bold uppercase tracking-wider ${accent.text}`}>
+                                {t('a11y.themeNextBadge')}
+                            </span>
+                        ) : isToday ? (
+                            <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                                {t('a11y.themeTodayBadge')}
+                            </span>
+                        ) : null}
+                    </button>
+                    );
+                })}
             </div>
-            {Object.values(THEMES).map((themeOption) => {
-                const isSelected = currentThemeId === themeOption.id;
-                const isToday = themeOption.id === dailyDefaultThemeId;
-                const isNext = themeOption.id === nextDailyThemeId;
-                return (
-                <button
-                    key={themeOption.id}
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                        setThemeId(themeOption.id);
-                        setIsPaletteOpen(false);
-                    }}
-                    className={`w-full text-left px-4 py-2 text-sm transition-colors flex items-center justify-between gap-2 ${
-                        isSelected
-                            ? accent.menuActive
-                            : isNext
-                              ? `text-gray-100 bg-white/5 border-l-2 ${accent.borderSolid}`
-                              : 'text-gray-300 hover:bg-gray-800'
-                    }`}
-                >
-                    <span className="min-w-0 truncate">{themeOption.name}</span>
-                    {isNext ? (
-                        <span className={`shrink-0 text-[10px] font-bold uppercase tracking-wider ${accent.text}`}>
-                            {t('a11y.themeNextBadge')}
-                        </span>
-                    ) : isToday ? (
-                        <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                            {t('a11y.themeTodayBadge')}
-                        </span>
-                    ) : null}
-                </button>
-                );
-            })}
-            <div className="border-t border-gray-800 mt-1 px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                {t('a11y.cursorThemes')}
+            <div role="group" aria-label={t('a11y.cursorThemes')}>
+                <div className="border-t border-gray-800 mt-1 px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                    {t('a11y.cursorThemes')}
+                </div>
+                {Object.values(CURSOR_THEMES).map((cursorOption) => (
+                    <button
+                        key={cursorOption.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={currentCursorThemeId === cursorOption.id}
+                        onClick={() => {
+                            setCursorThemeId(cursorOption.id);
+                            setIsPaletteOpen(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm transition-colors ${currentCursorThemeId === cursorOption.id ? accent.menuActive : 'text-gray-300 hover:bg-gray-800'}`}
+                    >
+                        {t(cursorOption.nameKey)}
+                    </button>
+                ))}
             </div>
-            {Object.values(CURSOR_THEMES).map((cursorOption) => (
-                <button
-                    key={cursorOption.id}
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                        setCursorThemeId(cursorOption.id);
-                        setIsPaletteOpen(false);
-                    }}
-                    className={`w-full text-left px-4 py-2 text-sm transition-colors ${currentCursorThemeId === cursorOption.id ? accent.menuActive : 'text-gray-300 hover:bg-gray-800'}`}
-                >
-                    {t(cursorOption.nameKey)}
-                </button>
-            ))}
         </div>,
         document.body
     );
@@ -319,8 +326,8 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
             id={moreMenuId}
             role="menu"
             aria-label={t('a11y.moreMenu')}
-            className="dropdown-pop fixed z-[9999] w-64 rounded-2xl bg-gray-900/90 backdrop-blur-xl border border-white/10 shadow-2xl overflow-hidden p-2 flex flex-col gap-1"
-            style={{ top: moreRect.top, left: moreRect.left }}
+            className="dropdown-pop fixed z-[9999] w-64 rounded-2xl bg-gray-900/90 backdrop-blur-xl border border-white/10 shadow-2xl overflow-y-auto overscroll-contain p-2 flex flex-col gap-1"
+            style={{ top: moreRect.top, left: moreRect.left, maxHeight: `calc(100dvh - ${moreRect.top + 8}px)` }}
         >
             {MORE_ITEMS.map((item) => (
                 <LocalizedLink
@@ -350,9 +357,9 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
             </a>
 
             {/* Desktop Navigation */}
-            <nav className="hidden lg:flex container mx-auto px-6 py-4 justify-between items-center" role="navigation" aria-label="Primary">
+            <nav className="hidden lg:flex container mx-auto px-6 py-4 justify-between items-center" aria-label={t('a11y.primaryNavigation')}>
                 <LocalizedLink to="/" className="text-2xl font-bold text-white tracking-wider inline-flex items-center transition-transform hover:scale-105">
-                    <img src={Logo} alt="Logo" className="h-[4.5rem] w-auto drop-shadow-lg" />
+                    <img src={Logo} alt={`Parjad Minooei — ${t('nav.Home')}`} className="h-[4.5rem] w-auto drop-shadow-lg" />
                 </LocalizedLink>
 
                 <GlassCard className="!rounded-full border border-white/10 shadow-lg backdrop-blur-md" theme={theme}>
@@ -432,11 +439,11 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
             </nav>
 
             {/* Mobile & Tablet Navigation (< lg) */}
-            <nav className="mobile-header lg:hidden px-4 md:px-6 pt-safe-or-4 pb-3" role="navigation" aria-label="Mobile Primary">
+            <nav className="mobile-header lg:hidden px-4 md:px-6 pt-safe-or-4 pb-3" aria-label={t('a11y.primaryNavigation')}>
                 <GlassCard className="!rounded-2xl border border-white/10 shadow-lg backdrop-blur-md px-4 py-2" theme={theme}>
                     <div className="flex justify-between items-center gap-2">
                         <LocalizedLink to="/" className="inline-flex items-center shrink-0">
-                            <img src={Logo} alt="Logo" className="h-8 w-auto drop-shadow-md" />
+                            <img src={Logo} alt={`Parjad Minooei — ${t('nav.Home')}`} className="h-8 w-auto drop-shadow-md" />
                         </LocalizedLink>
 
                         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -485,7 +492,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                         </button>
 
-                        <div className="mobile-menu-scroll flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-4 md:px-8 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-safe-or-6">
+                        <div ref={menuScrollRef} className="mobile-menu-scroll flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-4 md:px-8 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-safe-or-6">
                             <div className="flex flex-col items-center space-y-4 md:space-y-5 w-full max-w-sm md:max-w-2xl mx-auto">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 md:gap-y-4 w-full md:justify-items-center">
                             {navItems.map(item => (
@@ -544,6 +551,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                                             <button
                                                 key={themeOption.id}
                                                 type="button"
+                                                aria-pressed={isSelected}
                                                 onClick={() => {
                                                     setThemeId(themeOption.id);
                                                     handleNavClick();
@@ -580,6 +588,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                                     <button
                                         key={cursorOption.id}
                                         type="button"
+                                        aria-pressed={currentCursorThemeId === cursorOption.id}
                                         onClick={() => {
                                             setCursorThemeId(cursorOption.id);
                                             handleNavClick();

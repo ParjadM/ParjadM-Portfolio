@@ -3,10 +3,11 @@ import { redisClient } from '../db/redis.js'
 import { AiCache } from '../db/mongo.js'
 import { currentEngine } from '../db/index.js'
 import { normalizeText } from './normalize.js'
+import { normalizeLocale } from './locale.js'
 
-export function buildCacheKey(feature, userMessage, contextSlug, knowledgeVersion) {
+export function buildCacheKey(feature, userMessage, contextSlug, knowledgeVersion, locale) {
   const normalized = normalizeText(userMessage)
-  const raw = `${feature}|${normalized}|${contextSlug || ''}|${knowledgeVersion || '0'}`
+  const raw = `${feature}|${normalizeLocale(locale)}|${normalized}|${contextSlug || ''}|${knowledgeVersion || '0'}`
   return crypto.createHash('sha256').update(raw).digest('hex')
 }
 

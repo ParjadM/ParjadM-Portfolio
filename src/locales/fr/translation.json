@@ -52,6 +52,67 @@
     "ctaSubtitle": "Vous avez un poste ou un projet en tête ? J'aimerais en entendre parler."
   },
   "about": {
+    "panelTitles": {
+      "story": "Mon parcours",
+      "education": "Études et formation",
+      "interests": "Au-delà du code"
+    },
+    "education": [
+      {
+        "title": "Baccalauréat en technologie du génie logiciel",
+        "qualification": "Université McMaster | En cours",
+        "description": "J’approfondis les principes avancés du génie logiciel, l’architecture des systèmes et le développement d’applications à grande échelle. Je développe aussi mes connaissances en mathématiques de l’ingénieur et en normes professionnelles du logiciel."
+      },
+      {
+        "title": "Certificat d’études supérieures en développement Web",
+        "qualification": "Formation technique antérieure",
+        "description": "J’ai étudié les outils modernes comme React et Node.js, la conception adaptative et l’architecture d’applications Web complètes. Ma formation portait sur les pratiques de l’industrie et le déploiement d’applications en production."
+      },
+      {
+        "title": "Programmation et analyse informatiques",
+        "qualification": "Diplôme d’études collégiales avancé",
+        "description": "Cette formation couvrait le développement logiciel, les structures de données et la résolution de problèmes à l’aide de plusieurs langages et plateformes."
+      },
+      {
+        "title": "Psychologie",
+        "qualification": "Baccalauréat",
+        "description": "L’étude du comportement humain et de la cognition nourrit mon travail en expérience utilisateur. Elle m’aide à comprendre comment les gens interagissent avec la technologie et les interfaces complexes."
+      }
+    ],
+    "interests": [
+      {
+        "title": "Activités créatives",
+        "items": [
+          "Jeux vidéo et développement de jeux",
+          "Conception d’interfaces et d’expériences utilisateur"
+        ]
+      },
+      {
+        "title": "Apprentissage et développement personnel",
+        "items": [
+          "Défis LeetCode",
+          "Conditionnement physique et bien-être",
+          "Mathématiques et algorithmes"
+        ]
+      }
+    ],
+    "jobFit": {
+      "title": "Compatibilité avec un poste",
+      "description": "Vous recrutez? Collez une description de poste pour comparer les compétences recherchées avec mon profil.",
+      "label": "Description du poste",
+      "hint": "Saisissez au moins 40 caractères.",
+      "placeholder": "Collez la description du poste ici…",
+      "submit": "Vérifier la compatibilité",
+      "loading": "Analyse en cours…",
+      "limits": "Les résultats en cache réduisent les appels à l’API · 3 analyses par jour",
+      "failed": "Impossible d’analyser cette description de poste. Veuillez réessayer.",
+      "score": "de compatibilité",
+      "completed": "Analyse terminée. Compatibilité de {{score}} %.",
+      "skills": "Compétences correspondantes",
+      "projects": "Projets pertinents",
+      "gaps": "Écarts à discuter",
+      "points": "Pistes de discussion"
+    },
     "title": "À propos de moi",
     "subtitle": "Apprenez à connaître la personne derrière le code",
     "role": "Ingénieur Logiciel",
@@ -77,6 +138,8 @@
     "empty": "Aucun projet pour le moment."
   },
   "pagination": {
+    "label": "Pagination",
+    "page": "Page {{page}}",
     "prev": "Précédent",
     "next": "Suivant",
     "status": "Page {{page}} sur {{total}}"
@@ -126,6 +189,7 @@
     "read": "Lire →",
     "loading": "Chargement...",
     "error": "Échec du chargement des articles",
+    "empty": "Aucun article trouvé.",
     "blogLabel": "Blog",
     "articlesLabel": "Articles",
     "minRead": "{{count}} min de lecture",
@@ -408,6 +472,19 @@
     "voiceUnsupported": "L'entrée vocale n'est pas prise en charge. Sur iOS Safari, essayez Chrome ou tapez votre message.",
     "micBlocked": "Microphone bloqué",
     "openLabel": "Ouvrir l'assistant IA",
+    "close": "Fermer la discussion",
+    "send": "Envoyer le message",
+    "message": "Votre message",
+    "conversation": "Conversation",
+    "you": "Vous",
+    "readAloud": "Lire les réponses à voix haute",
+    "voiceInput": "Dicter un message",
+    "voiceFailed": "La dictée a échoué. Vous pouvez écrire votre message ou réessayer.",
+    "replyFailed": "L’assistant n’a pas pu terminer sa réponse. Veuillez réessayer.",
+    "loadFailed": "L’assistant n’a pas pu se charger. Essayez de le rouvrir.",
+    "askProject": "Demander à l’IA",
+    "askProjectLabel": "Demander à l’IA des détails sur {{title}}",
+    "projectQuestion": "Parlez-moi du projet {{title}}. À quoi sert-il et quelles technologies utilise-t-il?",
     "greetingDefault": "Bonjour! Je suis l'assistant IA de Parjad. Comment puis-je vous aider?",
     "greetingProject": "Bonjour! Posez-moi des questions sur {{title}} — pile technique, choix de design ou construction.",
     "greetingBlog": "Bonjour! Je peux expliquer « {{title}} » ou répondre à vos questions sur cet article.",
@@ -505,6 +582,8 @@
   },
   "a11y": {
     "skipToContent": "Aller au contenu principal",
+    "primaryNavigation": "Principale",
+    "shortcuts": "Raccourcis",
     "themeMenu": "Palette de thèmes",
     "moreMenu": "Plus de pages",
     "siteMenu": "Menu du site",

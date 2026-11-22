@@ -25,6 +25,9 @@
   body.custom-cursor-active [contenteditable="true"] {
     cursor: text !important;
   }
+  /* Native dialogs sit above the custom cursor's layer. */
+  body.custom-cursor-active dialog { cursor: auto; }
+  body.custom-cursor-active dialog button { cursor: pointer !important; }
 }
 
 .custom-cursor-root {

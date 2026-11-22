@@ -33,6 +33,15 @@ test('buildCacheKey changes when knowledge version changes', () => {
   assert.notEqual(keyA, keyB)
 })
 
+test('job fit answers are cached separately for English and French', () => {
+  const inputs = ['job-fit', 'A full position description', '', 'v1']
+  const englishKey = buildCacheKey(...inputs, 'en')
+  const frenchKey = buildCacheKey(...inputs, 'fr')
+  assert.notEqual(englishKey, frenchKey)
+  assert.equal(buildCacheKey(...inputs, 'fr-CA'), frenchKey)
+  assert.equal(buildCacheKey(...inputs), englishKey)
+})
+
 test('extractLastUserMessage reads Gemini-style payloads', () => {
   const messages = [
     { role: 'user', parts: [{ text: 'first' }] },

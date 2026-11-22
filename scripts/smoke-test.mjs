@@ -41,7 +41,7 @@ const waitForServer = async () => {
 let failed = false;
 try {
   await waitForServer();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
   const page = await browser.newPage();
 
   const pageErrors = [];
@@ -100,7 +100,7 @@ try {
   const tablet = await browser.newContext({ ...devices['iPad Mini'] });
   const tabletPage = await tablet.newPage();
   await tabletPage.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
-  const tabletMenuBtn = tabletPage.locator('nav[aria-label="Mobile Primary"]').getByRole('button', { name: /open menu|ouvrir le menu/i });
+  const tabletMenuBtn = tabletPage.getByRole('navigation', { name: /^(primary|principale)$/i }).getByRole('button', { name: /open menu|ouvrir le menu/i });
   const tabletMenuVisible = await tabletMenuBtn.isVisible({ timeout: 3_000 }).catch(() => false);
   if (tabletMenuVisible) {
     await tabletMenuBtn.click({ timeout: 10_000 });

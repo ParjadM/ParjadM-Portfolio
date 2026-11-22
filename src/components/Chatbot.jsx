@@ -1,7 +1,6 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
-  CHATBOT_OPEN_EVENT,
   PAGE_CONTEXT_EVENT,
   buildChatPayloadContext,
   getChatGreeting,
@@ -10,10 +9,7 @@ import {
 import { sendChatStream, consumeAiChatStream } from '../utils/aiStream.js';
 import { useTranslation } from 'react-i18next';
 import { useSwipeDown } from '../utils/useSwipeDown.js';
-import { useFocusTrap } from '../utils/useFocusTrap.js';
 import { getAccent } from '../utils/themeTokens.js';
-
-// ... (icons remain the same) ...
 
 const BotIcon = (props) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -57,9 +53,10 @@ const SpeakerOffIcon = (props) => (
   </svg>
 );
 
-const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
+const Chatbot = ({ theme = 'green', openRequest, onClose }) => {
   const { t, i18n } = useTranslation();
-  const [isOpen, setIsOpen] = useState(!!autoOpenDetail);
+  const dialogRef = useRef(null);
+  const isOpen = !!openRequest;
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -70,11 +67,9 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
   const location = useLocation();
   const pendingSendRef = useRef(null);
   const handleSendRef = useRef(null);
-
-  const refreshGreeting = useCallback((pathname, pageContext) => {
-    const greeting = getChatGreeting(pathname, pageContext);
-    setMessages([{ role: 'model', parts: [{ text: greeting }] }]);
-  }, []);
+  const handledRequest = useRef(null);
+  const streamController = useRef(null);
+  const voiceEnabledRef = useRef(false);
 
   useEffect(() => {
     const onPageContext = (event) => {
@@ -84,32 +79,22 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
     return () => window.removeEventListener(PAGE_CONTEXT_EVENT, onPageContext);
   }, []);
 
-  const applyOpenDetail = useCallback((detail) => {
-    const { message, pageContext, autoSend } = detail || {};
-    if (pageContext) setSessionPageContext(pageContext);
-    setIsOpen(true);
+  useEffect(() => {
+    if (!openRequest || handledRequest.current === openRequest) return;
+    handledRequest.current = openRequest;
+    const { message, pageContext, autoSend } = openRequest;
+    if (!dialogRef.current.open) dialogRef.current.showModal();
+    setSessionPageContext(pageContext || null);
     if (message) {
-      setInput(message);
-      if (autoSend) pendingSendRef.current = message;
-    } else {
-      refreshGreeting(location.pathname, pageContext);
+      if (autoSend) pendingSendRef.current = openRequest;
+      else setInput(message);
     }
-  }, [location.pathname, refreshGreeting]);
-
-  useEffect(() => {
-    if (autoOpenDetail) applyOpenDetail(autoOpenDetail);
-  }, [autoOpenDetail, applyOpenDetail]);
-
-  useEffect(() => {
-    const onOpen = (event) => applyOpenDetail(event.detail);
-    window.addEventListener(CHATBOT_OPEN_EVENT, onOpen);
-    return () => window.removeEventListener(CHATBOT_OPEN_EVENT, onOpen);
-  }, [applyOpenDetail]);
+  }, [openRequest]);
 
   useEffect(() => {
     const pageContext = buildChatPayloadContext(location, sessionPageContext);
     setMessages((prev) => {
-      if (prev.length > 1) return prev;
+      if (prev.some(msg => msg.role === 'user')) return prev;
       return [{ role: 'model', parts: [{ text: getChatGreeting(location.pathname, pageContext) }] }];
     });
   }, [location.pathname, sessionPageContext, i18n.language]);
@@ -118,7 +103,7 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
     if (messagesContainerRef.current) {
       messagesContainerRef.current.scrollTo({
         top: messagesContainerRef.current.scrollHeight,
-        behavior: 'smooth'
+        behavior: 'instant'
       });
     }
   };
@@ -140,6 +125,18 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState('');
   const recognitionRef = useRef(null);
+  useEffect(() => () => {
+    streamController.current?.abort();
+    recognitionRef.current?.abort();
+    if (voiceEnabledRef.current) window.speechSynthesis?.cancel();
+  }, []);
+
+  const handleClose = () => {
+    pendingSendRef.current = null;
+    recognitionRef.current?.abort();
+    if (voiceEnabledRef.current) window.speechSynthesis?.cancel();
+    onClose();
+  };
 
   // Initialize native speech recognition on demand
   const startNativeListening = () => {
@@ -159,7 +156,7 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
       const recognition = new SpeechRecognition();
       recognition.continuous = true;
       recognition.interimResults = false;
-      recognition.lang = 'en-US';
+      recognition.lang = getCurrentLocale() === 'fr' ? 'fr-CA' : 'en-CA';
       
       recognition.onresult = (event) => {
         let finalStr = '';
@@ -175,12 +172,10 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
       };
 
       recognition.onerror = (event) => {
-        console.error("Native Speech Error:", event.error);
         if (event.error === 'not-allowed') {
-          setVoiceError('Microphone blocked');
-          alert("Microphone access was denied. Please click the lock icon in your URL bar and allow microphone permissions.");
-        } else if (event.error !== 'no-speech') {
-          setVoiceError('Error: ' + event.error);
+          setVoiceError(t('chatbot.micBlocked'));
+        } else if (!['no-speech', 'aborted'].includes(event.error)) {
+          setVoiceError(t('chatbot.voiceFailed'));
         }
         setListening(false);
       };
@@ -192,9 +187,8 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
       recognition.start();
       recognitionRef.current = recognition;
       setListening(true);
-    } catch (err) {
-      console.error("Speech start error:", err);
-      setVoiceError('Failed to start');
+    } catch {
+      setVoiceError(t('chatbot.voiceFailed'));
       setListening(false);
     }
   };
@@ -210,30 +204,29 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
   };
 
   const speakText = (text) => {
-    if (!voiceEnabled || !window.speechSynthesis) return;
+    if (!voiceEnabledRef.current || !dialogRef.current?.open || !window.speechSynthesis) return;
     window.speechSynthesis.cancel(); // Stop current speech
     const utterance = new SpeechSynthesisUtterance(text);
-    // Try to find a good English voice
+    const locale = getCurrentLocale();
+    utterance.lang = locale === 'fr' ? 'fr-CA' : 'en-CA';
     const voices = window.speechSynthesis.getVoices();
-    const voice = voices.find(v => v.lang.includes('en-US') && v.name.includes('Google')) || voices.find(v => v.lang.includes('en'));
+    const voice = voices.find(v => v.lang === utterance.lang) || voices.find(v => v.lang.startsWith(locale));
     if (voice) utterance.voice = voice;
     window.speechSynthesis.speak(utterance);
   };
 
   const toggleVoice = () => {
-    setVoiceEnabled(prev => {
-      const newState = !prev;
-      if (!newState) {
-        window.speechSynthesis?.cancel(); // Stop talking immediately if turned off
-      }
-      return newState;
-    });
+    voiceEnabledRef.current = !voiceEnabled;
+    setVoiceEnabled(!voiceEnabled);
+    if (voiceEnabled) window.speechSynthesis?.cancel();
   };
 
-  const handleSend = async (e, overrideText) => {
+  const handleSend = async (e, prompt) => {
     e?.preventDefault();
-    const text = (overrideText ?? input).trim();
-    if (!text || loading) return;
+    const text = (prompt?.message ?? input).trim();
+    if (!text || streamController.current) return;
+    const controller = new AbortController();
+    streamController.current = controller;
 
     if (listening) {
       recognitionRef.current?.stop();
@@ -247,24 +240,19 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
 
     try {
       const payloadMessages = [...messages, userMessage].slice(-6);
-      const pageContext = buildChatPayloadContext(location, sessionPageContext);
+      const pageContext = buildChatPayloadContext(location, prompt?.pageContext || sessionPageContext);
 
       const response = await sendChatStream({
         messages: payloadMessages,
         pageContext,
         locale: getCurrentLocale(),
-      });
+      }, controller.signal);
 
       const placeholder = { role: 'model', parts: [{ text: '' }] };
       setMessages((prev) => [...prev, placeholder]);
 
-      let gotToken = false;
       const { fullText } = await consumeAiChatStream(response, {
         onToken: (token) => {
-          if (!gotToken) {
-            gotToken = true;
-            setLoading(false);
-          }
           setMessages((prev) => {
             const next = [...prev];
             const last = next[next.length - 1];
@@ -279,39 +267,47 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
         },
       });
 
-      if (!gotToken) setLoading(false);
       if (fullText) speakText(fullText);
     } catch (error) {
+      if (controller.signal.aborted) return;
       const errorMsg = error.message?.includes('limit')
         ? error.message
-        : 'Sorry, something went wrong with the network.';
+        : t('chatbot.replyFailed');
       setMessages((prev) => {
         const withoutEmpty = prev.filter((m, i) => !(i === prev.length - 1 && m.role === 'model' && !m.parts[0]?.text));
         return [...withoutEmpty, { role: 'model', parts: [{ text: errorMsg }] }];
       });
       speakText(errorMsg);
     } finally {
-      setLoading(false);
+      streamController.current = null;
+      if (!controller.signal.aborted) setLoading(false);
     }
   };
 
   handleSendRef.current = handleSend;
+  useEffect(() => {
+    const prompt = pendingSendRef.current;
+    if (!isOpen || !prompt || loading) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled || pendingSendRef.current !== prompt) return;
+      pendingSendRef.current = null;
+      handleSendRef.current(null, prompt);
+    });
+    return () => { cancelled = true; };
+  }, [openRequest, isOpen, loading]);
 
-  const chatSwipeHandlers = useSwipeDown(() => setIsOpen(false));
-  const chatTrapRef = useFocusTrap(isOpen, () => setIsOpen(false));
+  const close = () => dialogRef.current?.close();
+  const chatSwipeHandlers = useSwipeDown(close);
 
   const gradientClass = getAccent(theme).gradientBtn;
 
   return (
-    <div className="fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 z-[9999] pointer-events-none">
-      {/* Chat Window */}
-      {isOpen && (
-        <div
-          ref={chatTrapRef}
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={dialogRef}
+          onClose={handleClose}
           aria-label={t('chatbot.title')}
-          className="absolute inset-0 sm:inset-auto sm:bottom-0 sm:right-0 sm:mb-0 w-full h-full sm:w-96 sm:h-[32rem] bg-gray-900/95 backdrop-blur-xl sm:border border-white/10 sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300 transform origin-bottom-right pointer-events-auto">
+          className="fixed inset-0 m-0 h-full w-full max-w-full max-h-full p-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:w-96 sm:h-[32rem] sm:max-h-[calc(100dvh-3rem)] bg-gray-900 text-white sm:border border-white/10 sm:rounded-2xl shadow-2xl open:flex flex-col overflow-hidden pointer-events-auto backdrop:bg-slate-950/40">
           {/* Header (swipe down to close on touch) */}
           <div className={`p-4 pt-safe-or-4 flex items-center justify-between ${gradientClass}`} {...chatSwipeHandlers}>
             <div className="flex items-center gap-2 text-white">
@@ -322,11 +318,13 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
               <button 
                 onClick={toggleVoice} 
                 className="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
-                title={voiceEnabled ? "Voice Output On" : "Voice Output Off"}
+                disabled={!window.speechSynthesis}
+                aria-pressed={voiceEnabled}
+                title={t('chatbot.readAloud')}
               >
                 {voiceEnabled ? <SpeakerIcon className="w-4 h-4" /> : <SpeakerOffIcon className="w-4 h-4" />}
               </button>
-              <button onClick={() => setIsOpen(false)} className="p-1 text-white hover:text-white/80 transition-colors">
+              <button onClick={close} aria-label={t('chatbot.close')} className="p-2 text-white hover:text-white/80 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18"></line>
                   <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -336,7 +334,7 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
           </div>
 
           {/* Messages */}
-          <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div ref={messagesContainerRef} role="log" aria-label={t('chatbot.conversation')} aria-busy={loading} tabIndex={0} className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.map((msg, idx) => (
               <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`flex max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'} gap-2`}>
@@ -344,7 +342,7 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
                     {msg.role === 'user' ? <UserIcon className="w-4 h-4" /> : <BotIcon className="w-4 h-4" />}
                   </div>
                   <div className={`p-3 rounded-2xl ${msg.role === 'user' ? 'bg-white/10 text-white rounded-tr-sm' : 'bg-white/5 text-gray-200 border border-white/5 rounded-tl-sm'}`}>
-                    <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.parts[0].text}</p>
+                    <p className="text-sm whitespace-pre-wrap break-words leading-relaxed"><span className="sr-only">{msg.role === 'user' ? t('chatbot.you') : t('chatbot.title')}. </span>{msg.parts[0].text}</p>
                   </div>
                 </div>
               </div>
@@ -368,10 +366,10 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
           {/* Input Area */}
           <div className="p-3 pb-safe-or-3 border-t border-white/10 bg-black/20">
             {!speechSupported && (
-              <p className="text-[11px] text-gray-500 mb-2 px-1">{t('chatbot.voiceUnavailable')}</p>
+              <p className="text-xs text-gray-400 mb-2 px-1">{t('chatbot.voiceUnavailable')}</p>
             )}
             {voiceError && (
-              <p className="text-[11px] text-amber-300/90 mb-2 px-1">{voiceError}</p>
+              <p role="alert" className="text-xs text-amber-300 mb-2 px-1">{voiceError}</p>
             )}
             <form onSubmit={handleSend} className="flex items-center gap-2 mobile-input">
               {speechSupported && (
@@ -379,21 +377,23 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
                   type="button"
                   onClick={toggleListening}
                   className={`p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-all ${listening ? 'bg-red-500/30 text-red-300' : 'bg-white/5 text-gray-400 hover:text-white hover:bg-white/10'}`}
-                  aria-label={listening ? 'Stop listening' : 'Start voice input'}
-                  title={listening ? 'Stop listening' : 'Voice input'}
+                  aria-pressed={listening}
+                  aria-label={t('chatbot.voiceInput')}
                 >
                   <MicIcon className="w-4 h-4" />
                 </button>
               )}
               <input
                 type="text"
+                aria-label={t('chatbot.message')}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t('chatbot.placeholder')}
-                className="flex-1 bg-white/5 border border-white/10 rounded-full px-4 py-2.5 text-base sm:text-sm text-white placeholder-gray-400 focus:outline-none focus:border-white/30 transition-all"
+                className="min-w-0 flex-1 bg-slate-800 border border-white/10 rounded-full px-4 py-2.5 text-base sm:text-sm text-white placeholder-gray-400 focus-visible:outline-white"
               />
               <button
                 type="submit"
+                aria-label={t('chatbot.send')}
                 disabled={!input.trim() || loading}
                 className={`p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full ${gradientClass} text-white disabled:opacity-50 transition-all`}
               >
@@ -404,20 +404,7 @@ const Chatbot = ({ theme = 'green', autoOpenDetail = null }) => {
               </button>
             </form>
           </div>
-        </div>
-      )}
-
-      {/* Floating Button */}
-      {!isOpen && (
-        <button
-          onClick={() => setIsOpen(true)}
-          className={`absolute bottom-safe-fab right-4 sm:bottom-0 sm:right-0 p-4 min-w-[56px] min-h-[56px] flex items-center justify-center rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 shadow-emerald-500/20 pointer-events-auto ${gradientClass}`}
-          aria-label={t('chatbot.openLabel')}
-        >
-          <BotIcon className="w-6 h-6 text-white" />
-        </button>
-      )}
-    </div>
+        </dialog>
   );
 };
 

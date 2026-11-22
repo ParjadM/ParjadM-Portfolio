@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useRef } from 'react';
 
 export function getMenuItems(container) {
   if (!container) return [];
-  return Array.from(container.querySelectorAll('[role="menuitem"]')).filter((el) => {
+  return Array.from(container.querySelectorAll('[role="menuitem"], [role="menuitemradio"]')).filter((el) => {
     if (el.getAttribute('aria-disabled') === 'true' || el.disabled) return false;
     if (el.getAttribute('aria-hidden') === 'true' || el.closest('[aria-hidden="true"]')) return false;
     const style = typeof window !== 'undefined' ? window.getComputedStyle(el) : null;
@@ -65,8 +65,10 @@ export function useMenuPopover({
       }
 
       if (e.key === 'Tab') {
-        // Non-modal: Tab leaves the menu and closes it without stealing focus back.
+        // Portals are at the end of body. Continue native Tab/Shift+Tab from
+        // the opener's position in the header, before React removes the menu.
         restoreOnClose = false;
+        restoreFocusRef.current?.focus?.({ preventScroll: true });
         close();
         return;
       }

@@ -9,21 +9,18 @@ export function slugifyHeading(text) {
     .slice(0, 80) || 'section';
 }
 
-/** Extract h2/h3 headings from markdown for a table of contents. */
-export function extractHeadings(content) {
-  if (!content) return [];
-  const headings = [];
-  const seen = new Map();
-  for (const line of content.split('\n')) {
-    const m = /^(#{2,3})\s+(.+)$/.exec(line.trim());
-    if (!m) continue;
-    const level = m[1].length;
-    const text = m[2].replace(/[#*_`[\]()]/g, '').trim();
-    let id = slugifyHeading(text);
-    const n = (seen.get(id) || 0) + 1;
-    seen.set(id, n);
-    if (n > 1) id = `${id}-${n}`;
-    headings.push({ level, text, id });
-  }
-  return headings;
+/** Index the headings Markdown actually rendered so every contents link has a target. */
+export function indexArticleHeadings(container) {
+  const used = new Set();
+  return Array.from(container.querySelectorAll('h2, h3'), heading => {
+    const text = heading.textContent.trim();
+    const base = slugifyHeading(text);
+    let id = base;
+    let suffix = 2;
+    while (used.has(id)) id = `${base}-${suffix++}`;
+    used.add(id);
+    heading.id = id;
+    heading.tabIndex = -1;
+    return { level: Number(heading.tagName.slice(1)), text, id };
+  });
 }

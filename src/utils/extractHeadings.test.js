@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { slugifyHeading, extractHeadings } from './extractHeadings.js';
+import { slugifyHeading, indexArticleHeadings } from './extractHeadings.js';
 
 describe('slugifyHeading', () => {
     it('lowercases and hyphenates', () => {
@@ -11,12 +11,17 @@ describe('slugifyHeading', () => {
     });
 });
 
-describe('extractHeadings', () => {
-    it('extracts h2 and h3 with unique ids', () => {
-        const md = `# Title\n\n## First\n\n### Sub\n\n## First\n`;
-        const headings = extractHeadings(md);
-        expect(headings).toHaveLength(3);
-        expect(headings[0]).toMatchObject({ level: 2, text: 'First', id: 'first' });
-        expect(headings[2].id).toBe('first-2');
+describe('indexArticleHeadings', () => {
+    it('assigns stable, unique targets to formatted headings and skips code examples', () => {
+        const body = document.createElement('article');
+        body.innerHTML = '<h2>First <em>step</em></h2><pre>## Example</pre><h3>First step</h3><h2>First step-2</h2>';
+        const headings = indexArticleHeadings(body);
+        expect(headings).toEqual([
+            { level: 2, text: 'First step', id: 'first-step' },
+            { level: 3, text: 'First step', id: 'first-step-2' },
+            { level: 2, text: 'First step-2', id: 'first-step-2-2' },
+        ]);
+        expect(indexArticleHeadings(body)).toEqual(headings);
+        for (const { id } of headings) expect(body.querySelector(`#${id}`)).toHaveAttribute('tabindex', '-1');
     });
 });

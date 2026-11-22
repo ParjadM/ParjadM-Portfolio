@@ -29,4 +29,9 @@ describe('LocalizedLink', () => {
         await renderLink('/projects', 'en', '/blog');
         expect(screen.getByRole('link')).toHaveAttribute('href', '/blog');
     });
+
+    it('preserves the URL locale while translations are changing', async () => {
+        await renderLink('/fr/projects', 'en', '/contact');
+        expect(screen.getByRole('link')).toHaveAttribute('href', '/fr/contact');
+    });
 });

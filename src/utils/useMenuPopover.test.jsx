@@ -25,7 +25,7 @@ function MenuDemo() {
       {open && (
         <div ref={menuRef} id={menuId} role="menu">
           <button type="button" role="menuitem">One</button>
-          <button type="button" role="menuitem">Two</button>
+          <button type="button" role="menuitemradio" aria-checked="true">Two</button>
           <button type="button" role="menuitem">Three</button>
         </div>
       )}
@@ -72,10 +72,10 @@ describe('useMenuPopover', () => {
     await waitFor(() => expect(document.activeElement).toBe(utils.getByText('Trigger')));
   });
 
-  it('closes on Tab without forcing focus back to the trigger', async () => {
+  it('closes on Tab while allowing native focus navigation', async () => {
     const utils = render(<MenuDemo />);
     await openMenu(utils);
-    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(true);
     expect(utils.getByTestId('closed')).toBeTruthy();
   });
 });

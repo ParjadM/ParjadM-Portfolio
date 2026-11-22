@@ -147,7 +147,6 @@ export function formatDurationHoursMinutes(ms) {
 }
 
 export function hasManualThemePreference() {
-    if (typeof localStorage === 'undefined') return false;
     try {
         return localStorage.getItem(USER_THEME_MANUAL_STORAGE_KEY) === '1';
     } catch {
@@ -161,7 +160,6 @@ export function getEstCalendarDayNumber(now = new Date()) {
 }
 
 export function readManualThemeIdForToday(now = new Date()) {
-    if (typeof localStorage === 'undefined') return null;
     try {
         if (!hasManualThemePreference()) return null;
         const savedDay = localStorage.getItem(USER_THEME_MANUAL_DAY_KEY);
@@ -178,7 +176,7 @@ export function readManualThemeIdForToday(now = new Date()) {
 }
 
 export function saveManualThemeId(themeId, now = new Date()) {
-    if (typeof localStorage === 'undefined' || !THEMES[themeId]) return;
+    if (!THEMES[themeId]) return;
     try {
         localStorage.setItem(USER_THEME_STORAGE_KEY, themeId);
         localStorage.setItem(USER_THEME_MANUAL_STORAGE_KEY, '1');
@@ -189,7 +187,6 @@ export function saveManualThemeId(themeId, now = new Date()) {
 }
 
 export function clearManualThemePreference() {
-    if (typeof localStorage === 'undefined') return;
     try {
         localStorage.removeItem(USER_THEME_STORAGE_KEY);
         localStorage.removeItem(USER_THEME_MANUAL_STORAGE_KEY);

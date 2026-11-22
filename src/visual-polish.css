@@ -14,6 +14,7 @@
 .responsive-content .reveal-visible { transform: none; }
 .prerendered-home .reveal { opacity: 1; transform: none; }
 .responsive-content .reveal { transition-duration: .35s; }
+.responsive-content .reveal:focus-within { opacity: 1; transform: none; transition: none; }
 .responsive-content .section-glow::before { opacity: .25; }
 /* Open section bands give the card grids room to stand out. */
 .home-hero { border-bottom: 1px solid var(--surface-border); }
@@ -24,10 +25,10 @@
 .projects-page > .container { max-width: 1240px; }
 .project-card > div:last-child { display: flex; flex-direction: column; height: 100%; }
 .project-card .project-cover { width: 100%; height: 100%; object-fit: contain; padding: 12px; }
-.project-card h3 { font-size: 1.35rem; line-height: 1.3; }
+.project-card h2 { font-size: 1.35rem; line-height: 1.3; }
 .project-card .project-actions { border-top: 1px solid var(--surface-border); padding-top: 16px; align-items: center; }
 .project-actions .project-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 10px 12px; border-radius: 12px; font-size: .85rem; font-weight: 600; color: inherit; background: #ffffff08; border: 1px solid var(--surface-border); }
-.project-actions .project-link[aria-label$="live demo"] { color: var(--site-accent); border-color: var(--site-accent); }
+.project-actions .project-link-demo { color: var(--site-accent); border-color: var(--site-accent); }
 .project-actions .project-link svg { width: 17px; height: 17px; flex-shrink: 0; }
 .blog-page .glass-card { transition: transform .2s, border-color .2s; }
 .blog-page img { padding: 8px; }

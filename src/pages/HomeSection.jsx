@@ -134,12 +134,16 @@ export const HomeSection = ({ theme }) => {
           </Reveal>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
             {featuredProjects.map((project) => {
-              const href = typeof project.liveUrl === 'string' && project.liveUrl.startsWith('/') && !project.liveUrl.startsWith('//')
-                ? project.liveUrl
-                : '/projects';
+              const url = String(project.liveUrl || project.githubUrl || '').trim();
+              const external = /^https?:\/\//i.test(url);
+              const internal = url.startsWith('/') && !url.startsWith('//') && !url.includes('\\');
+              const CardLink = external ? 'a' : LocalizedLink;
+              const destination = external
+                ? { href: url }
+                : { to: internal ? url : '/projects' };
               return (
               <Reveal key={project.id || project.title}>
-                <LocalizedLink to={href} className="block h-full">
+                <CardLink {...destination} aria-label={project.title} className="block h-full">
                   <GlassCard className="p-0 flex flex-col overflow-hidden h-full cursor-pointer">
                     <div className="w-full aspect-video bg-gradient-to-br from-white/5 to-white/10 overflow-hidden">
                       {project.image ? (
@@ -158,7 +162,7 @@ export const HomeSection = ({ theme }) => {
                       <p className="text-gray-300 text-sm line-clamp-3">{project.description}</p>
                     </div>
                   </GlassCard>
-                </LocalizedLink>
+                </CardLink>
               </Reveal>
               );
             })}

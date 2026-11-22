@@ -1,0 +1,56 @@
+import React from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { HelmetProvider } from 'react-helmet-async';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, expect, it, vi } from 'vitest';
+import i18n, { ensureLocale } from '../i18n.js';
+import { JobFitChecker } from '../components/JobFitChecker.jsx';
+import { AboutSection } from './AboutSection.jsx';
+
+afterEach(async () => {
+    vi.unstubAllGlobals();
+    await i18n.changeLanguage('en');
+});
+
+it('keeps the selected About tab, keyboard focus, and visible panel in sync', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ public_repos: 12 })));
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    render(<HelmetProvider><MemoryRouter><AboutSection /></MemoryRouter></HelmetProvider>);
+    await screen.findByText('12');
+    expect(screen.getByRole('link', { name: 'GitHub' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'LinkedIn' })).toBeInTheDocument();
+
+    const story = screen.getByRole('tab', { name: 'My Story', selected: true });
+    story.focus();
+    fireEvent.keyDown(story, { key: 'ArrowLeft' });
+    const interests = screen.getByRole('tab', { name: 'Interests', selected: true });
+    expect(interests).toHaveFocus();
+    expect(story.tabIndex).toBe(-1);
+    const panel = screen.getByRole('tabpanel', { name: 'Interests' });
+    expect(panel.id).toBe(interests.getAttribute('aria-controls'));
+    fireEvent.keyDown(interests, { key: 'Home' });
+    expect(story).toHaveFocus();
+    expect(screen.getByRole('tabpanel')).toHaveAccessibleName('My Story');
+});
+
+it('labels the French job description, handles malformed analysis, and announces the retry result', async () => {
+    await i18n.changeLanguage(await ensureLocale('fr'));
+    const request = vi.fn()
+        .mockResolvedValueOnce(Response.json({ matchScore: 85, matchingSkills: 'React' }))
+        .mockResolvedValueOnce(Response.json({ matchScore: 85, matchingSkills: ['React'] }));
+    vi.stubGlobal('fetch', request);
+    render(<JobFitChecker />);
+    const description = screen.getByRole('textbox', { name: 'Description du poste' });
+    expect(description).toHaveAccessibleDescription(/40 caractères/);
+    const submit = screen.getByRole('button', { name: 'Vérifier la compatibilité' });
+    expect(submit).toBeDisabled();
+    const jobDescription = 'Développer des applications Web accessibles avec React.';
+    fireEvent.change(description, { target: { value: jobDescription } });
+    fireEvent.click(submit);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Impossible/);
+    expect(JSON.parse(request.mock.calls[0][1].body)).toEqual({ jobDescription, locale: 'fr' });
+
+    fireEvent.click(submit);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/85 %/));
+    expect(screen.getByText('React')).toBeVisible();
+});

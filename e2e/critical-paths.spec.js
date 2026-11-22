@@ -29,7 +29,7 @@ test.describe('Critical journeys', () => {
     await expect(page.locator('header').first()).toBeVisible()
     await expect(page.getByRole('link', { name: /home/i }).first()).toBeVisible()
     await expect(page.locator('#main-content')).toBeVisible()
-    await expect(page.locator('img[alt="Logo"]').first()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Parjad Minooei — Home' })).toBeVisible()
   })
 
   test('header navigation reaches projects without a blank route', async ({ page }) => {
@@ -86,6 +86,48 @@ test.describe('Critical journeys', () => {
 })
 
 test.describe('Accessibility smoke', () => {
+  test('theme choices stay reachable by keyboard in a short viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 350 })
+    await page.goto('/')
+    const trigger = page.getByRole('button', { name: 'Theme palette' })
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    const options = page.getByRole('menuitemradio')
+    await expect(options.first()).toBeFocused()
+    await expect(page.getByRole('menuitemradio', { checked: true })).toHaveCount(2)
+    await page.keyboard.press('End')
+    await expect(options.last()).toBeFocused()
+    await expect(options.last()).toBeInViewport({ ratio: 0.9 })
+    await page.keyboard.press('Escape')
+    await expect(trigger).toBeFocused()
+  })
+
+  test('switching language updates the page and its navigation destinations', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Français' }).click()
+    await expect(page).toHaveURL(/\/fr$/)
+    await expect(page.getByRole('link', { name: 'Parjad Minooei — Accueil' })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Principale', exact: true })
+      .getByRole('link', { name: 'Projets', exact: true })).toHaveAttribute('href', '/fr/projects')
+  })
+
+  test('Tab and Shift+Tab leave the More menu in header order', async ({ page }) => {
+    await page.goto('/')
+    const trigger = page.getByRole('button', { name: 'More pages' })
+    const firstItem = page.getByRole('menuitem').first()
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    await expect(firstItem).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'English' })).toBeFocused()
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    await expect(firstItem).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(page.getByRole('navigation', { name: 'Primary', exact: true })
+      .getByRole('link', { name: 'Contact', exact: true })).toBeFocused()
+  })
+
   test('skip link is present and can receive focus', async ({ page }) => {
     await page.goto('/')
     const skip = page.locator('a[href="#main-content"]').first()

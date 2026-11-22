@@ -52,6 +52,67 @@
     "ctaSubtitle": "Have a role or a project in mind? I'd love to hear about it."
   },
   "about": {
+    "panelTitles": {
+      "story": "My Journey",
+      "education": "Education & Learning",
+      "interests": "Beyond Code"
+    },
+    "education": [
+      {
+        "title": "B.Tech in Software Engineering",
+        "qualification": "McMaster University | Current",
+        "description": "Focused on advanced software engineering principles, systems architecture, and large-scale application development. Building a deep foundation in engineering mathematics and professional software standards."
+      },
+      {
+        "title": "Graduate Certificate in Web Development",
+        "qualification": "Previous Technical Training",
+        "description": "Mastered modern frameworks (React, Node.js), responsive design, and full-stack architecture. Focused on industry best practices and deploying production-ready applications."
+      },
+      {
+        "title": "Computer Programming & Analysis",
+        "qualification": "Advanced Diploma",
+        "description": "Comprehensive programming education covering software development, data structures, and analytical problem-solving across multiple languages and platforms."
+      },
+      {
+        "title": "Psychology",
+        "qualification": "Bachelor's Degree",
+        "description": "Focused on human behavior and cognition. This background provides a unique edge in User Experience (UX) design, understanding how users interact with technology and complex interfaces."
+      }
+    ],
+    "interests": [
+      {
+        "title": "Creative Pursuits",
+        "items": [
+          "Gaming & Game Development",
+          "UI/UX Design"
+        ]
+      },
+      {
+        "title": "Learning & Growth",
+        "items": [
+          "LeetCode Challenges",
+          "Fitness & Wellness",
+          "Mathematics & Algorithms"
+        ]
+      }
+    ],
+    "jobFit": {
+      "title": "Job Fit Checker",
+      "description": "For recruiters — paste a job description to see skill overlap",
+      "label": "Job description",
+      "hint": "Enter at least 40 characters.",
+      "placeholder": "Paste a job description here...",
+      "submit": "Check Fit",
+      "loading": "Analyzing...",
+      "limits": "Cached results save API usage · 3 analyses per day",
+      "failed": "Could not analyze this job description. Please try again.",
+      "score": "match score",
+      "completed": "Analysis complete. Match score: {{score}}%.",
+      "skills": "Matching skills",
+      "projects": "Relevant projects",
+      "gaps": "Gaps to discuss",
+      "points": "Suggested talking points"
+    },
     "title": "About Me",
     "subtitle": "Get to know the person behind the code",
     "role": "Software Engineer",
@@ -77,6 +138,8 @@
     "empty": "No projects yet."
   },
   "pagination": {
+    "label": "Pagination",
+    "page": "Page {{page}}",
     "prev": "Previous",
     "next": "Next",
     "status": "Page {{page}} of {{total}}"
@@ -126,6 +189,7 @@
     "read": "Read →",
     "loading": "Loading...",
     "error": "Failed to load posts",
+    "empty": "No articles found.",
     "blogLabel": "Blog",
     "articlesLabel": "Articles",
     "minRead": "{{count}} min read",
@@ -408,6 +472,19 @@
     "voiceUnsupported": "Voice input is not supported in this browser. On iOS Safari, try Chrome or type your message.",
     "micBlocked": "Microphone blocked",
     "openLabel": "Open AI assistant",
+    "close": "Close chat",
+    "send": "Send message",
+    "message": "Your message",
+    "conversation": "Conversation",
+    "you": "You",
+    "readAloud": "Read replies aloud",
+    "voiceInput": "Dictate a message",
+    "voiceFailed": "Voice input failed. You can type your message or try again.",
+    "replyFailed": "The assistant couldn't finish its reply. Please try again.",
+    "loadFailed": "The assistant couldn't load. Try opening it again.",
+    "askProject": "Ask AI",
+    "askProjectLabel": "Ask AI about {{title}}",
+    "projectQuestion": "Tell me about the {{title}} project — what it does and what tech it uses.",
     "greetingDefault": "Hi! I'm Parjad's AI assistant. How can I help you today?",
     "greetingProject": "Hi! Ask me anything about {{title}} — tech stack, design choices, or how it was built.",
     "greetingBlog": "Hi! I can help explain \"{{title}}\" or answer questions about this article.",
@@ -505,6 +582,8 @@
   },
   "a11y": {
     "skipToContent": "Skip to main content",
+    "primaryNavigation": "Primary",
+    "shortcuts": "Shortcuts",
     "themeMenu": "Theme palette",
     "moreMenu": "More pages",
     "siteMenu": "Site menu",

@@ -1,9 +1,20 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GlassCard } from './ui/GlassCard.jsx';
 import { BrainCircuit } from './ui/Icons.jsx';
 import { getAccent } from '../utils/themeTokens.js';
 
+function isJobFitResult(data) {
+  return Number.isFinite(data?.matchScore) && data.matchScore >= 0 && data.matchScore <= 100
+    && (data.summary == null || typeof data.summary === 'string')
+    && ['matchingSkills', 'relevantProjects', 'gaps', 'talkingPoints'].every(key =>
+      data[key] == null || (Array.isArray(data[key]) && data[key].every(item => typeof item === 'string'))
+    );
+}
+
 export function JobFitChecker({ theme = 'green' }) {
+  const { t, i18n } = useTranslation();
+  const descriptionId = useId();
   const [jobDescription, setJobDescription] = useState('');
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -17,7 +28,7 @@ export function JobFitChecker({ theme = 'green' }) {
 
   const handleAnalyze = async (e) => {
     e.preventDefault();
-    if (!jobDescription.trim() || loading) return;
+    if (jobDescription.trim().length < 40 || loading) return;
 
     setLoading(true);
     setError('');
@@ -27,13 +38,17 @@ export function JobFitChecker({ theme = 'green' }) {
       const res = await fetch('/api/ai/job-fit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jobDescription }),
+        body: JSON.stringify({ jobDescription, locale: i18n.resolvedLanguage }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Analysis failed');
+      if (!res.ok || !isJobFitResult(data)) {
+        const apiError = !res.ok && typeof data?.error === 'string' ? data.error : '';
+        setError(apiError || t('about.jobFit.failed'));
+        return;
+      }
       setResult(data);
-    } catch (err) {
-      setError(err.message || 'Something went wrong');
+    } catch {
+      setError(t('about.jobFit.failed'));
     } finally {
       setLoading(false);
     }
@@ -46,31 +61,41 @@ export function JobFitChecker({ theme = 'green' }) {
           <BrainCircuit size={24} />
         </div>
         <div>
-          <h3 className="text-2xl font-bold text-white">Job Fit Checker</h3>
-          <p className={`text-sm ${muted}`}>For recruiters — paste a job description to see skill overlap</p>
+          <h2 className="text-2xl font-bold text-white">{t('about.jobFit.title')}</h2>
+          <p className={`text-sm ${muted}`}>{t('about.jobFit.description')}</p>
         </div>
       </div>
 
       <form onSubmit={handleAnalyze} className="space-y-4">
+        <label htmlFor={descriptionId} className="block font-medium text-white">{t('about.jobFit.label')}</label>
+        <p id={`${descriptionId}-hint`} className={`text-sm ${muted}`}>{t('about.jobFit.hint')}</p>
         <textarea
+          id={descriptionId}
+          aria-describedby={`${descriptionId}-hint`}
+          readOnly={loading}
+          required
           value={jobDescription}
           onChange={(e) => setJobDescription(e.target.value)}
-          placeholder="Paste a job description here..."
+          placeholder={t('about.jobFit.placeholder')}
           rows={6}
-          className="w-full bg-black/20 border border-white/20 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/45 focus:outline-none focus:border-white/40 focus:bg-black/25 resize-y"
+          className="w-full bg-black/20 border border-white/20 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/45 focus:border-white/40 focus:bg-black/25 resize-y"
         />
         <button
           type="submit"
           disabled={loading || jobDescription.trim().length < 40}
           className={`px-5 py-2.5 rounded-xl text-white font-semibold text-sm disabled:opacity-50 transition-all hover:scale-[1.02] active:scale-95 ${btnClass}`}
         >
-          {loading ? 'Analyzing...' : 'Check Fit'}
+          {loading ? t('about.jobFit.loading') : t('about.jobFit.submit')}
         </button>
-        <p className={`text-xs ${subtle}`}>Cached results save API usage · 3 analyses per day</p>
+        <p className={`text-xs ${subtle}`}>{t('about.jobFit.limits')}</p>
       </form>
 
+      <p className="sr-only" role="status">
+        {loading && t('about.jobFit.loading')}
+        {result && t('about.jobFit.completed', { score: result.matchScore })}
+      </p>
       {error && (
-        <div className="mt-4 text-red-300 text-sm bg-red-900/20 border border-red-500/30 rounded-lg px-4 py-3">
+        <div role="alert" className="mt-4 text-red-300 text-sm bg-red-900/20 border border-red-500/30 rounded-lg px-4 py-3">
           {error}
         </div>
       )}
@@ -79,13 +104,13 @@ export function JobFitChecker({ theme = 'green' }) {
         <div className="mt-6 space-y-5 border-t border-white/10 pt-6">
           <div className="flex items-end gap-3">
             <div className={`text-5xl font-black ${accent}`}>{result.matchScore}%</div>
-            <div className={`${muted} text-sm pb-1`}>match score</div>
+            <div className={`${muted} text-sm pb-1`}>{t('about.jobFit.score')}</div>
           </div>
           {result.summary && <p className="text-white/90 leading-relaxed">{result.summary}</p>}
 
           {result.matchingSkills?.length > 0 && (
             <div>
-              <h4 className="text-white font-semibold mb-2">Matching skills</h4>
+              <h3 className="text-white font-semibold mb-2">{t('about.jobFit.skills')}</h3>
               <div className="flex flex-wrap gap-2">
                 {result.matchingSkills.map((skill) => (
                   <span key={skill} className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200">{skill}</span>
@@ -96,7 +121,7 @@ export function JobFitChecker({ theme = 'green' }) {
 
           {result.relevantProjects?.length > 0 && (
             <div>
-              <h4 className="text-white font-semibold mb-2">Relevant projects</h4>
+              <h3 className="text-white font-semibold mb-2">{t('about.jobFit.projects')}</h3>
               <ul className="list-disc list-inside text-white/85 text-sm space-y-1">
                 {result.relevantProjects.map((project) => <li key={project}>{project}</li>)}
               </ul>
@@ -105,7 +130,7 @@ export function JobFitChecker({ theme = 'green' }) {
 
           {result.gaps?.length > 0 && (
             <div>
-              <h4 className="text-white font-semibold mb-2">Gaps to discuss</h4>
+              <h3 className="text-white font-semibold mb-2">{t('about.jobFit.gaps')}</h3>
               <ul className="list-disc list-inside text-white/75 text-sm space-y-1">
                 {result.gaps.map((gap) => <li key={gap}>{gap}</li>)}
               </ul>
@@ -114,7 +139,7 @@ export function JobFitChecker({ theme = 'green' }) {
 
           {result.talkingPoints?.length > 0 && (
             <div>
-              <h4 className="text-white font-semibold mb-2">Suggested talking points</h4>
+              <h3 className="text-white font-semibold mb-2">{t('about.jobFit.points')}</h3>
               <ul className="list-disc list-inside text-white/85 text-sm space-y-1">
                 {result.talkingPoints.map((point) => <li key={point}>{point}</li>)}
               </ul>

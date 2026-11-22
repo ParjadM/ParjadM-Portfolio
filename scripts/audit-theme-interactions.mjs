@@ -42,7 +42,7 @@ for (const width of [1440, 390])
         await page
           .locator(".cm-content")
           .fill(
-            'def square(value):\n    # A readable comment\n    label = \"Hello\"\n    return value * 42',
+            'def square(value):\n    # A readable comment\n    label = "Hello"\n    return value * 42',
           );
       if (state === "focus") {
         await page.locator("main input").first().focus();
@@ -71,7 +71,7 @@ for (const width of [1440, 390])
           .click();
       if (state === "chat")
         await page
-          .getByRole("button", { name: "Open chat", exact: true })
+          .getByRole("button", { name: "Open AI assistant", exact: true })
           .click();
       if (state === "hover")
         await page.locator("main .theme-action").first().hover();
