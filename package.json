@@ -8,6 +8,7 @@
     "dev:client": "vite",
     "dev:server": "npm --prefix server run dev",
     "build": "vite build && node scripts/prerender.mjs && node scripts/check-pwa-precache.mjs && node scripts/check-public-html.mjs",
+    "vercel-build": "npm run build",
     "check:pwa": "node scripts/check-pwa-precache.mjs",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "test:i18n": "node scripts/check-i18n-keys.mjs",
