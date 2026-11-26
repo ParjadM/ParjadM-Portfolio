@@ -4,6 +4,7 @@ import morgan from 'morgan'
 import adminRouter from './routes/admin.js'
 import authRouter, { requireAuth } from './auth.js'
 import blogRouter from './routes/blog.js'
+import blogPages from './routes/blogPages.js'
 import { currentEngine, initDatabase } from './db/index.js'
 import projectsRouter from './routes/projects.js'
 import contactRouter from './routes/contact.js'
@@ -52,7 +53,7 @@ export async function createApp() {
       res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600')
       res.send(await buildRssFeed())
     } catch (err) {
-      res.status(500).json({ error: err.message })
+      res.set({ 'Cache-Control': 'no-store', 'Retry-After': '10' }).status(503).type('text').send('Content temporarily unavailable.')
     }
   })
 
@@ -63,9 +64,11 @@ export async function createApp() {
       res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600')
       res.send(await buildSitemap())
     } catch (err) {
-      res.status(500).json({ error: err.message })
+      res.set({ 'Cache-Control': 'no-store', 'Retry-After': '10' }).status(503).type('text').send('Content temporarily unavailable.')
     }
   })
+
+  app.use(blogPages)
 
   // API routes
   app.use('/api/auth', authRouter)

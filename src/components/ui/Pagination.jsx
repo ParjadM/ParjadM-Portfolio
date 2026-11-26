@@ -1,8 +1,15 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getAccent } from '../../utils/themeTokens.js'
 
 const PAGE_SIZE = 12
+
+function PageControl({ href, disabled, children, ...props }) {
+  return href && !disabled
+    ? <Link to={href} {...props}>{children}</Link>
+    : <button type="button" disabled={disabled} {...props}>{children}</button>
+}
 
 /**
  * Simple numbered pagination. Hides itself when there is only one page.
@@ -12,6 +19,7 @@ export function Pagination({
   totalItems,
   pageSize = PAGE_SIZE,
   onChange,
+  hrefForPage,
   theme = 'emerald',
   className = '',
 }) {
@@ -38,18 +46,18 @@ export function Pagination({
       aria-label={t('pagination.label')}
     >
       <div className="flex max-w-full flex-wrap justify-center items-center gap-2">
-        <button
-          type="button"
+        <PageControl
+          href={hrefForPage?.(Math.max(1, page - 1))}
           onClick={() => onChange(Math.max(1, page - 1))}
           disabled={page <= 1}
           className={`px-3 py-2 text-sm rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${idle}`}
         >
           {t('pagination.prev')}
-        </button>
+        </PageControl>
         {pages.map((n) => (
-          <button
+          <PageControl
             key={n}
-            type="button"
+            href={hrefForPage?.(n)}
             onClick={() => onChange(n)}
             aria-current={n === page ? 'page' : undefined}
             aria-label={t('pagination.page', { page: n })}
@@ -58,16 +66,16 @@ export function Pagination({
             }`}
           >
             {n}
-          </button>
+          </PageControl>
         ))}
-        <button
-          type="button"
+        <PageControl
+          href={hrefForPage?.(Math.min(totalPages, page + 1))}
           onClick={() => onChange(Math.min(totalPages, page + 1))}
           disabled={page >= totalPages}
           className={`px-3 py-2 text-sm rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${accent}`}
         >
           {t('pagination.next')}
-        </button>
+        </PageControl>
       </div>
       <p className="text-xs text-gray-400" aria-live="polite">
         {t('pagination.status', { page, total: totalPages })}

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Suspense } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocalizedNavigate } from '../utils/useLocalizedNavigate.js';
 import { useTranslation } from 'react-i18next';
 import { Window } from '../components/ui/Window.jsx';
 import { BackgroundBlobs } from '../components/ui/BackgroundBlobs.jsx';
@@ -103,7 +103,7 @@ const loadSavedWindows = () => {
 
 export const DesktopOS = ({ theme }) => {
     const accent = getAccent(theme);
-    const navigate = useNavigate();
+    const navigate = useLocalizedNavigate();
     const { t } = useTranslation();
     const [windows, setWindows] = useState(loadSavedWindows);
     const [topZIndex, setTopZIndex] = useState(() => 11 + loadSavedWindows().length);
@@ -490,7 +490,8 @@ export const DesktopOS = ({ theme }) => {
                             const appDef = APPS.find(a => a.id === iconConfig.id);
                             if (!appDef) return null;
                             return (
-                                <motion.div
+                                <motion.button
+                                    type="button"
                                     key={iconConfig.id}
                                     drag
                                     dragMomentum={false}
@@ -504,6 +505,7 @@ export const DesktopOS = ({ theme }) => {
                                     initial={{ x: iconConfig.x, y: iconConfig.y }}
                                     className="absolute pointer-events-auto flex flex-col items-center justify-center p-2 rounded-lg hover:bg-white/10 transition-colors group cursor-pointer w-24"
                                     onDoubleClick={(e) => { e.stopPropagation(); openApp(iconConfig.id); }}
+                                    onClick={(e) => { if (e.detail === 0) openApp(iconConfig.id); }}
                                 >
                                     <div className="group-hover:scale-110 transition-transform duration-200">
                                         {appDef.desktopIcon}
@@ -511,7 +513,7 @@ export const DesktopOS = ({ theme }) => {
                                     <span className="mt-1 text-xs text-white text-center drop-shadow-md font-medium px-1 bg-black/20 rounded break-words w-full">
                                         {appDef.title}
                                     </span>
-                                </motion.div>
+                                </motion.button>
                             );
                         })}
                     </div>
@@ -682,6 +684,7 @@ export const DesktopOS = ({ theme }) => {
                             onClick={(e) => { e.stopPropagation(); haptic(); setIsStartMenuOpen(!isStartMenuOpen); closeContextMenu(); }}
                             className={`w-12 h-12 md:w-10 md:h-10 flex items-center justify-center rounded transition-all group ${isStartMenuOpen ? 'bg-white/20 shadow-inner' : 'hover:bg-white/10'}`}
                             aria-label={t('os.start')}
+                            aria-expanded={isStartMenuOpen}
                             title={t('os.start')}
                         >
                             <LayoutGrid className={`w-5 h-5 text-blue-400 transition-transform group-hover:scale-110`} />

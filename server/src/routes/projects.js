@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { currentEngine } from '../db/index.js'
 import { Project } from '../db/mongo.js'
+import { publicProjectDetails } from '../data/projectDescriptions.js'
 import { cacheGet, cacheSet } from '../utils/microCache.js'
 import {
   parsePaginationQuery,
@@ -102,9 +103,8 @@ function mapProject(d) {
   return {
     id: d._id.toString(),
     title: d.title,
-    description: d.description || '',
+    ...publicProjectDetails(d),
     tags: d.tags || [],
-    liveUrl: d.liveUrl || '',
     githubUrl: d.githubUrl || '',
     image: d.image || '',
     featured: !!d.featured,

@@ -5,6 +5,7 @@ import { Reveal } from '../components/Reveal.jsx';
 import { useTranslation } from 'react-i18next';
 import { PageTransition } from '../components/ui/PageTransition.jsx';
 import { SEO } from '../components/SEO.jsx';
+import { LocalizedLink } from '../components/ui/LocalizedLink.jsx';
 import { getAccent } from '../utils/themeTokens.js';
 // Note: Images imports will be broken if not fixed, but we'll assume they are handled or fix them later.
 
@@ -101,7 +102,9 @@ export const ContactSection = ({ theme }) => {
                     <Reveal>
                     <GlassCard className="p-6 md:p-8">
                         <h2 className="text-2xl font-bold text-white mb-6">{t('contact.form.title')}</h2>
-                        <form onSubmit={handleSubmit} className="space-y-6 mobile-input">
+                        <noscript><p className="mb-4">{t('contact.form.enable')}</p></noscript>
+                        <form method="post" action="/api/contact" onSubmit={handleSubmit} className="mobile-input">
+                          <fieldset className="space-y-6 min-w-0" disabled={typeof window === 'undefined'}>
                             {/* Honeypot field */}
                             <div className="hidden" aria-hidden="true">
                                 <label>
@@ -197,6 +200,8 @@ export const ContactSection = ({ theme }) => {
                                     t('contact.form.send')
                                 )}
                             </button>
+
+                            <LocalizedLink to="/privacy" className="inline-block text-sm underline underline-offset-4">{t('footer.privacy')}</LocalizedLink>
                             
                             <div role="status" className={submitStatus === 'success' ? 'p-4 bg-green-500/20 border border-green-500/30 rounded-lg text-green-300 text-center' : 'sr-only'}>
                                 {isSubmitting ? t('contact.form.sending') : submitStatus === 'success' && t('contact.form.success')}
@@ -206,6 +211,7 @@ export const ContactSection = ({ theme }) => {
                                     {t('contact.form.error')}
                                 </div>
                             )}
+                          </fieldset>
                         </form>
                     </GlassCard>
                     </Reveal>

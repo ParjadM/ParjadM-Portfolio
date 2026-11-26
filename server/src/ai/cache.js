@@ -5,9 +5,9 @@ import { currentEngine } from '../db/index.js'
 import { normalizeText } from './normalize.js'
 import { normalizeLocale } from './locale.js'
 
-export function buildCacheKey(feature, userMessage, contextSlug, knowledgeVersion, locale) {
+export function buildCacheKey(feature, userMessage, requestContext, knowledgeVersion, locale) {
   const normalized = normalizeText(userMessage)
-  const raw = `${feature}|${normalizeLocale(locale)}|${normalized}|${contextSlug || ''}|${knowledgeVersion || '0'}`
+  const raw = JSON.stringify([feature, normalizeLocale(locale), normalized, requestContext, knowledgeVersion || '0'])
   return crypto.createHash('sha256').update(raw).digest('hex')
 }
 

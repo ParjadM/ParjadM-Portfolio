@@ -181,14 +181,20 @@ export const QaLabPage = ({ theme }) => {
           <section className="rounded-[1.75rem] border border-[var(--qa-line)] bg-[var(--qa-panel)] backdrop-blur-xl p-5 md:p-7">
             <h2 className="text-lg font-semibold mb-2">{t('qaLab.runTitle')}</h2>
             <p className="text-sm text-[var(--qa-muted)] mb-4">{t('qaLab.runBody')}</p>
+            <a className="inline-block mb-4 text-sm text-white underline underline-offset-4" href="https://github.com/ParjadM/ParjadM-Portfolio">{t('qaLab.source')}</a>
             <pre className="overflow-x-auto rounded-xl bg-black/50 border border-white/10 p-4 text-xs md:text-sm text-teal-100/90 font-mono leading-relaxed">
-{`npm run lint && npm run test:i18n
+{`npm ci
+npm --prefix server ci
+npx playwright install chromium
+npm run lint
+npm run test:i18n
 npm run test:unit
 npm run test:server
 npm run build
 npm run test:e2e
 npm run test:smoke
-npm run test:lighthouse`}
+npx lhci collect
+npx lhci assert`}
             </pre>
           </section>
         </div>

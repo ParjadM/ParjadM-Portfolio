@@ -58,7 +58,7 @@ function mapPost(d) {
   }
 }
 
-function publishedFilter(now = new Date()) {
+export function publishedFilter(now = new Date()) {
   return { status: 'published', publishAt: { $lte: now } }
 }
 
@@ -67,17 +67,12 @@ async function buildRssFeed() {
   if (cached) return cached
 
   const now = new Date()
-  let docs = []
-  try {
-    if (currentEngine === 'mongo') {
-      docs = await BlogPost.find(
-        publishedFilter(now),
-        { title: 1, excerpt: 1, date: 1, publishAt: 1, updatedAt: 1 },
-      ).sort({ publishAt: -1 }).limit(50).lean()
-    }
-  } catch {
-    docs = []
-  }
+  const docs = currentEngine === 'mongo'
+    ? await BlogPost.find(
+      publishedFilter(now),
+      { title: 1, excerpt: 1, date: 1, publishAt: 1, updatedAt: 1 },
+    ).sort({ publishAt: -1 }).limit(50).lean()
+    : []
 
   const items = docs.map((d) => {
     const id = d._id.toString()
@@ -119,95 +114,98 @@ router.get('/rss', async (_req, res) => {
 })
 
 // GET /api/blog - list posts (supports optional pagination)
-router.get('/', async (req, res) => {
-  try {
-    const paging = parsePaginationQuery(req.query)
+export async function getPublicPosts(query = {}) {
+  const paging = parsePaginationQuery(query)
 
-    if (currentEngine !== 'mongo') {
-      res.setHeader('Cache-Control', 'no-store')
-      const empty = { posts: [] }
-      if (paging.paginate) {
-        empty.pagination = buildPaginationMeta({
-          page: paging.page,
-          limit: paging.limit,
-          totalItems: 0,
-        })
-      }
-      if (String(req.query.includeFeatured || '') === 'true') empty.featuredPost = null
-      return res.json(empty)
-    }
-
-    const categoryRaw = String(req.query.category || '').trim().toLowerCase()
-    const category = BLOG_CATEGORIES.has(categoryRaw) ? categoryRaw : ''
-    const search = String(req.query.search || '').trim().slice(0, 80)
-    const includeFeatured = String(req.query.includeFeatured || '') === 'true'
-    const featuredOnly = String(req.query.featured || '')
-
-    const now = new Date()
-    const filter = publishedFilter(now)
-    if (category) filter.category = category
-    if (featuredOnly === 'true') filter.featured = true
-    if (featuredOnly === 'false') filter.featured = false
-    if (search) {
-      filter.title = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' }
-    }
-
-    const cacheParams = {
-      page: paging.paginate ? paging.page : 'all',
-      limit: paging.paginate ? paging.limit : 'all',
-      category: category || 'all',
-      search: search || '',
-      featured: featuredOnly || 'any',
-      includeFeatured: includeFeatured ? '1' : '0',
-    }
-    const cacheKey = cacheKeyFromQuery('blog:list', cacheParams)
-    const cached = cacheGet(cacheKey)
-    if (cached) {
-      res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=300')
-      return res.json(cached)
-    }
-
-    let featuredPost = null
-    if (includeFeatured && !category) {
-      const featuredDoc = await BlogPost.findOne(
-        { ...publishedFilter(now), featured: true },
-        LIST_PROJECTION,
-      )
-        .sort({ publishAt: -1, _id: -1 })
-        .lean()
-      if (featuredDoc) featuredPost = mapPost(featuredDoc)
-    }
-
-    let docs
-    let totalItems
-    if (!paging.paginate) {
-      docs = await BlogPost.find(filter, LIST_PROJECTION)
-        .sort({ featured: -1, publishAt: -1, _id: -1 })
-        .lean()
-      totalItems = docs.length
-    } else {
-      totalItems = await BlogPost.countDocuments(filter)
-      docs = await BlogPost.find(filter, LIST_PROJECTION)
-        .sort({ featured: -1, publishAt: -1, _id: -1 })
-        .skip(paging.skip)
-        .limit(paging.limit)
-        .lean()
-    }
-
-    const posts = docs.map(mapPost)
-    const payload = { posts }
+  if (currentEngine !== 'mongo') {
+    const empty = { posts: [] }
     if (paging.paginate) {
-      payload.pagination = buildPaginationMeta({
+      empty.pagination = buildPaginationMeta({
         page: paging.page,
         limit: paging.limit,
-        totalItems,
+        totalItems: 0,
       })
     }
-    if (includeFeatured) payload.featuredPost = featuredPost
+    if (String(query.includeFeatured || '') === 'true') empty.featuredPost = null
+    return empty
+  }
 
-    res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=300')
-    cacheSet(cacheKey, payload, LIST_TTL_MS)
-    res.json(payload)
+  const categoryRaw = String(query.category || '').trim().toLowerCase()
+  const category = BLOG_CATEGORIES.has(categoryRaw) ? categoryRaw : ''
+  const search = String(query.search || '').trim().slice(0, 80)
+  const includeFeatured = String(query.includeFeatured || '') === 'true'
+  const featuredOnly = String(query.featured || '')
+
+  const now = new Date()
+  const filter = publishedFilter(now)
+  if (category) filter.category = category
+  if (featuredOnly === 'true') filter.featured = true
+  if (featuredOnly === 'false') filter.featured = false
+  if (search) {
+    filter.title = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' }
+  }
+
+  const cacheParams = {
+    page: paging.paginate ? paging.page : 'all',
+    limit: paging.paginate ? paging.limit : 'all',
+    category: category || 'all',
+    search: search || '',
+    featured: featuredOnly || 'any',
+    includeFeatured: includeFeatured ? '1' : '0',
+  }
+  const cacheKey = cacheKeyFromQuery('blog:list', cacheParams)
+  const cached = cacheGet(cacheKey)
+  if (cached) {
+    return cached
+  }
+
+  let featuredPost = null
+  if (includeFeatured && !category) {
+    const featuredDoc = await BlogPost.findOne(
+      { ...publishedFilter(now), featured: true },
+      LIST_PROJECTION,
+    )
+      .sort({ publishAt: -1, _id: -1 })
+      .lean()
+    if (featuredDoc) featuredPost = mapPost(featuredDoc)
+  }
+
+  let docs
+  let totalItems
+  if (!paging.paginate) {
+    docs = await BlogPost.find(filter, LIST_PROJECTION)
+      .sort({ featured: -1, publishAt: -1, _id: -1 })
+      .lean()
+    totalItems = docs.length
+  } else {
+    totalItems = await BlogPost.countDocuments(filter)
+    docs = await BlogPost.find(filter, LIST_PROJECTION)
+      .sort({ featured: -1, publishAt: -1, _id: -1 })
+      .skip(paging.skip)
+      .limit(paging.limit)
+      .lean()
+  }
+
+  const posts = docs.map(mapPost)
+  const payload = { posts }
+  if (paging.paginate) {
+    payload.pagination = buildPaginationMeta({
+      page: paging.page,
+      limit: paging.limit,
+      totalItems,
+    })
+  }
+  if (includeFeatured) payload.featuredPost = featuredPost
+
+  cacheSet(cacheKey, payload, LIST_TTL_MS)
+  return payload
+}
+
+router.get('/', async (req, res) => {
+  try {
+    const result = await getPublicPosts(req.query)
+    res.setHeader('Cache-Control', currentEngine === 'mongo' ? 'public, max-age=30, stale-while-revalidate=300' : 'no-store')
+    res.json(result)
   } catch (err) {
     res.setHeader('Cache-Control', 'no-store')
     res.status(503).json({ error: 'Content temporarily unavailable. Please retry.' })
@@ -270,29 +268,27 @@ router.get('/:id/related', async (req, res) => {
   }
 })
 
+export async function getPublicPost(id) {
+  if (currentEngine !== 'mongo' || !mongoose.isValidObjectId(id)) return null
+  const key = `blog:post:${id}`
+  const cached = cacheGet(key)
+  if (cached) return cached
+  const doc = await BlogPost.findOne({ _id: id, ...publishedFilter() }).lean()
+  if (!doc) return null
+  const payload = { post: { id: doc._id.toString(), ...doc } }
+  cacheSet(key, payload, POST_TTL_MS)
+  return payload
+}
+
 // GET /api/blog/:id - post detail
 router.get('/:id', async (req, res) => {
   try {
-    if (currentEngine !== 'mongo') {
-      return res.status(404).json({ error: 'Not found' })
-    }
     const { id } = req.params
-    if (!mongoose.isValidObjectId(id)) return res.status(400).json({ error: 'Invalid id' })
-
-    const cacheKey = `blog:post:${id}`
-    const cached = cacheGet(cacheKey)
-    if (cached) {
-      res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=300')
-      return res.json(cached)
-    }
-
-    const now = new Date()
-    const doc = await BlogPost.findOne({ _id: id, ...publishedFilter(now) }).lean()
-    if (!doc) return res.status(404).json({ error: 'Not found' })
+    if (currentEngine === 'mongo' && !mongoose.isValidObjectId(id)) return res.status(400).json({ error: 'Invalid id' })
+    const result = await getPublicPost(id)
+    if (!result) return res.status(404).json({ error: 'Not found' })
     res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=300')
-    const payload = { post: { id: doc._id.toString(), ...doc } }
-    cacheSet(cacheKey, payload, POST_TTL_MS)
-    res.json(payload)
+    res.json(result)
   } catch (err) {
     res.setHeader('Cache-Control', 'no-store')
     res.status(503).json({ error: 'Content temporarily unavailable. Please retry.' })

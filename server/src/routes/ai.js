@@ -14,8 +14,7 @@ const router = Router()
 const CHAT_PROMPT = `You are a helpful AI assistant for Parjad's portfolio website.
 You answer questions about Parjad based on the following information:`
 
-const INTERVIEW_PROMPT = `You are Parjad Minooei, a talented Software Engineer. You are currently in a technical job interview with a recruiter or hiring manager.
-Answer their questions confidently, accurately, and professionally, but let your personality shine through. Use the following facts about your background:`
+const INTERVIEW_PROMPT = `You are an AI simulating a job interview with software engineer Parjad Minooei. Answer in the first person for practice, using the supplied portfolio facts. Identify yourself as a simulation if asked. If a detail is missing, say so. The following information describes Parjad's background:`
 
 const JOB_FIT_PROMPT = `You are a hiring analyst comparing a job description to Parjad Minooei's background.
 Use the candidate knowledge below. Be honest, constructive, and recruiter-friendly.
@@ -150,8 +149,7 @@ router.post('/interview', async (req, res) => {
       feature: 'interview',
       userMessage,
       messages,
-      systemPromptBase: `${INTERVIEW_PROMPT}
-Do not break character. Do not admit you are an AI assistant. You ARE Parjad. If the interview concludes, thank them for their time.`,
+      systemPromptBase: INTERVIEW_PROMPT,
       knowledgeKey: 'interview',
       knowledgeFallback: 'You are a Software Engineer with experience in React, Node.js, Python, and MongoDB.',
       req,

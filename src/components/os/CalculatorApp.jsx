@@ -1,8 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { getAccent } from '../../utils/themeTokens.js';
+
+const secondaryKey = 'bg-gray-300 hover:bg-gray-200 text-gray-900';
+
+function Key({ children, onClick, className = '', color = 'bg-gray-700 hover:bg-gray-600 text-white' }) {
+    return (
+        <button type="button" onClick={onClick} className={`flex items-center justify-center text-xl font-medium rounded-full active:scale-95 transition-transform select-none cursor-pointer ${color} ${className}`}>
+            {children}
+        </button>
+    );
+}
 
 export const CalculatorApp = ({ theme }) => {
     const accentTokens = getAccent(theme);
+    const calculator = useRef(null);
     const [currentValue, setCurrentValue] = useState('0');
     const [previousValue, setPreviousValue] = useState(null);
     const [operator, setOperator] = useState(null);
@@ -19,7 +30,7 @@ export const CalculatorApp = ({ theme }) => {
 
     const handleOp = (op) => {
         if (operator && !isNewInput) {
-            calculate();
+            setPreviousValue(calculate());
         } else {
             setPreviousValue(currentValue);
         }
@@ -46,6 +57,7 @@ export const CalculatorApp = ({ theme }) => {
         setPreviousValue(null);
         setOperator(null);
         setIsNewInput(true);
+        return String(result);
     };
 
     const handleClear = () => {
@@ -65,7 +77,10 @@ export const CalculatorApp = ({ theme }) => {
 
     const handleKeyPress = (e) => {
         const key = e.key;
-        if (/\d/.test(key)) handleNum(key);
+        if (e.ctrlKey || e.metaKey || e.altKey || !/^(\d|\.|\+|-|\*|\/|Enter|=|Backspace|Escape)$/.test(key)) return;
+        if (key === 'Enter' && e.target.tagName === 'BUTTON') return;
+        e.preventDefault();
+        if (/^\d$/.test(key)) handleNum(key);
         if (key === '.') handleNum('.');
         if (key === '+' || key === '-' || key === '*' || key === '/') handleOp(key);
         if (key === 'Enter' || key === '=') calculate();
@@ -75,28 +90,10 @@ export const CalculatorApp = ({ theme }) => {
         if (key === 'Escape') handleClear();
     };
 
-    useEffect(() => {
-        document.addEventListener('keydown', handleKeyPress);
-        return () => document.removeEventListener('keydown', handleKeyPress);
-    });
-
-    const Button = ({ children, onClick, className = "", color = "default" }) => {
-        const baseClass = "flex items-center justify-center text-xl font-medium rounded-full active:scale-95 transition-transform select-none cursor-pointer";
-        const colorClass = {
-            default: "bg-gray-700 hover:bg-gray-600 text-white",
-            primary: accentTokens.btnPrimary,
-            secondary: "bg-gray-300 hover:bg-gray-200 text-gray-900"
-        }[color];
-        
-        return (
-            <div onClick={onClick} className={`${baseClass} ${colorClass} ${className}`}>
-                {children}
-            </div>
-        );
-    };
+    useEffect(() => { calculator.current?.focus({ preventScroll: true }); }, []);
 
     return (
-        <div className="flex flex-col h-full w-full bg-gray-900 p-4">
+        <div ref={calculator} tabIndex={0} onKeyDown={handleKeyPress} className="flex flex-col h-full w-full bg-gray-900 p-4">
             {/* Display Area */}
             <div className="flex-1 flex items-end justify-end pb-4 pr-2">
                 <span className="text-white text-6xl font-light tracking-tight truncate max-w-full">
@@ -106,29 +103,29 @@ export const CalculatorApp = ({ theme }) => {
 
             {/* Keypad */}
             <div className="grid grid-cols-4 gap-3 grid-rows-5 h-2/3 max-h-[400px]">
-                <Button onClick={handleClear} color="secondary">{currentValue === '0' ? 'AC' : 'C'}</Button>
-                <Button onClick={handleToggleSign} color="secondary">+/-</Button>
-                <Button onClick={handlePercent} color="secondary">%</Button>
-                <Button onClick={() => handleOp('/')} color="primary">÷</Button>
+                <Key onClick={handleClear} color={secondaryKey}>{currentValue === '0' ? 'AC' : 'C'}</Key>
+                <Key onClick={handleToggleSign} color={secondaryKey}>+/-</Key>
+                <Key onClick={handlePercent} color={secondaryKey}>%</Key>
+                <Key onClick={() => handleOp('/')} color={accentTokens.btnPrimary}>÷</Key>
 
-                <Button onClick={() => handleNum('7')}>7</Button>
-                <Button onClick={() => handleNum('8')}>8</Button>
-                <Button onClick={() => handleNum('9')}>9</Button>
-                <Button onClick={() => handleOp('*')} color="primary">×</Button>
+                <Key onClick={() => handleNum('7')}>7</Key>
+                <Key onClick={() => handleNum('8')}>8</Key>
+                <Key onClick={() => handleNum('9')}>9</Key>
+                <Key onClick={() => handleOp('*')} color={accentTokens.btnPrimary}>×</Key>
 
-                <Button onClick={() => handleNum('4')}>4</Button>
-                <Button onClick={() => handleNum('5')}>5</Button>
-                <Button onClick={() => handleNum('6')}>6</Button>
-                <Button onClick={() => handleOp('-')} color="primary">-</Button>
+                <Key onClick={() => handleNum('4')}>4</Key>
+                <Key onClick={() => handleNum('5')}>5</Key>
+                <Key onClick={() => handleNum('6')}>6</Key>
+                <Key onClick={() => handleOp('-')} color={accentTokens.btnPrimary}>-</Key>
 
-                <Button onClick={() => handleNum('1')}>1</Button>
-                <Button onClick={() => handleNum('2')}>2</Button>
-                <Button onClick={() => handleNum('3')}>3</Button>
-                <Button onClick={() => handleOp('+')} color="primary">+</Button>
+                <Key onClick={() => handleNum('1')}>1</Key>
+                <Key onClick={() => handleNum('2')}>2</Key>
+                <Key onClick={() => handleNum('3')}>3</Key>
+                <Key onClick={() => handleOp('+')} color={accentTokens.btnPrimary}>+</Key>
 
-                <Button onClick={() => handleNum('0')} className="col-span-2 justify-start pl-8">0</Button>
-                <Button onClick={() => handleNum('.')}>.</Button>
-                <Button onClick={calculate} color="primary">=</Button>
+                <Key onClick={() => handleNum('0')} className="col-span-2 justify-start pl-8">0</Key>
+                <Key onClick={() => handleNum('.')}>.</Key>
+                <Key onClick={calculate} color={accentTokens.btnPrimary}>=</Key>
             </div>
         </div>
     );

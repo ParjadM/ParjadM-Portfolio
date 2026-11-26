@@ -14,6 +14,24 @@ export const PUBLIC_STATIC_ROUTES = [
     indexable: true,
   },
   {
+    path: '/privacy',
+    id: 'privacy',
+    titleKey: 'seo.privacyTitle',
+    descriptionKey: 'seo.privacyDesc',
+    sitemap: true,
+    prerender: true,
+    indexable: true,
+  },
+  {
+    path: '/guides/browser-labs',
+    id: 'browserLabsGuide',
+    titleKey: 'guide.seoTitle',
+    descriptionKey: 'guide.seoDesc',
+    sitemap: true,
+    prerender: true,
+    indexable: true,
+  },
+  {
     path: '/about',
     id: 'about',
     titleKey: 'seo.aboutTitle',
@@ -64,7 +82,7 @@ export const PUBLIC_STATIC_ROUTES = [
     titleKey: 'blog.seoTitle',
     descriptionKey: 'blog.seoDesc',
     sitemap: true,
-    prerender: true,
+    prerender: false, // Served with current published posts by the Express function.
     indexable: true,
   },
   {
@@ -108,9 +126,9 @@ export const PUBLIC_STATIC_ROUTES = [
     id: 'techNews',
     titleKey: 'seo.techNewsTitle',
     descriptionKey: 'seo.techNewsDesc',
-    sitemap: true,
+    sitemap: false,
     prerender: true,
-    indexable: true,
+    indexable: false,
   },
   {
     path: '/interview',
@@ -144,9 +162,9 @@ export const PUBLIC_STATIC_ROUTES = [
     id: 'intro',
     titleKey: 'seo.introTitle',
     descriptionKey: 'seo.introDesc',
-    sitemap: true,
+    sitemap: false,
     prerender: true,
-    indexable: true,
+    indexable: false,
   },
 ]
 

@@ -1,15 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { CloudRain, Sun, Cloud, Snowflake, CloudLightning, Loader2, MapPin } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export const WeatherApp = ({ theme }) => {
+    const { t } = useTranslation();
     const [weather, setWeather] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [locationName, setLocationName] = useState('New York');
+    const [locationStatus, setLocationStatus] = useState('idle');
 
     const fetchWeather = async (lat, lon) => {
         try {
             const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto`);
+            if (!res.ok) throw new Error('Forecast unavailable');
             const data = await res.json();
             setWeather(data);
             setLoading(false);
@@ -20,32 +24,29 @@ export const WeatherApp = ({ theme }) => {
     };
 
     useEffect(() => {
-        if ("geolocation" in navigator) {
-            navigator.geolocation.getCurrentPosition(
-                async (position) => {
-                    const lat = position.coords.latitude;
-                    const lon = position.coords.longitude;
-                    
-                    // Optional: Reverse geocoding to get city name (using a free API)
-                    try {
-                        const geoRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
-                        const geoData = await geoRes.json();
-                        setLocationName(geoData.address.city || geoData.address.town || geoData.address.village || 'Local Weather');
-                    } catch {
-                        setLocationName('Local Weather');
-                    }
-
-                    fetchWeather(lat, lon);
-                },
-                (error) => {
-                    // Default to New York if denied
-                    fetchWeather(40.7128, -74.0060);
-                }
-            );
-        } else {
-            fetchWeather(40.7128, -74.0060);
-        }
+        fetchWeather(40.7128, -74.0060);
     }, []);
+
+    const requestLocalWeather = () => {
+        setLocationStatus('loading');
+        navigator.geolocation.getCurrentPosition(
+            async (position) => {
+                const lat = position.coords.latitude.toFixed(2);
+                const lon = position.coords.longitude.toFixed(2);
+                try {
+                    const geoRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+                    const geoData = await geoRes.json();
+                    setLocationName(geoData.address.city || geoData.address.town || geoData.address.village || 'Local Weather');
+                } catch {
+                    setLocationName('Local Weather');
+                }
+                await fetchWeather(lat, lon);
+                setLocationStatus('done');
+            },
+            () => setLocationStatus('unavailable'),
+            { timeout: 10000 }
+        );
+    };
 
     const getWeatherIcon = (code, className) => {
         // WMO Weather interpretation codes (https://open-meteo.com/en/docs)
@@ -94,6 +95,15 @@ export const WeatherApp = ({ theme }) => {
 
     return (
         <div className="flex flex-col h-full w-full bg-gradient-to-br from-blue-900 via-indigo-900 to-gray-900 text-white overflow-y-auto">
+            {'geolocation' in navigator && locationStatus !== 'done' && (
+                <div className="space-y-2 px-4 pt-4 text-center">
+                    <p className="text-sm">{t('weather.locationDisclosure')}</p>
+                    <button type="button" className="rounded border border-white/60 px-3 py-2" onClick={requestLocalWeather} disabled={locationStatus === 'loading'}>
+                        {t('weather.useLocation')}
+                    </button>
+                    {locationStatus === 'unavailable' && <p role="status" className="text-sm">{t('weather.locationUnavailable')}</p>}
+                </div>
+            )}
             {/* Header / Current Weather */}
             <div className="flex flex-col items-center justify-center pt-10 pb-8 px-4 text-center border-b border-white/10">
                 <div className="flex items-center space-x-2 text-white/70 mb-2">

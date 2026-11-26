@@ -10,18 +10,12 @@ import { LocalizedLink } from '../components/ui/LocalizedLink.jsx';
 import { useFetchWithCache } from '../utils/useFetchWithCache.js';
 import { formatDate } from '../utils/formatDate.js';
 import { getAccent } from '../utils/themeTokens.js';
+import { builtInProjects, localizedProjects } from '../data/builtInProjects.js';
 import ParjadM from '../Images/ParjadM.webp';
 
 const SKILLS = [
   'React', 'Node.js', 'Express', 'MongoDB', 'Python',
   'JavaScript', 'C++', 'Java', 'SQL', 'Git',
-];
-
-// These demos ship with the site and can be linked before the API responds.
-const BUILT_IN_PROJECTS = [
-  { key: 'algoMem', liveUrl: '/algorithm-memorizer' },
-  { key: 'cameraFx', liveUrl: '/projects/cameraFx' },
-  { key: 'qaLab', liveUrl: '/projects/qaLab' },
 ];
 
 const ChevronDownIcon = (props) => (
@@ -35,11 +29,9 @@ export const HomeSection = ({ theme }) => {
   const accent = getAccent(theme);
 
   const { data: projectsData } = useFetchWithCache('/api/projects?page=1&limit=3');
-  const featuredProjects = Array.isArray(projectsData?.projects) ? projectsData.projects : BUILT_IN_PROJECTS.map(({ key, liveUrl }) => ({
-    liveUrl,
-    title: t(`explore.links.${key}.label`),
-    description: t(`explore.links.${key}.desc`),
-  }));
+  const featuredProjects = Array.isArray(projectsData?.projects) && projectsData.projects.length
+    ? localizedProjects(projectsData.projects, i18n.language)
+    : builtInProjects(t).slice(0, 3);
 
   const { data: blogData } = useFetchWithCache('/api/blog?page=1&limit=2');
   const latestPosts = Array.isArray(blogData?.posts) ? blogData.posts : [];
@@ -51,7 +43,7 @@ export const HomeSection = ({ theme }) => {
   const glowTheme = accent.portraitGlow;
 
   return (
-  <PageTransition className="text-white relative overflow-hidden">
+  <PageTransition className="home-page text-white relative overflow-hidden">
     <SEO
         titleKey="seo.homeTitle"
         descriptionKey="seo.homeDesc"
@@ -59,7 +51,7 @@ export const HomeSection = ({ theme }) => {
           '@context': 'https://schema.org',
           '@type': 'WebSite',
           name: 'Parjad Minooei',
-          url: 'https://parjadm.ca/',
+          url: 'https://www.parjadm.ca/',
           inLanguage: ['en', 'fr-CA'],
         }}
     />
@@ -103,7 +95,6 @@ export const HomeSection = ({ theme }) => {
                 width={368}
                 height={368}
                 loading="eager"
-                fetchPriority="high"
                 decoding="async"
                 className="w-60 sm:w-72 md:w-80 lg:w-[23rem] h-auto max-w-[368px]"
               />

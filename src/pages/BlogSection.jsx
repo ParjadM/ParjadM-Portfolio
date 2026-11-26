@@ -1,4 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { blogPageSearch, readBlogPage } from '../../shared/blogPaging.js';
 import { LocalizedLink } from '../components/ui/LocalizedLink.jsx';
 import { GlassCard } from '../components/ui/GlassCard.jsx';
 import { Reveal } from '../components/Reveal.jsx';
@@ -9,11 +11,14 @@ import { GRID_PAGE_SIZE, Pagination } from '../components/ui/Pagination.jsx';
 import { useFetchWithCache } from '../utils/useFetchWithCache.js';
 import { SEO } from '../components/SEO.jsx';
 import { getAccent } from '../utils/themeTokens.js';
+import { NotFoundPage } from './NotFoundPage.jsx';
 
 export const BlogSection = ({ theme }) => {
     const { t, i18n } = useTranslation();
-    const [selectedCategory, setSelectedCategory] = useState('all');
-    const [page, setPage] = useState(1);
+    const { pathname, search } = useLocation();
+    const navigate = useNavigate();
+    const { page, category: selectedCategory } = readBlogPage(search);
+    const pageLink = number => pathname + blogPageSearch(number, selectedCategory);
     const titleRef = useRef(null);
     const params = new URLSearchParams({ page: String(page), limit: String(GRID_PAGE_SIZE) });
     if (selectedCategory !== 'all') params.set('category', selectedCategory);
@@ -34,8 +39,7 @@ export const BlogSection = ({ theme }) => {
     };
 
     const selectCategory = (key) => {
-        setSelectedCategory(key);
-        setPage(1);
+        navigate(pathname + blogPageSearch(1, key));
     };
 
     const accent = getAccent(theme);
@@ -43,9 +47,18 @@ export const BlogSection = ({ theme }) => {
     const categoryBgColor = accent.bgOnly;
     const tagColor = accent.tag;
 
+    if (!loading && data?.pagination && page > data.pagination.totalPages) {
+        return <NotFoundPage theme={theme} />;
+    }
+
     return (
         <section id="blog" className="blog-page min-h-screen flex flex-col items-center justify-center py-20 px-4">
-            <SEO titleKey="blog.seoTitle" descriptionKey="blog.seoDesc" />
+            <SEO
+                title={page > 1 ? `${t('blog.seoTitle')} | ${t('pagination.page', { page })}` : t('blog.seoTitle')}
+                descriptionKey="blog.seoDesc"
+                canonicalPath={`/blog${blogPageSearch(page, selectedCategory)}`}
+                noindex={selectedCategory !== 'all'}
+            />
             <div className="container mx-auto max-w-7xl">
                 <Reveal>
                 <div className="text-center mb-10 md:mb-16">
@@ -176,10 +189,8 @@ export const BlogSection = ({ theme }) => {
                         page={page}
                         totalItems={totalItems}
                         pageSize={GRID_PAGE_SIZE}
-                        onChange={nextPage => {
-                          setPage(nextPage);
-                          titleRef.current?.focus();
-                        }}
+                        hrefForPage={pageLink}
+                        onChange={() => titleRef.current?.focus()}
                         theme={theme}
                       />
                     )}

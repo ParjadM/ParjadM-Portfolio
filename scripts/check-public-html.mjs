@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { JSDOM } from 'jsdom'
+import { PUBLIC_STATIC_ROUTES } from '../src/config/publicRoutes.js'
+import { SITE_URL } from '../src/config/site.js'
+import { localizePath } from '../src/utils/i18nRouting.js'
+
+// Run after the build, using its actual HTML and the same article renderer
+// packaged with the Vercel function. No network or CMS credentials are needed.
+process.env.NODE_ENV = 'production'
+const { renderBlog } = await import('../server/dist/render-blog.mjs')
+const dist = new URL('../dist/', import.meta.url)
+const template = readFileSync(new URL('../server/dist/page-template.html', import.meta.url), 'utf8')
+const id = '0123456789abcdef01234567'
+const post = { id, title: 'Rendering fixture', excerpt: 'Article excerpt', content: '## Example\n\nText from Markdown.', tags: [] }
+let count = 0
+
+function checkPage(html, { pathname, canonical = pathname, indexable = true, lang, article = false }) {
+  const dom = new JSDOM(html)
+  const doc = dom.window.document
+  assert.equal(doc.documentElement.lang, lang, pathname)
+  assert.ok(doc.title && doc.querySelector('meta[name="description"]')?.content, pathname)
+  assert.equal(doc.querySelectorAll('link[rel="canonical"]').length, 1, pathname)
+  assert.equal(doc.querySelector('link[rel="canonical"]').href, SITE_URL + canonical, pathname)
+  assert.equal(doc.querySelector('meta[property="og:url"]').content, SITE_URL + canonical, pathname)
+  assert.equal(Boolean(doc.querySelector('meta[name="robots"]')?.content.includes('noindex')), !indexable, pathname)
+  assert.equal(Boolean(doc.querySelector('link[rel="preload"][as="image"]')), ['/', '/fr'].includes(pathname), pathname)
+  assert.ok(doc.querySelector('main h1')?.textContent.trim(), pathname)
+  for (const el of doc.querySelectorAll('[src^="/assets/"],[href^="/assets/"]')) {
+    const asset = el.getAttribute('src') || el.getAttribute('href')
+    assert.ok(existsSync(new URL(asset.slice(1), dist)), `${pathname} refers to missing ${asset}`)
+  }
+  if (article) {
+    assert.ok(doc.querySelector('main article')?.textContent.includes('Text from Markdown.'), pathname)
+    assert.ok(!doc.querySelector('link[hreflang="fr-CA"]'), pathname)
+    assert.equal(JSON.parse(doc.querySelector('#public-page-data').textContent).payload.post.id, id)
+  }
+  if (pathname.endsWith('/blog')) {
+    assert.ok([...doc.querySelectorAll('main a')].some(el => el.getAttribute('href')?.endsWith('/blog/' + id)), pathname)
+  }
+  dom.window.close()
+  count++
+}
+
+for (const route of PUBLIC_STATIC_ROUTES) {
+  for (const locale of ['en', 'fr']) {
+    const pathname = localizePath(route.path, locale)
+    const lang = locale === 'fr' ? 'fr-CA' : 'en'
+    const html = route.id === 'blog'
+      ? renderBlog(template, pathname, { url: '/api/blog?page=1&limit=12', payload: { posts: [post] } }, false, false)
+      : readFileSync(new URL(pathname === '/' ? 'index.html' : pathname.slice(1) + '.html', dist), 'utf8')
+    checkPage(html, { pathname, lang, indexable: route.indexable })
+  }
+}
+
+for (const locale of ['en', 'fr']) {
+  const canonical = '/blog/' + id
+  const pathname = localizePath(canonical, locale)
+  const lang = locale === 'fr' ? 'fr-CA' : 'en'
+  const data = { url: '/api/blog/' + id, payload: { post } }
+  checkPage(renderBlog(template, pathname, data, true, false), { pathname, canonical, lang, article: true })
+  checkPage(renderBlog(template, pathname, null, true, true), { pathname, lang, indexable: false })
+  const paged = localizePath('/blog', locale) + '?page=2'
+  const secondPage = { url: '/api/blog?page=2&limit=12', payload: { posts: [post], pagination: { totalItems: 13, totalPages: 2 } } }
+  const html = renderBlog(template, paged, secondPage, false, false)
+  checkPage(html, { pathname: paged, lang })
+  assert.ok(html.includes('href="' + localizePath('/blog', locale) + '"'), 'Page two must link back to page one')
+}
+
+console.log(`Public HTML check passed for ${count} localized pages and article states.`)

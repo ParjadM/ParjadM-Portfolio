@@ -60,7 +60,7 @@ export const SEO = ({
       <title>{resolvedTitle}</title>
       <meta name="description" content={resolvedDescription} />
       {(noindex || routeMeta?.indexable === false) && (
-        <meta name="robots" content="noindex, nofollow" />
+        <meta name="robots" content="noindex, follow" />
       )}
       <link rel="canonical" href={canonical} />
       <link rel="alternate" hrefLang="en" href={enUrl} />
@@ -87,7 +87,7 @@ export const SEO = ({
       <meta name="twitter:description" content={resolvedDescription} />
       <meta name="twitter:image" content={image} />
       {jsonLd && (
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+        <script type="application/ld+json">{JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
       )}
     </Helmet>
   )

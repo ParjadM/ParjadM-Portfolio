@@ -54,7 +54,7 @@ export const PwaInstallPrompt = ({ theme = 'green' }) => {
     const accent = getAccent(theme).menuActiveBorder;
 
     return (
-        <div className="lg:hidden fixed left-3 right-3 bottom-24 pb-safe z-[9998]">
+        <div className="lg:hidden fixed left-3 right-3 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] sm:bottom-24 z-[9998]">
             <div className="max-w-md mx-auto flex items-center gap-3 rounded-2xl bg-gray-900/95 backdrop-blur-xl border border-white/10 shadow-2xl p-3">
                 <div className={`shrink-0 p-2.5 rounded-xl border ${accent}`}>
                     <Download className="w-5 h-5" />
@@ -71,7 +71,7 @@ export const PwaInstallPrompt = ({ theme = 'green' }) => {
                 </button>
                 <button
                     onClick={dismiss}
-                    className="shrink-0 p-2 rounded-lg text-gray-500 hover:text-white hover:bg-white/10"
+                    className="shrink-0 min-h-11 min-w-11 grid place-items-center rounded-lg text-gray-400 hover:text-white hover:bg-white/10"
                     aria-label={t('pwa.dismiss')}
                 >
                     <X className="w-4 h-4" />

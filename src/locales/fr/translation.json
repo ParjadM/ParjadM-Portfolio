@@ -1,4 +1,60 @@
 {
+  "guide": {
+    "seoTitle": "Guide des labos dans le navigateur | Parjad Minooei",
+    "seoDesc": "Essayez une recherche binaire en Python, interprétez les mesures et estimations du banc d’essai LQFT et capturez les effets de Camera FX.",
+    "title": "Guide des labos dans le navigateur",
+    "intro": "Ces trois exercices vous font essayer les outils interactifs du portfolio. Chacun propose une entrée à tester, un résultat à observer et une façon de l’interpréter.",
+    "link": "Lire le guide des labos",
+    "search": {
+      "title": "S’exercer à la recherche binaire",
+      "purpose": "Le mémoriseur vérifie si une fonction Python produit le résultat attendu. Le chronomètre mesure le temps que vous prenez pour écrire la fonction. Les tests s’exécutent après la saisie.",
+      "steps": [
+        "Choisissez Binary Search et le mode Facile. Une fois Python chargé, sélectionnez Démarrer. Tapez la fonction en suivant le modèle estompé dans l’éditeur. La liste est triée et son premier indice est zéro.",
+        "Suivez l’appel binary_search([1, 3, 5, 7, 9], 7) sur papier. Le premier élément du milieu vaut 5. La recherche se poursuit à sa droite et doit renvoyer l’indice 3. Dans la même liste, chercher 2 doit renvoyer -1.",
+        "Sélectionnez Terminer pour lancer les tests. Si le cas de la valeur absente échoue, suivez la boucle jusqu’à ce que l’intervalle soit vide et vérifiez la valeur renvoyée à ce moment. Recommencez en mode Difficile pour masquer le modèle."
+      ],
+      "result": "Comparez les essais réussis à difficulté et algorithme identiques. Un temps de saisie plus court ne renseigne pas sur le coût d’exécution de la fonction lorsque la liste grandit.",
+      "open": "Ouvrir le mémoriseur"
+    },
+    "tree": {
+      "title": "Lire un banc d’essai clé-valeur",
+      "purpose": "La démo LQFT permet de modifier une petite table clé-valeur et de comparer des implémentations JavaScript sur votre appareil. Elle estime aussi les résultats de structures qui ne sont pas exécutées dans le navigateur.",
+      "steps": [
+        "Gardez le moteur adaptive_light. Entrez la clé city et la valeur Toronto, puis sélectionnez Insert et Search. L’état doit afficher « Toronto ». Insérez Ottawa sous la même clé. Dans Snapshot, la valeur change et la taille reste à un.",
+        "Passez au mode persistent. Le nouveau moteur démarre à vide. Insérez la clé à nouveau et essayez Delete pour voir le message indiquant que la suppression est indisponible. Chaque changement de moteur crée une table vide.",
+        "Laissez Compare N à 3000 et sélectionnez Run Comparison. Les lignes dict et adaptive_lqft_light chronomètrent toutes deux des opérations sur Map en JavaScript. Deux autres lignes mesurent des simulations d’arbres en JavaScript. Les autres lignes appliquent un facteur prédéfini aux mesures de Map."
+      ],
+      "result": "Dans Memory Density, doublez Memory N et relancez le calcul. Le total estimé double et le nombre d’octets par élément reste fixe. Cette estimation repose sur un profil et ne permet pas de connaître la mémoire occupée par un processus Python ou C natif.",
+      "open": "Ouvrir le banc d’essai LQFT"
+    },
+    "camera": {
+      "title": "Distinguer le suivi des mains des effets de mouvement",
+      "purpose": "Camera FX superpose deux types d’effets à la vidéo. Le modèle de suivi repère les doigts. Les effets de mouvement réagissent aux différences entre les images et peuvent donc suivre un objet qui se déplace.",
+      "steps": [
+        "Sélectionnez Démarrer la caméra et autorisez l’accès à la vidéo. En mode Mains, levez la paume ouverte, puis touchez votre index avec votre pouce. Observez le nom du geste et les lumières le long des doigts.",
+        "Passez à Aurore et désactivez Lumières des doigts. Déplacez un objet dans le cadre, puis immobilisez-le. Augmentez la sensibilité au mouvement pour voir si des changements plus subtils déclenchent l’effet.",
+        "Sélectionnez Capturer l’image, puis Télécharger la capture pour conserver une photo. Une fois terminé, sélectionnez Arrêter la caméra. L’application demande uniquement la vidéo et traite les images sur votre appareil."
+      ],
+      "result": "Si le modèle des mains échoue au chargement, les effets de mouvement restent disponibles. Si l’aperçu vidéo ne démarre pas, vérifiez l’autorisation de la caméra dans le navigateur et si une autre application l’utilise.",
+      "open": "Ouvrir Camera FX"
+    },
+    "checkTitle": "Quand le résultat change",
+    "checkBody": "Gardez le même algorithme et le même niveau pour comparer deux essais. Pour LQFT, notez le navigateur et le nombre d’éléments avec chaque mesure. Pour Camera FX, immobilisez la caméra et ajustez un seul réglage à la fois. Vous pourrez ainsi repérer la cause probable d’un écart."
+  },
+  "lqftApp": {
+    "title": "Démonstration LQFT dans le navigateur",
+    "key": "Clé",
+    "value": "Valeur",
+    "measured": "Mesure du navigateur",
+    "modeled": "Estimation du modèle",
+    "rankNote": "Les quatre lignes mesurées chronomètrent des implémentations JavaScript dans ce navigateur. Les lignes estimées appliquent des facteurs fixes au temps de dict. Les débits sont en opérations par seconde.",
+    "memoryNote": "Chaque ligne utilise un nombre fixe d’octets par élément fourni par le modèle. Le total en Mio correspond à cette valeur multipliée par le nombre d’éléments et divisée par 1 048 576."
+  },
+  "newsFeed": {
+    "loading": "Chargement des articles de DEV Community…",
+    "unavailable": "Le fil DEV Community est temporairement indisponible.",
+    "visit": "Visiter DEV Community"
+  },
   "nav": {
     "Home": "Accueil",
     "About": "À propos",
@@ -153,6 +209,7 @@
       "namePlaceholder": "Votre nom",
       "emailLabel": "Courriel *",
       "emailPlaceholder": "votre.email@exemple.com",
+      "enable": "Activez JavaScript pour envoyer ce formulaire ou utilisez un des liens de contact sur cette page.",
       "subjectLabel": "Sujet *",
       "subjectPlaceholder": "De quoi s'agit-il ?",
       "messageLabel": "Message *",
@@ -197,6 +254,8 @@
     "tocTitle": "Sur cette page",
     "tocLabel": "Table des matières",
     "comments": "Commentaires",
+    "showComments": "Charger les commentaires",
+    "commentsDisclosure": "Charger les commentaires connecte votre navigateur à giscus et aux discussions GitHub. Les commentaires publiés sont publics.",
     "notFound": "Article introuvable",
     "backToBlog": "← Retour au Blog",
     "seoTitle": "Blogue — Parjad Minooei",
@@ -281,7 +340,15 @@
     "start": "Démarrer",
     "shutDown": "Arrêter"
   },
+  "weather": {
+    "locationDisclosure": "Pour les prévisions locales, communiquez vos coordonnées arrondies à deux décimales à Open-Meteo et au service de noms de lieux d’OpenStreetMap.",
+    "useLocation": "Partager ma position pour ces prévisions",
+    "locationUnavailable": "Votre position est indisponible. Les prévisions affichées sont celles de New York."
+  },
   "footer": {
+    "navigation": "Navigation du pied de page",
+    "privacy": "Confidentialité",
+    "adChoices": "Choix de confidentialité publicitaire",
     "desc": "Ingénieur logiciel passionné par la création d'applications web belles et fonctionnelles, axées sur l'expérience utilisateur.",
     "rights": "© {{year}} Tous droits réservés."
   },
@@ -299,17 +366,17 @@
     "seoTitle": "Explorer — Parjad Minooei",
     "seoDesc": "Pépites cachées et expériences interactives sur parjadm.ca.",
     "links": {
-      "cli": { "label": "Mode CLI", "desc": "Navigation style terminal" },
-      "os": { "label": "Bureau OS", "desc": "Un environnement de bureau ludique" },
-      "intro": { "label": "Intro cinématique", "desc": "Séquence d'accueil animée" },
-      "interview": { "label": "Entrevue simulée", "desc": "Clavarder avec Parjad IA" },
-      "techNews": { "label": "Hub tech", "desc": "Meilleurs articles dev du jour" },
-      "stats": { "label": "Stats et ClickUp", "desc": "GitHub, LeetCode et le compteur" },
-      "blog": { "label": "Blog", "desc": "Articles et tutoriels" },
-      "lqft": { "label": "Benchmark LQFT", "desc": "Terrain de jeu performance" },
-      "cameraFx": { "label": "Camera FX", "desc": "Gestes des mains et lumières néon" },
-      "qaLab": { "label": "Labo QA ingénierie", "desc": "Comment je teste ce site — pyramide, risques, CI" },
-      "algoMem": { "label": "Mémoriseur d'algorithmes", "desc": "S'entraîner à taper des algorithmes contre la montre" }
+      "cli": { "label": "Mode CLI", "desc": "Tapez help pour afficher les commandes, projects pour consulter le catalogue ou gui pour ouvrir le bureau." },
+      "os": { "label": "Bureau OS", "desc": "Ouvrez le terminal, le gestionnaire de fichiers ou le bloc-notes dans des fenêtres mobiles. Le lanceur donne accès aux applications du bureau." },
+      "intro": { "label": "Intro cinématique", "desc": "Revoyez l’animation d’ouverture ou utilisez le bouton pour passer à l’accueil." },
+      "interview": { "label": "Entrevue simulée", "desc": "Choisissez un rôle et interrogez l’IA sur le travail de Parjad. Après trois questions, demandez un bilan de l’échange." },
+      "techNews": { "label": "Hub tech", "desc": "Consultez les liens du jour sur DEV Community par auteur et par sujet. Chaque article s’ouvre chez son éditeur." },
+      "stats": { "label": "Stats et ClickUp", "desc": "Consultez l’activité GitHub et LeetCode ou ajoutez un clic au compteur partagé ClickUp." },
+      "blog": { "label": "Blog", "desc": "Retrouvez les notes de projet de Parjad, les nouvelles du portfolio et ses jalons personnels." },
+      "lqft": { "label": "Benchmark LQFT", "desc": "Insérez et recherchez des clés dans une table ou un arbre JavaScript. Comparez les temps mesurés et les estimations de mémoire." },
+      "cameraFx": { "label": "Camera FX", "desc": "Suivez vos doigts avec la caméra, changez d’effet de mouvement et enregistrez une image de l’aperçu." },
+      "qaLab": { "label": "Labo QA ingénierie", "desc": "Reliez un risque à un test de la pyramide et à sa vérification en CI. Le labo fournit les commandes des tests unitaires, d’API et de navigation." },
+      "algoMem": { "label": "Mémoriseur d'algorithmes", "desc": "Choisissez un algorithme Python, saisissez-le avec ou sans modèle, puis lancez les tests et comparez vos tentatives réussies." }
     }
   },
   "cameraFx": {
@@ -362,7 +429,7 @@
     "subtitle": "Je traite ce portfolio comme un produit sous test. Je cartographie les risques d'abord, je construis une vraie pyramide, j'active des portes CI, et je laisse les commandes exactes que j'exécute — pour que vous puissiez vérifier le chemin vert vous-même.",
     "back": "← Retour aux projets",
     "pyramidTitle": "Ma pyramide de tests",
-    "pyramidBody": "Je garde l'essentiel de ma couverture dans des tests unitaires et de contrats rapides à la base. J'ajoute Playwright seulement pour les parcours que je ne voudrais pas casser en production. Je fais encore des passes exploratoires pour le jugement UX.",
+    "pyramidBody": "Les pourcentages illustrent la répartition de l’effort de test que je vise. Les tests unitaires couvrent les fonctions et les composants, les tests de contrat vérifient les réponses de l’API, et les tests dans le navigateur suivent un parcours entre les pages.",
     "pyramid": {
       "unit": "Unitaire + logique pure (Vitest)",
       "contract": "Contrats API (tests Node)",
@@ -376,10 +443,10 @@
       "projects": "Dérive pagination / contrats API — je verrouille la forme avec des tests de contrat",
       "camera": "Crash d'app vitrine (Camera FX) — je smoke-teste titre + CTA en E2E",
       "locale": "Écarts FR/EN — j'impose la parité structurelle i18n en CI",
-      "deploy": "Chunks obsolètes / dérive SW — je détecte via build, smoke et budget LHCI"
+      "deploy": "Un ancien service worker peut demander des fichiers d’une version précédente. La compilation vérifie sa liste de cache et un test dans le navigateur ouvre les pages générées."
     },
-    "gatesTitle": "Mes portes CI",
-    "gatesBody": "Je ne merge pas sur l'espoir. Chaque porte bloque un mode de panne avant la prod.",
+    "gatesTitle": "Vérifications en intégration continue",
+    "gatesBody": "L’analyse statique, les clés de traduction, les tests unitaires et d’API, la compilation et les tests dans le navigateur se succèdent. Le processus exécute aussi Lighthouse sur l’accueil à titre indicatif.",
     "gates": {
       "lint": "ESLint",
       "i18n": "Structure i18n",
@@ -387,7 +454,7 @@
       "server": "Contrats API",
       "build": "Build production",
       "e2e": "Playwright E2E",
-      "lighthouse": "Lighthouse CI"
+      "lighthouse": "Rapport Lighthouse sur l’accueil"
     },
     "improveTitle": "Comment j'améliore la suite",
     "improve": {
@@ -406,7 +473,8 @@
       "five": "Tests de mutation sur la pagination et la récupération lazyWithRetry."
     },
     "runTitle": "Lancer ce que je lance",
-    "runBody": "Les mêmes commandes que ma CI — copiez, exécutez en local, vous verrez ce que je vois."
+    "runBody": "Depuis une copie du portfolio avec Node 22, installez les deux ensembles de dépendances et le navigateur Chromium de test. Compilez avant les tests de navigation, qui servent le site généré. Les deux dernières commandes recueillent et valident les résultats Lighthouse en local.",
+    "source": "Consulter le code du portfolio sur GitHub"
   },
   "algoMem": {
     "badge": "Pratique de mémoire",
@@ -515,10 +583,12 @@
   "interview": {
     "title": "Entrevue simulée",
     "subtitle": "Pratiquez une entrevue avec Parjad — questions techniques ou comportementales.",
-    "rolePrompt": "Choisissez votre rôle",
+    "rolePrompt": "Exercez-vous à mener une entrevue avec une IA qui s’appuie sur le portfolio de Parjad. Travaillez-vous en recrutement ou en embauche?",
+    "active": "Entrevue avec l’IA en cours",
+    "limits": "Des limites d’utilisation quotidiennes s’appliquent.",
     "recruiter": "Je suis recruteur",
-    "candidate": "Je suis Parjad (mode candidat)",
-    "greeting": "Bonjour! Je suis Parjad. Merci de prendre le temps de m'entrevue aujourd'hui. Je suis prêt — par où commençons-nous?",
+    "candidate": "Je souhaite m’exercer",
+    "greeting": "Je joue le rôle de Parjad dans cette simulation. De quel projet ou de quelle compétence souhaitez-vous discuter?",
     "placeholder": "Posez une question technique ou comportementale...",
     "debrief": "Obtenir le débriefing",
     "debriefLoading": "Génération du débriefing...",
@@ -549,6 +619,9 @@
     "keyboardHints": "Entrée · projets · Échap passer · R rejouer"
   },
   "seo": {
+    "enableJavaScript": "Activez JavaScript pour utiliser cette application.",
+    "privacyTitle": "Politique de confidentialité | Parjad Minooei",
+    "privacyDesc": "Découvrez comment le portfolio traite les statistiques, les messages, les demandes d’IA, le stockage local et les autorisations, et comment contacter Parjad.",
     "defaultTitle": "Parjad Minooei — Portfolio d'ingénieur logiciel",
     "defaultDesc": "Ingénieur logiciel créant des applications web rapides et centrées sur l'utilisateur.",
     "homeTitle": "Parjad Minooei — Portfolio d'ingénieur logiciel",
@@ -570,7 +643,7 @@
     "techNewsTitle": "Actualités tech — Parjad Minooei",
     "techNewsDesc": "Les meilleurs articles du jour en génie logiciel de la communauté mondiale.",
     "interviewTitle": "Entrevue simulée — Parjad Minooei",
-    "interviewDesc": "Discutez avec une IA entraînée sur le CV et l'expérience de Parjad.",
+    "interviewDesc": "Interrogez une IA sur les projets, les compétences techniques et l’expérience de Parjad, puis demandez une rétroaction sur vos questions.",
     "osTitle": "OS de bureau — Parjad Minooei",
     "osDesc": "Un environnement de bureau ludique sur parjadm.ca.",
     "cliTitle": "Mode CLI — Parjad Minooei",
@@ -581,6 +654,7 @@
     "notFoundDesc": "La page demandée est introuvable."
   },
   "a11y": {
+    "terminalCommand": "Commande du terminal",
     "skipToContent": "Aller au contenu principal",
     "primaryNavigation": "Principale",
     "shortcuts": "Raccourcis",

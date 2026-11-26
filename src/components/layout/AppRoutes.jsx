@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import { Route } from 'react-router-dom';
 import { RequireAuth } from '../../utils/auth.jsx';
 import { lazyWithRetry } from '../../utils/lazyWithRetry.js';
+import { stripLocalePrefix } from '../../utils/i18nRouting.js';
 
 /** Resolve default or named export from a lazy route module (Vite shared chunks vary). */
 function pickExport(mod, name) {
@@ -30,18 +31,19 @@ function pickExport(mod, name) {
 }
 
 function lazyNamed(factory, name) {
-  return lazyWithRetry(() =>
-    factory().then((mod) => {
-      const Comp = pickExport(mod, name);
-      if (!Comp) {
-        const err = new Error(`Failed to load route module export: ${name || 'default'}`);
-        // Treat as a stale-chunk style failure so recovery can refresh the shell.
-        err.name = 'ChunkLoadError';
-        throw err;
-      }
-      return { default: Comp };
-    }),
-  );
+  const load = () => factory().then((mod) => {
+    const Comp = pickExport(mod, name);
+    if (!Comp) {
+      const err = new Error(`Failed to load route module export: ${name || 'default'}`);
+      // Treat as a stale-chunk style failure so recovery can refresh the shell.
+      err.name = 'ChunkLoadError';
+      throw err;
+    }
+    return { default: Comp };
+  });
+  const route = lazyWithRetry(load);
+  route.preload = async () => { route.initialComponent = (await load()).default; };
+  return route;
 }
 
 // Eager-load the homepage so the LCP portrait is discoverable without a route-chunk waterfall.
@@ -69,7 +71,12 @@ const DesktopOS = lazyNamed(() => import('../../pages/DesktopOS.jsx'), 'DesktopO
 const ExplorePage = lazyNamed(() => import('../../pages/ExplorePage.jsx'), 'ExplorePage');
 const AlgorithmMemorizerPage = lazyNamed(() => import('../../pages/AlgorithmMemorizerPage.jsx'), 'AlgorithmMemorizerPage');
 
+const PrivacyPage = lazyNamed(() => import('../../pages/PrivacyPage.jsx'), 'PrivacyPage');
+const BrowserLabsGuide = lazyNamed(() => import('../../pages/BrowserLabsGuide.jsx'), 'BrowserLabsGuide');
+
 const ROUTE_COMPONENTS = {
+  privacy: PrivacyPage,
+  browserLabsGuide: BrowserLabsGuide,
   home: HomeSection,
   about: AboutSection,
   projects: ProjectsSection,
@@ -104,7 +111,17 @@ function routePath(prefix, path) {
   return path;
 }
 
-function lazyThemed(Component, theme) {
+// Leave the server-rendered content in place until its interactive route is ready.
+// A failed preload falls through to the existing chunk retry and error boundary.
+export async function preloadPublicRoute(pathname) {
+  const path = stripLocalePrefix(pathname);
+  const route = PUBLIC_ROUTES.find(item => item.path === path);
+  const component = route?.Component || (/^\/blog\/[^/]+$/.test(path) ? BlogPostPage : null);
+  try { await component?.preload?.(); } catch { /* normal lazy loader will retry */ }
+}
+
+function lazyThemed(route, theme) {
+  const Component = route.initialComponent || route;
   return (
     <Suspense fallback={
       <div className="min-h-[50vh] flex items-center justify-center py-20 px-4 text-gray-300">

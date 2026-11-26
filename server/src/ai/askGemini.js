@@ -3,7 +3,7 @@ import { aiConfig } from '../config/ai.js'
 import { matchFaq } from './faq.js'
 import { buildCacheKey, getCached, setCached } from './cache.js'
 import { getKnowledgeContext } from './knowledge.js'
-import { buildContextSlug, resolveChatContext } from './pageContext.js'
+import { resolveChatContext } from './pageContext.js'
 import { matchStaticAnswer } from './staticAnswers.js'
 import { recordAiEvent } from './analytics.js'
 import {
@@ -104,8 +104,12 @@ export async function resolveAiPipeline({
   const knowledge = skipKnowledge
     ? { version: '0', text: '' }
     : await getKnowledgeContext(knowledgeKey || 'global', resolvedMessage)
-  const contextSlug = buildContextSlug(pageContext, context)
-  const cacheKey = buildCacheKey(feature, resolvedMessage, contextSlug, knowledge.version, locale)
+  const contents = buildContents(messages, resolvedMessage)
+  const systemInstruction = buildSystemInstruction({
+    systemPromptBase, knowledgeText: knowledge.text, context: resolvedContext, fallbackText: knowledgeFallback, skipKnowledge, locale,
+  })
+  // A follow-up can have the same text in two different conversations.
+  const cacheKey = buildCacheKey(feature, resolvedMessage, { contents, systemInstruction, responseFormat }, knowledge.version, locale)
 
   if (!skipCache) {
     const cached = await getCached(cacheKey, responseFormat === 'json')
@@ -136,15 +140,8 @@ export async function resolveAiPipeline({
     instant: false,
     gemini: {
       apiKey,
-      systemInstruction: buildSystemInstruction({
-        systemPromptBase,
-        knowledgeText: knowledge.text,
-        context: resolvedContext,
-        fallbackText: knowledgeFallback,
-        skipKnowledge,
-        locale,
-      }),
-      contents: buildContents(messages, resolvedMessage),
+      systemInstruction,
+      contents,
       cacheKey,
       cacheTtl,
       asJson: responseFormat === 'json',

@@ -81,7 +81,7 @@ test.describe('Critical journeys', () => {
   test('404 page is intentional and offers recovery', async ({ page }) => {
     await page.goto('/this-route-should-not-exist-qa')
     await expect(page.getByRole('heading', { name: /page not found|page introuvable/i })).toBeVisible()
-    await expect(page.getByRole('button', { name: /home|accueil/i }).first()).toBeVisible()
+    await expect(page.locator('main').getByRole('link', { name: /home|accueil/i })).toHaveAttribute('href', '/')
   })
 })
 

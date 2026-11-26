@@ -187,6 +187,7 @@ export const CameraFxPage = ({ theme }) => {
                   <p className="text-white/60 text-sm md:text-base max-w-xl mt-1">
                     {t('cameraFx.subtitle')}
                   </p>
+                  <LocalizedLink to="/guides/browser-labs#camera-fx" className="inline-block mt-2 text-sm underline underline-offset-4">{t('guide.camera.title')}</LocalizedLink>
                 </div>
               </div>
             </div>

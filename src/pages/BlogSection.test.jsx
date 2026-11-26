@@ -30,14 +30,14 @@ it('features an article once across pages and keeps it available in its category
         expect(screen.getByRole('heading', { name: 'Blog & Articles', level: 1 })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Featured' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Article 1' })).toBeInTheDocument();
-        expect(screen.getAllByRole('link')).toHaveLength(12);
+        expect(screen.getAllByRole('link', { name: /^Article / })).toHaveLength(12);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+        fireEvent.click(screen.getByRole('link', { name: 'Next' }));
         expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
-        expect(screen.getByRole('button', { name: 'Page 2', current: 'page' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Page 2', current: 'page' })).toBeInTheDocument();
         expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
         expect(screen.queryByRole('heading', { name: 'Featured' })).toBeNull();
-        expect(screen.getByRole('link')).toHaveAttribute('href', '/blog/13');
+        expect(screen.getByRole('link', { name: 'Article 13' })).toHaveAttribute('href', '/blog/13');
 
         fireEvent.click(screen.getByRole('button', { name: 'Personal' }));
         expect(screen.getByRole('button', { name: 'Personal', pressed: true })).toBeInTheDocument();

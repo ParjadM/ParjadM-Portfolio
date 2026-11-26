@@ -1,7 +1,14 @@
-import React from 'react';
+import React, { useSyncExternalStore } from 'react';
 import { Github, Linkedin, Instagram } from '../ui/Icons.jsx';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '../ui/LocalizedLink.jsx';
+import { getAdvertisingConsent, getServerAdvertisingConsent, openAdvertisingChoices, subscribeToAdvertisingConsent } from '../../utils/advertisingConsent.js';
+
+function AdvertisingChoices({ label }) {
+    const consent = useSyncExternalStore(subscribeToAdvertisingConsent, getAdvertisingConsent, getServerAdvertisingConsent);
+    if (consent === 'unavailable') return null;
+    return <li><button type="button" onClick={openAdvertisingChoices} className="text-sm underline">{label}</button></li>;
+}
 
 export const Footer = React.memo(function Footer({ theme }) {
     const { t } = useTranslation();
@@ -9,7 +16,8 @@ export const Footer = React.memo(function Footer({ theme }) {
         { name: t('nav.Home'), path: '/' },
         { name: t('nav.About'), path: '/about' },
         { name: t('nav.Projects'), path: '/projects' },
-        { name: t('nav.Contact'), path: '/contact' }
+        { name: t('nav.Contact'), path: '/contact' },
+        { name: t('footer.privacy'), path: '/privacy' }
     ];
 
     const socialLinks = [
@@ -49,7 +57,7 @@ export const Footer = React.memo(function Footer({ theme }) {
                     </div>
 
                     {/* Navigation Links */}
-                    <nav className="mb-10">
+                    <nav className="mb-10" aria-label={t('footer.navigation')}>
                         <ul className="flex flex-wrap justify-center gap-x-8 gap-y-4">
                             {navLinks.map(link => (
                                 <li key={link.name}>
@@ -62,6 +70,7 @@ export const Footer = React.memo(function Footer({ theme }) {
                                     </LocalizedLink>
                                 </li>
                             ))}
+                            {import.meta.env.VITE_ADSENSE_ENABLED === 'true' && <AdvertisingChoices label={t('footer.adChoices')} />}
                         </ul>
                     </nav>
 

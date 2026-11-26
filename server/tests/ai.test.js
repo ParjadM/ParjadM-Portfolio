@@ -33,6 +33,17 @@ test('buildCacheKey changes when knowledge version changes', () => {
   assert.notEqual(keyA, keyB)
 })
 
+test('cached answers distinguish the effective conversation and page instructions', () => {
+  const key = (topic, instructions) => buildCacheKey('chat', 'Explain further', {
+    contents: [{ role: 'user', parts: [{ text: topic }] }, { role: 'user', parts: [{ text: 'Explain further' }] }],
+    systemInstruction: instructions,
+    responseFormat: 'text',
+  }, 'v1', 'en')
+  assert.equal(key('Sorting', 'Portfolio'), key('Sorting', 'Portfolio'))
+  assert.notEqual(key('Sorting', 'Portfolio'), key('Weather', 'Portfolio'))
+  assert.notEqual(key('Sorting', 'Portfolio'), key('Sorting', 'Article'))
+})
+
 test('job fit answers are cached separately for English and French', () => {
   const inputs = ['job-fit', 'A full position description', '', 'v1']
   const englishKey = buildCacheKey(...inputs, 'en')

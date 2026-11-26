@@ -1,0 +1,42 @@
+import { readFile } from 'node:fs/promises'
+import { Router } from 'express'
+import { getPublicPost, getPublicPosts } from './blog.js'
+import { readBlogPage } from '../../../shared/blogPaging.js'
+import { DEFAULT_LIMIT } from '../utils/pagination.js'
+
+const router = Router()
+let builtPage
+
+async function loadRenderer() {
+  if (!builtPage) {
+    builtPage = Promise.all([
+      readFile(new URL('../../dist/page-template.html', import.meta.url), 'utf8'),
+      import('../../dist/render-blog.mjs'),
+    ]).catch(error => { builtPage = undefined; throw error })
+  }
+  return builtPage
+}
+
+router.get(['/blog', '/fr/blog', '/blog/:id', '/fr/blog/:id'], async (req, res) => {
+  try {
+    const { id } = req.params
+    const { search } = new URL(req.originalUrl, 'http://localhost')
+    const { page, category } = readBlogPage(search)
+    const query = { page, limit: DEFAULT_LIMIT }
+    if (category !== 'all') query.category = category
+    const payload = id ? await getPublicPost(id) : await getPublicPosts(query)
+    const url = id ? `/api/blog/${id}` : `/api/blog?${new URLSearchParams(query)}`
+    const [template, { renderBlog }] = await loadRenderer()
+    const missing = id ? !payload : page > payload.pagination.totalPages
+    const pageData = !missing ? { url, payload } : null
+    const html = renderBlog(template, req.path + search, pageData, Boolean(id), missing)
+    res.set('Cache-Control', missing ? 'no-store' : 'public, max-age=0, s-maxage=30, must-revalidate')
+    res.status(missing ? 404 : 200).type('html').send(html)
+  } catch (error) {
+    console.error('Blog page unavailable:', error.message)
+    res.set({ 'Cache-Control': 'no-store', 'Retry-After': '10' }).status(503)
+      .type('text').send('Blog temporarily unavailable. Please retry.')
+  }
+})
+
+export default router

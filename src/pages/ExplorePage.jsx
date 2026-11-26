@@ -8,6 +8,7 @@ import { LocalizedLink } from '../components/ui/LocalizedLink.jsx';
 import { getAccent } from '../utils/themeTokens.js';
 
 const EXPLORE_LINK_KEYS = [
+  { path: '/guides/browser-labs', labelKey: 'guide.title', descKey: 'guide.seoDesc' },
   { path: '/cli', labelKey: 'explore.links.cli.label', descKey: 'explore.links.cli.desc' },
   { path: '/os', labelKey: 'explore.links.os.label', descKey: 'explore.links.os.desc' },
   { path: '/algorithm-memorizer', labelKey: 'explore.links.algoMem.label', descKey: 'explore.links.algoMem.desc' },

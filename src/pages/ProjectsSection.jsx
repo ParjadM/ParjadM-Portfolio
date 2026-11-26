@@ -12,6 +12,7 @@ import { BlurImage } from '../components/ui/BlurImage.jsx';
 import { LocalizedLink } from '../components/ui/LocalizedLink.jsx';
 import { GRID_PAGE_SIZE, Pagination } from '../components/ui/Pagination.jsx';
 import { getAccent } from '../utils/themeTokens.js';
+import { builtInProjects, localizedProjects } from '../data/builtInProjects.js';
 import placeholders from '../data/imagePlaceholders.json';
 import CodeQuestImage from '../Images/CodeQuest.webp';
 import BinaryGeneratorImage from '../Images/Binary 1010 Generator.webp';
@@ -25,7 +26,7 @@ function isInternalAppPath(url) {
 }
 
 export const ProjectsSection = ({ theme }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [page, setPage] = useState(1);
     const titleRef = useRef(null);
     const listUrl = `/api/projects?page=${page}&limit=${GRID_PAGE_SIZE}`;
@@ -33,7 +34,9 @@ export const ProjectsSection = ({ theme }) => {
     const projects = Array.isArray(data?.projects) ? data.projects : [];
     const totalItems = data?.pagination?.totalItems ?? projects.length;
     const error = fetchError ? t('projects.error') : '';
-    const pageProjects = projects;
+    const pageProjects = page === 1 && projects.length === 0
+        ? builtInProjects(t)
+        : localizedProjects(projects, i18n.language);
 
     const imageMap = {
         'CodeQuest': CodeQuestImage,
@@ -56,30 +59,31 @@ export const ProjectsSection = ({ theme }) => {
                 descriptionKey="seo.projectsDesc"
             />
             <Reveal>
-            <h1 ref={titleRef} tabIndex={-1} className="scroll-mt-28 text-4xl font-bold text-white mb-8 md:mb-12 text-center">{t('projects.title')}</h1>
+            <h1 ref={titleRef} tabIndex={-1} className="scroll-mt-28 text-4xl font-bold text-white mb-3 text-center">{t('projects.title')}</h1>
+            <p className="text-center mb-8 md:mb-12"><LocalizedLink to="/guides/browser-labs" className="project-link underline underline-offset-4">{t('guide.link')}</LocalizedLink></p>
             </Reveal>
             {!loading && error && <div role="alert" className="text-red-300 mb-4">{error}</div>}
             {loading && <p role="status" className="sr-only">{t('projects.loading')}</p>}
             <div className="container mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {loading && Array.from({ length: 6 }, (_, i) => <ProjectCardSkeleton key={`skeleton-${i}`} />)}
+                {loading && !pageProjects.length && Array.from({ length: 6 }, (_, i) => <ProjectCardSkeleton key={`skeleton-${i}`} />)}
                 {pageProjects.map((project) => (
                     <Reveal key={project.id || project.title} className="h-full">
                     <GlassCard theme={theme} className="project-card p-0 flex flex-col overflow-hidden h-full">
                         <div className="w-full aspect-video bg-gradient-to-br from-white/5 to-white/10 flex items-center justify-center overflow-hidden relative">
-                            <BlurImage
-                                src={project.image || imageMap[project.title] || `https://placehold.co/600x400/${accent.hexPlaceholder}/FFFFFF?text=${encodeURIComponent(project.title)}`}
+                            {project.image || imageMap[project.title] ? <BlurImage
+                                src={project.image || imageMap[project.title]}
                                 srcSet={!project.image && imageMapSm[project.title]
                                     ? `${imageMapSm[project.title]} 640w, ${imageMap[project.title]} 1280w`
                                     : undefined}
                                 sizes={!project.image && imageMapSm[project.title]
                                     ? '(max-width: 768px) 100vw, 33vw'
                                     : undefined}
-                                alt={project.title}
+                                alt=""
                                 placeholder={placeholders[project.title]}
                                 wrapperClassName="w-full h-full"
                                 className="project-cover opacity-100 transition-transform duration-300"
-                            />
+                            /> : <span aria-hidden="true" className="px-6 text-center font-semibold text-gray-300">{project.title}</span>}
                             <div aria-hidden="true" className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10 bg-gradient-to-t from-black/20 to-transparent" />
                         </div>
                         
@@ -90,7 +94,7 @@ export const ProjectsSection = ({ theme }) => {
                         </div>
                         <p className="text-gray-300 mb-6 flex-grow line-clamp-4" title={project.description}>{project.description}</p>
                         <div className="project-actions flex flex-wrap items-center justify-between mt-auto gap-3">
-                          <ProjectAskAi project={project} theme={theme} />
+                          {(!loading || project.id) && <ProjectAskAi project={project} theme={theme} />}
                           <div className="flex flex-wrap gap-2">
                            {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="project-link" aria-label={`${t('projects.sourceCode')} — ${project.title} (GitHub)`}><Github size={18} /><span>{t('projects.sourceCode')}</span></a>}
                            {project.liveUrl && (
@@ -114,7 +118,7 @@ export const ProjectsSection = ({ theme }) => {
                     </GlassCard>
                     </Reveal>
                 ))}
-                {!loading && !error && projects.length === 0 && (
+                {!loading && !error && pageProjects.length === 0 && (
                     <div role="status" className="col-span-full text-center text-gray-400">{t('projects.empty')}</div>
                 )}
                 </div>

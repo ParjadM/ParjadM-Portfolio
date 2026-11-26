@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://parjadm.ca/sitemap.xml
+Sitemap: https://www.parjadm.ca/sitemap.xml

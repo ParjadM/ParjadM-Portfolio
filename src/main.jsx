@@ -5,7 +5,10 @@ import '@fontsource-variable/outfit'
 import './index.css'
 import './visual-polish.css'
 import './theme-contrast.css'
-import { ensureLocale } from './i18n.js'
+import { apiCache } from './utils/apiClient.js'
+import i18n, { ensureLocale } from './i18n.js'
+import { getLocaleFromPath } from './utils/i18nRouting.js'
+import { preloadPublicRoute } from './components/layout/AppRoutes.jsx'
 import { ErrorBoundary } from './components/ErrorBoundary.jsx'
 import { installErrorReporter } from './utils/errorReporter.js'
 import { installWebVitalsReporter } from './utils/webVitals.js'
@@ -25,12 +28,18 @@ try {
 } catch {}
 
 async function bootstrap() {
-  const initialLocale = window.location.pathname.startsWith('/fr') ? 'fr' : 'en'
-  await ensureLocale(initialLocale)
+  const initialLocale = getLocaleFromPath(window.location.pathname)
+  await Promise.all([ensureLocale(initialLocale), preloadPublicRoute(window.location.pathname)])
   // URL locale must win over detector/localStorage before first paint.
-  const { default: i18n } = await import('./i18n.js')
   if (i18n.language !== initialLocale) {
     await i18n.changeLanguage(initialLocale)
+  }
+
+  const pageData = document.getElementById('public-page-data')
+  if (pageData) {
+    const { url, payload } = JSON.parse(pageData.textContent)
+    apiCache.set(url, payload)
+    pageData.remove()
   }
 
   ReactDOM.createRoot(document.getElementById('root')).render(

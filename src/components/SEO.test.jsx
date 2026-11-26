@@ -54,7 +54,7 @@ describe('SEO', () => {
       expect(document.title).toContain('À propos');
     });
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-      'https://parjadm.ca/fr/about',
+      'https://www.parjadm.ca/fr/about',
     );
     expect(document.querySelector('link[hreflang="fr-CA"]')).toBeTruthy();
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain(

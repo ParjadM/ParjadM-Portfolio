@@ -138,27 +138,26 @@ export const MockInterviewPage = ({ theme }) => {
           <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-white/10 flex items-center justify-center">
             <BotIcon className={`w-8 h-8 ${accent.text}`} />
           </div>
-          <h1 className="text-3xl font-bold text-white mb-4">AI Mock Interview</h1>
+          <h1 className="text-3xl font-bold text-white mb-4">{t('interview.title')}</h1>
           <p className="text-gray-300 mb-8 leading-relaxed">
-            Welcome! I am an AI trained specifically on Parjad&apos;s resume and experiences. 
-            Before we begin the interview, are you a recruiter or hiring manager?
+            {t('interview.rolePrompt')}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button
               onClick={() => { setIsRecruiter(true); setRoleSelected(true); }}
               className={`px-6 py-3 rounded-xl font-semibold text-white shadow-lg transition-transform hover:scale-105 active:scale-95 ${gradientClass}`}
             >
-              Yes, I am
+              {t('interview.recruiter')}
             </button>
             <button
               onClick={() => { setIsRecruiter(false); setRoleSelected(true); }}
               className="px-6 py-3 rounded-xl font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/5 transition-transform hover:scale-105 active:scale-95"
             >
-              No, just testing
+              {t('interview.candidate')}
             </button>
           </div>
           <p className="mt-6 text-xs text-gray-500 uppercase tracking-widest">
-            {isRecruiter ? 'Recruiters get 25 prompts' : 'Standard limit is 15 prompts'}
+            {t('interview.limits')}
           </p>
         </div>
       </div>
@@ -176,10 +175,10 @@ export const MockInterviewPage = ({ theme }) => {
               <BotIcon className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h2 className="font-bold tracking-wide">AI Parjad</h2>
+              <h1 className="font-bold tracking-wide">{t('interview.title')}</h1>
               <span className="text-xs text-emerald-400 flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                Interview Mode Active
+                {t('interview.active')}
               </span>
             </div>
           </div>
@@ -188,14 +187,14 @@ export const MockInterviewPage = ({ theme }) => {
             onClick={handleDebrief}
             disabled={debriefLoading || userTurns < 3}
             className="text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20 text-gray-200 hover:bg-white/10 disabled:opacity-40 transition-colors"
-            title={userTurns < 3 ? 'Ask at least 3 questions first' : 'Generate interview debrief'}
+            title={userTurns < 3 ? t('interview.debriefNeedMore') : t('interview.debrief')}
           >
-            {debriefLoading ? 'Generating...' : 'End & Debrief'}
+            {t(debriefLoading ? 'interview.debriefLoading' : 'interview.debrief')}
           </button>
         </div>
 
         {/* Messages Container */}
-        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-6 space-y-6 scroll-smooth">
+        <div ref={messagesContainerRef} role="log" aria-label={t('interview.title')} className="flex-1 overflow-y-auto p-6 space-y-6 scroll-smooth">
           {messages.map((msg, idx) => (
             <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               <div className={`flex max-w-[85%] md:max-w-[75%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'} gap-3`}>
@@ -226,7 +225,7 @@ export const MockInterviewPage = ({ theme }) => {
         </div>
 
         {debriefError && (
-          <div className="px-6 pb-2 text-red-300 text-sm">{debriefError}</div>
+          <div role="alert" className="px-6 pb-2 text-red-300 text-sm">{debriefError}</div>
         )}
 
         {debrief && (
@@ -259,6 +258,7 @@ export const MockInterviewPage = ({ theme }) => {
           <form onSubmit={handleSend} className="relative flex items-center mobile-input">
             <input
               ref={inputRef}
+              aria-label={t('chatbot.message')}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -270,6 +270,7 @@ export const MockInterviewPage = ({ theme }) => {
             />
             <button
               type="submit"
+              aria-label={t('chatbot.send')}
               disabled={!input.trim() || loading}
               className={`absolute right-2 p-2.5 rounded-full ${gradientClass} text-white disabled:opacity-50 transition-all hover:scale-105 active:scale-95 shadow-lg`}
             >

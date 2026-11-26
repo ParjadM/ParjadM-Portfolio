@@ -12,12 +12,13 @@
 .responsive-content .primary-button:active { transform: translateY(0); }
 .responsive-content .reveal-up { transform: translateY(14px); }
 .responsive-content .reveal-visible { transform: none; }
-.prerendered-home .reveal { opacity: 1; transform: none; }
+.prerendered-page .reveal { opacity: 1; transform: none; }
 .responsive-content .reveal { transition-duration: .35s; }
 .responsive-content .reveal:focus-within { opacity: 1; transform: none; transition: none; }
 .responsive-content .section-glow::before { opacity: .25; }
 /* Open section bands give the card grids room to stand out. */
 .home-hero { border-bottom: 1px solid var(--surface-border); }
+.home-page.page-transition { animation: none; }
 .responsive-content .section-glow { padding-block: clamp(3rem, 6vw, 6rem); }
 .responsive-content .section-glow + .section-glow { border-top: 1px solid var(--surface-border); }
 .responsive-content .section-glow:last-child .glass-card { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }

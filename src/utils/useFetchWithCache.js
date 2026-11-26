@@ -1,14 +1,18 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useContext, createContext } from 'react'
 import { fetchApi, peekApi, apiCache } from './apiClient.js'
 
 export { apiCache, fetchApi, peekApi }
 export { invalidateApi, canonicalizeUrl, __resetApiClient } from './apiClient.js'
 
+// Request-local data while rendering a public content page on the server.
+export const PublicPageData = createContext(null)
+
 /**
  * React hook over fetchApi — shows cached data immediately, revalidates in background.
  */
 export const useFetchWithCache = (url, { ttlMs, swrMs } = {}) => {
-  const cached = url ? peekApi(url) : null
+  const pageData = useContext(PublicPageData)
+  const cached = pageData && url === pageData.url ? pageData.payload : peekApi(url)
   const [data, setData] = useState(cached || null)
   const [isLoading, setIsLoading] = useState(!cached)
   const [error, setError] = useState(null)

@@ -204,8 +204,8 @@ router.post('/seed-projects', async (req, res) => {
       {
         title: 'Binary 1010 Generator',
         description: '1 True & 0 False generator.',
-        tags: ['JavaScript', 'Random Generator', 'Binary'],
-        liveUrl: 'http://binary1010generator.somee.com/',
+        tags: ['ASP.NET', 'Text', 'Binary'],
+        liveUrl: '',
         githubUrl: 'https://github.com/ParjadM/Binary1010Generator',
         image: '',
         featured: false,

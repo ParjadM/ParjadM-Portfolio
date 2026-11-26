@@ -12,6 +12,7 @@ import { formatDate } from '../utils/formatDate.js';
 import { LocalizedLink } from '../components/ui/LocalizedLink.jsx';
 import { BlogTableOfContents } from '../components/blog/BlogTableOfContents.jsx';
 import { BlogComments } from '../components/blog/BlogComments.jsx';
+import { EditorialAd } from '../components/EditorialAd.jsx';
 import { SITE_URL, SITE_NAME } from '../config/site.js';
 import { useFetchWithCache } from '../utils/useFetchWithCache.js';
 import { getAccent } from '../utils/themeTokens.js';
@@ -35,7 +36,7 @@ export const BlogPostPage = ({ theme }) => {
     if (loading) {
         return (
             <section className="min-h-screen py-32 px-4">
-                <SEO titleKey="blog.seoTitle" descriptionKey="blog.seoDesc" noindex canonicalPath={`/blog/${id}`} englishOnly />
+                <SEO titleKey="blog.seoTitle" descriptionKey="blog.seoDesc" canonicalPath={`/blog/${id}`} englishOnly />
                 <p role="status" className="sr-only">{t('blog.loading')}</p>
                 <ArticleSkeleton />
             </section>
@@ -95,7 +96,7 @@ export const BlogPostPage = ({ theme }) => {
                 type="article"
                 jsonLd={jsonLd}
                 englishOnly
-                canonicalPath={`/blog/${id}`}
+                canonicalPath={`/blog/${post.id || id}`}
             />
             <div className="container mx-auto max-w-5xl">
                 <div className="mb-6">
@@ -127,6 +128,8 @@ export const BlogPostPage = ({ theme }) => {
                             <BlogAiExplain postId={post.id || id} theme={theme} />
                             <MarkdownContent lang="en" content={post.content} onHeadings={setHeadings} />
                         </article>
+
+                        <EditorialAd articleId={post.id || id} />
 
                         <BlogComments postId={post.id || id} />
 

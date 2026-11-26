@@ -81,27 +81,38 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/api/index.js"
+      "destination": "/api/index"
     },
     {
       "source": "/sitemap.xml",
-      "destination": "/api/index.js"
+      "destination": "/api/index"
     },
     {
       "source": "/feed.xml",
-      "destination": "/api/index.js"
+      "destination": "/api/index"
     },
     {
-      "source": "/",
-      "destination": "/index.html"
+      "source": "/blog",
+      "destination": "/api/index"
     },
     {
-      "source": "/fr",
-      "destination": "/fr/index.html"
+      "source": "/fr/blog",
+      "destination": "/api/index"
     },
     {
-      "source": "/((?!assets/).*)",
-      "destination": "/app-shell.html"
+      "source": "/blog/:id",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/fr/blog/:id",
+      "destination": "/api/index"
     }
-  ]
+  ],
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "server/dist/**"
+    }
+  }
 }

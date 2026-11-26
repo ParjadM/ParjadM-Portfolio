@@ -359,7 +359,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex container mx-auto px-6 py-4 justify-between items-center" aria-label={t('a11y.primaryNavigation')}>
                 <LocalizedLink to="/" className="text-2xl font-bold text-white tracking-wider inline-flex items-center transition-transform hover:scale-105">
-                    <img src={Logo} alt={`Parjad Minooei — ${t('nav.Home')}`} className="h-[4.5rem] w-auto drop-shadow-lg" />
+                    <img src={Logo} width="400" height="400" alt={`Parjad Minooei — ${t('nav.Home')}`} className="h-[4.5rem] w-auto drop-shadow-lg" />
                 </LocalizedLink>
 
                 <GlassCard className="!rounded-full border border-white/10 shadow-lg backdrop-blur-md" theme={theme}>
@@ -443,7 +443,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                 <GlassCard className="!rounded-2xl border border-white/10 shadow-lg backdrop-blur-md px-4 py-2" theme={theme}>
                     <div className="flex justify-between items-center gap-2">
                         <LocalizedLink to="/" className="inline-flex items-center shrink-0">
-                            <img src={Logo} alt={`Parjad Minooei — ${t('nav.Home')}`} className="h-8 w-auto drop-shadow-md" />
+                            <img src={Logo} width="400" height="400" alt={`Parjad Minooei — ${t('nav.Home')}`} className="h-8 w-auto drop-shadow-md" />
                         </LocalizedLink>
 
                         <div className="flex items-center gap-1.5 sm:gap-2">

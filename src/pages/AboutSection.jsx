@@ -121,7 +121,7 @@ export const AboutSection = ({ theme }) => {
             <div className="container mx-auto max-w-6xl">
                 {/* Header */}
                 <div className="text-center mb-10 md:mb-16">
-                    <Reveal>
+                    <Reveal eager>
                     <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">{t('about.title')}</h1>
                     <p className="text-gray-300 max-w-2xl mx-auto text-lg">
                         {t('about.subtitle')}
@@ -137,6 +137,8 @@ export const AboutSection = ({ theme }) => {
                             <div className={`w-48 h-48 mx-auto mb-6 rounded-full p-2 shadow-lg bg-gradient-to-br ${accent.gradientSoft}`}>
                                 <img 
                                     src={ParjadImage}
+                                    width="368"
+                                    height="368"
                                     alt="Parjad Minooei" 
                                     className="w-full h-full rounded-full object-cover"
                                 />

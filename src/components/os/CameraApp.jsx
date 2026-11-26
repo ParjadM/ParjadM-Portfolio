@@ -5,6 +5,7 @@ export const CameraApp = ({ theme }) => {
     const videoRef = useRef(null);
     const canvasRef = useRef(null);
     const [stream, setStream] = useState(null);
+    const [cameraAttempt, setCameraAttempt] = useState(0);
     const [photos, setPhotos] = useState([]);
     const [error, setError] = useState('');
     const [view, setView] = useState('camera'); // 'camera' or 'gallery'
@@ -26,35 +27,33 @@ export const CameraApp = ({ theme }) => {
         localStorage.setItem('os_camera_photos', JSON.stringify(photos));
     }, [photos]);
 
-    const startCamera = async () => {
-        setError('');
-        try {
-            const mediaStream = await navigator.mediaDevices.getUserMedia({ video: true });
-            setStream(mediaStream);
-            if (videoRef.current) {
-                videoRef.current.srcObject = mediaStream;
-            }
-        } catch (err) {
-            setError('Camera access denied or unavailable.');
-            console.error(err);
-        }
-    };
-
-    const stopCamera = () => {
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-            setStream(null);
-        }
-    };
-
     useEffect(() => {
-        if (view === 'camera') {
-            startCamera();
-        } else {
-            stopCamera();
+        setStream(null);
+        if (view !== 'camera') return;
+        const video = videoRef.current;
+        let closed = false;
+        let activeStream;
+        async function startCamera() {
+            try {
+                const acquired = await navigator.mediaDevices.getUserMedia({ video: true });
+                if (closed) {
+                    acquired.getTracks().forEach(track => track.stop());
+                    return;
+                }
+                activeStream = acquired;
+                if (video) video.srcObject = acquired;
+                setStream(acquired);
+            } catch {
+                if (!closed) setError('Camera access denied or unavailable.');
+            }
         }
-        return () => stopCamera();
-    }, [view]);
+        startCamera();
+        return () => {
+            closed = true;
+            activeStream?.getTracks().forEach(track => track.stop());
+            if (video) video.srcObject = null;
+        };
+    }, [view, cameraAttempt]);
 
     const takePhoto = () => {
         if (!videoRef.current || !canvasRef.current) return;
@@ -89,7 +88,7 @@ export const CameraApp = ({ theme }) => {
             {/* Sidebar */}
             <div className="w-16 flex flex-col items-center py-4 bg-gray-950 border-r border-white/5 space-y-4">
                 <button 
-                    onClick={() => setView('camera')}
+                    onClick={() => { setError(''); setView('camera'); }}
                     className={`p-3 rounded-xl transition-colors ${view === 'camera' ? 'bg-white/10 text-emerald-400' : 'text-gray-500 hover:text-white hover:bg-white/5'}`}
                     title="Camera"
                 >
@@ -119,7 +118,7 @@ export const CameraApp = ({ theme }) => {
                             <div className="text-center space-y-4">
                                 <Camera className="w-16 h-16 text-red-500 mx-auto opacity-50" />
                                 <p className="text-red-400">{error}</p>
-                                <button onClick={startCamera} className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded text-sm transition-colors">
+                                <button onClick={() => { setError(''); setCameraAttempt(attempt => attempt + 1); }} className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded text-sm transition-colors">
                                     Try Again
                                 </button>
                             </div>
@@ -138,6 +137,7 @@ export const CameraApp = ({ theme }) => {
                                     <button 
                                         onClick={takePhoto}
                                         disabled={!stream}
+                                        aria-label="Take photo"
                                         className="w-16 h-16 rounded-full border-4 border-white flex items-center justify-center group hover:scale-105 transition-transform disabled:opacity-50 disabled:hover:scale-100"
                                     >
                                         <div className="w-12 h-12 bg-white rounded-full group-hover:bg-gray-200 transition-colors" />

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PageTransition } from '../components/ui/PageTransition.jsx'
 import { SEO } from '../components/SEO.jsx'
+import { LocalizedLink } from '../components/ui/LocalizedLink.jsx'
 import { GlassCard } from '../components/ui/GlassCard.jsx'
 import { Reveal } from '../components/Reveal.jsx'
 import { PythonCodeEditor } from '../components/algorithmMemorizer/PythonCodeEditor.jsx'
@@ -265,6 +266,7 @@ export const AlgorithmMemorizerPage = ({ theme }) => {
             </span>
             <h1 className="text-4xl md:text-5xl font-extrabold text-white">{t('algoMem.title')}</h1>
             <p className="text-gray-300 mt-3 max-w-2xl mx-auto">{t('algoMem.subtitle')}</p>
+            <LocalizedLink to="/guides/browser-labs#algorithm-memorizer" className="inline-block mt-2 text-sm text-gray-300 underline underline-offset-4">{t('guide.search.title')}</LocalizedLink>
           </div>
         </Reveal>
 
@@ -306,7 +308,7 @@ export const AlgorithmMemorizerPage = ({ theme }) => {
 
                 <div className="rounded-lg bg-white/5 border border-white/10 p-3 text-sm space-y-1">
                   <div className="text-gray-400">{t('algoMem.timer')}</div>
-                  <div className={`text-2xl font-mono font-bold ${accent}`} aria-live="polite">
+                  <div className={`text-2xl font-mono font-bold ${accent}`} role="timer">
                     {formatElapsed(elapsed)}
                   </div>
                   <div className="text-xs text-gray-400 pt-2">

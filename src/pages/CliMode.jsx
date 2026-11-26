@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocalizedNavigate } from '../utils/useLocalizedNavigate.js';
+import { useReducedMotion } from '../utils/useReducedMotion.js';
+import { useTranslation } from 'react-i18next';
 import { GlassCard } from '../components/ui/GlassCard.jsx';
 import { BackgroundBlobs } from '../components/ui/BackgroundBlobs.jsx';
 import { SEO } from '../components/SEO.jsx';
@@ -64,7 +66,9 @@ const MatrixRain = ({ onComplete }) => {
 };
 
 export const CliMode = ({ theme }) => {
-    const navigate = useNavigate();
+    const navigate = useLocalizedNavigate();
+    const reducedMotion = useReducedMotion();
+    const { t } = useTranslation();
     const [isBooted, setIsBooted] = useState(false);
     const [isExiting, setIsExiting] = useState(false);
     const [fileSystem, setFileSystemState] = useState(loadFileSystem);
@@ -97,7 +101,7 @@ export const CliMode = ({ theme }) => {
         setTimeout(() => navigate(target === -1 ? -1 : target), 650);
     };
 
-    if (!isBooted) return <MatrixRain onComplete={() => setIsBooted(true)} />;
+    if (!isBooted && !reducedMotion) return <MatrixRain onComplete={() => setIsBooted(true)} />;
 
     return (
         <section className={`min-h-screen flex items-center justify-center py-24 px-4 bg-black relative ${isExiting ? 'animate-crt-off' : 'animate-fade-in'}`}>
@@ -131,14 +135,14 @@ export const CliMode = ({ theme }) => {
                         <div className="flex-1 space-y-2 text-sm md:text-base">
                             {history.map((entry, idx) => (
                                 <div key={idx} className={`${entry.type === 'error' ? 'text-red-400' : entry.type === 'user' ? 'text-white font-bold' : 'text-green-400'}`}>
-                                    {entry.animated && entry.type !== 'user' ? <TypewriterText text={entry.text} speed={10} /> : <span className="whitespace-pre-wrap">{entry.text}</span>}
+                                    {entry.animated && !reducedMotion && entry.type !== 'user' ? <TypewriterText text={entry.text} speed={10} /> : <span className="whitespace-pre-wrap">{entry.text}</span>}
                                 </div>
                             ))}
                             <div ref={bottomRef} />
                         </div>
                         <form onSubmit={handleCommand} className="mt-4 flex items-center flex-wrap">
                             <span className="mr-3 font-bold text-emerald-400 whitespace-nowrap">{formatPrompt()}</span>
-                            <input id="cli-input" type="text" value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={handleKeyDown} className="flex-1 bg-transparent border-none outline-none text-white font-mono caret-green-500 min-w-[200px]" autoFocus spellCheck="false" autoComplete="off" />
+                            <input id="cli-input" type="text" aria-label={t('a11y.terminalCommand')} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={handleKeyDown} className="flex-1 bg-transparent border-none outline-none text-white font-mono caret-green-500 min-w-0 w-full basis-40" autoFocus spellCheck="false" autoComplete="off" />
                         </form>
                     </div>
                 </GlassCard>

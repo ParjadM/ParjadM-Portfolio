@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { GlassCard } from '../components/ui/GlassCard.jsx';
 import { PageTransition } from '../components/ui/PageTransition.jsx';
@@ -7,20 +8,23 @@ import { SEO } from '../components/SEO.jsx';
 import { getAccent } from '../utils/themeTokens.js';
 
 export const TechNews = ({ theme }) => {
+    const { t } = useTranslation();
     const accent = getAccent(theme);
     const [stories, setStories] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [error, setError] = useState(false);
 
     useEffect(() => {
         const fetchNews = async () => {
             try {
                 // Fetch the top daily articles from Dev.to
                 const res = await fetch('https://dev.to/api/articles?top=1&per_page=12');
+                if (!res.ok) throw new Error('Feed unavailable');
                 const data = await res.json();
+                if (!Array.isArray(data)) throw new Error('Invalid feed');
                 setStories(data);
-            } catch (err) {
-                setError('Failed to load the latest tech news. Please try again later.');
+            } catch {
+                setError(true);
             } finally {
                 setLoading(false);
             }
@@ -60,7 +64,7 @@ export const TechNews = ({ theme }) => {
                         transition={{ duration: 0.5 }}
                         className="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4"
                     >
-                        Tech <span className={accent.text}>Hub</span>
+                        <span className={accent.text}>{t('explore.links.techNews.label')}</span>
                     </motion.h1>
                     <motion.p 
                         initial={{ opacity: 0 }}
@@ -68,18 +72,19 @@ export const TechNews = ({ theme }) => {
                         transition={{ duration: 0.5, delay: 0.2 }}
                         className="text-gray-400 text-lg md:text-xl max-w-2xl"
                     >
-                        The top software engineering articles of the day, sourced directly from the global developer community.
+                        {t('explore.links.techNews.desc')}
                     </motion.p>
                 </div>
 
                 {loading ? (
-                    <div className="flex flex-col items-center justify-center py-20 space-y-4">
+                    <div role="status" className="flex flex-col items-center justify-center py-20 space-y-4">
                         <div className={`w-12 h-12 border-4 border-t-transparent rounded-full animate-spin ${accent.gradientSpinner}`}></div>
-                        <p className="text-gray-400 font-medium animate-pulse">Pulling latest articles...</p>
+                        <p className="text-gray-400 font-medium animate-pulse">{t('newsFeed.loading')}</p>
                     </div>
-                ) : error ? (
-                    <div className="text-center py-20">
-                        <p className="text-red-400 text-lg bg-red-400/10 inline-block px-6 py-3 rounded-2xl border border-red-400/20">{error}</p>
+                ) : error || !stories.length ? (
+                    <div role="status" className="text-center py-20">
+                        <p className="text-gray-300">{t('newsFeed.unavailable')}</p>
+                        <a className="inline-block mt-3 underline underline-offset-4" href="https://dev.to/">{t('newsFeed.visit')}</a>
                     </div>
                 ) : (
                     <motion.div 
@@ -104,7 +109,7 @@ export const TechNews = ({ theme }) => {
                                                 {imageUrl ? (
                                                     <img 
                                                         src={imageUrl} 
-                                                        alt={story.title} 
+                                                        alt="" loading="lazy" decoding="async"
                                                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                                     />
                                                 ) : (
@@ -140,7 +145,7 @@ export const TechNews = ({ theme }) => {
                                                 <div className="mt-auto pt-4 border-t border-white/10 flex items-center justify-between">
                                                     <div className="flex items-center space-x-3">
                                                         {story.user.profile_image ? (
-                                                            <img src={story.user.profile_image} alt={story.user.name} className="w-8 h-8 rounded-full" />
+                                                            <img src={story.user.profile_image} alt="" loading="lazy" width="32" height="32" className="w-8 h-8 rounded-full" />
                                                         ) : (
                                                             <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
                                                                 <User className="w-4 h-4 text-gray-400" />

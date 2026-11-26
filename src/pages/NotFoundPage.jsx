@@ -1,4 +1,5 @@
 import React from 'react';
+import { LocalizedLink } from '../components/ui/LocalizedLink.jsx';
 import { useNavigate } from 'react-router-dom';
 import { GlassCard } from '../components/ui/GlassCard.jsx';
 import { useTranslation } from 'react-i18next';
@@ -24,12 +25,12 @@ export const NotFoundPage = ({ theme }) => {
                         {t('notFound.desc')}
                     </p>
                     <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-                        <button
-                            onClick={() => navigate('/')}
+                        <LocalizedLink
+                            to="/"
                             className={`px-6 py-3 rounded-full font-semibold text-white ${gradientClass} hover:opacity-90 transition-opacity`}
                         >
                             {t('notFound.home')}
-                        </button>
+                        </LocalizedLink>
                         <button
                             onClick={() => navigate(-1)}
                             className="px-6 py-3 rounded-full font-semibold bg-white/10 border border-white/20 text-gray-300 hover:bg-white/15 hover:text-white transition-colors"

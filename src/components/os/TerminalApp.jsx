@@ -1,10 +1,12 @@
 import React, { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useTerminalEngine } from '../../os/useTerminalEngine.js';
 import { getAccent } from '../../utils/themeTokens.js';
 
 export const TerminalApp = ({ theme, osState }) => {
     const { fileSystem, setFileSystem, openApp } = osState || {};
     const inputRef = useRef(null);
+    const { t } = useTranslation();
     const {
         history, input, setInput, handleCommand, handleKeyDown, formatPrompt, bottomRef,
     } = useTerminalEngine({
@@ -35,6 +37,7 @@ export const TerminalApp = ({ theme, osState }) => {
                     <span className={`mr-2 font-bold ${accent} whitespace-nowrap`}>{formatPrompt()}</span>
                     <input
                         ref={inputRef}
+                        aria-label={t('a11y.terminalCommand')}
                         type="text"
                         value={input}
                         onChange={(e) => setInput(e.target.value)}

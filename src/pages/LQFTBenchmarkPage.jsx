@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { LocalizedLink } from '../components/ui/LocalizedLink.jsx';
 import { GlassCard } from '../components/ui/GlassCard.jsx';
 import { PageTransition } from '../components/ui/PageTransition.jsx';
 import { SEO } from '../components/SEO.jsx';
 import { setActivePageContext, clearActivePageContext } from '../utils/chatbotEvents.js';
 import { getAccent } from '../utils/themeTokens.js';
 
-// Note: Images imports will be broken if not fixed, but we'll assume they are handled or fix them later.
-
 export const LQFTBenchmarkPage = ({ theme }) => {
+    const { t } = useTranslation();
     const accent = getAccent(theme);
     useEffect(() => {
         setActivePageContext({
@@ -454,11 +454,12 @@ export const LQFTBenchmarkPage = ({ theme }) => {
             />
             <div className="container mx-auto max-w-6xl">
                 <div className="mb-6">
-                    <Link to="/projects" className="text-gray-300 hover:text-white">← Back to Projects</Link>
+                    <LocalizedLink to="/projects" className="text-gray-300 hover:text-white">{t('qaLab.back')}</LocalizedLink>
                 </div>
                 <GlassCard className="p-8 md:p-10" theme={theme}>
-                    <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">LQFT Demonstration App (Browser)</h1>
-                    <p className="text-gray-300 mb-6 leading-relaxed">Run interactive LQFT workflows.</p>
+                    <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">{t('lqftApp.title')}</h1>
+                    <p className="text-gray-300 leading-relaxed">{t('explore.links.lqft.desc')}</p>
+                    <LocalizedLink to="/guides/browser-labs#lqft" className="inline-block mt-2 mb-6 text-sm underline underline-offset-4">{t('guide.tree.title')}</LocalizedLink>
 
                     <div className="flex flex-wrap gap-2 mb-6">
                         {['Mode switch', 'CRUD playground', 'Comparison', 'Memory density'].map(tag => (
@@ -491,16 +492,16 @@ export const LQFTBenchmarkPage = ({ theme }) => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
                       <div className="p-3 rounded border border-white/10 bg-white/5">
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="text-sm text-gray-300">Compare N</span>
-                          <input type="number" value={compareN} onChange={(e) => setCompareN(Number(e.target.value))} className="w-24 px-2 py-1 bg-white/5 border border-white/10 rounded text-white" />
+                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                          <label htmlFor="compare-n" className="text-sm text-gray-300">Compare N</label>
+                          <input id="compare-n" type="number" value={compareN} onChange={(e) => setCompareN(Number(e.target.value))} className="w-24 px-2 py-1 bg-white/5 border border-white/10 rounded text-white" />
                           <button onClick={runComparison} disabled={runningCompare} className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 disabled:opacity-60">{runningCompare ? 'Running...' : 'Run Comparison'}</button>
                         </div>
                       </div>
                       <div className="p-3 rounded border border-white/10 bg-white/5">
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="text-sm text-gray-300">Memory N</span>
-                          <input type="number" value={memoryN} onChange={(e) => setMemoryN(Number(e.target.value))} className="w-24 px-2 py-1 bg-white/5 border border-white/10 rounded text-white" />
+                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                          <label htmlFor="memory-n" className="text-sm text-gray-300">Memory N</label>
+                          <input id="memory-n" type="number" value={memoryN} onChange={(e) => setMemoryN(Number(e.target.value))} className="w-24 px-2 py-1 bg-white/5 border border-white/10 rounded text-white" />
                           <button onClick={runMemoryDensity} disabled={runningMemory} className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 disabled:opacity-60">{runningMemory ? 'Running...' : 'Memory Density'}</button>
                         </div>
                       </div>
@@ -510,8 +511,8 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                       <div className="p-4 rounded border border-white/10 bg-white/5">
                         <h3 className="text-white font-semibold mb-3">CRUD Playground</h3>
                         <div className="space-y-3">
-                          <input value={keyInput} onChange={(e) => setKeyInput(e.target.value)} placeholder="Key" className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white" />
-                          <input value={valueInput} onChange={(e) => setValueInput(e.target.value)} placeholder="Value" className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white" />
+                          <input aria-label={t('lqftApp.key')} value={keyInput} onChange={(e) => setKeyInput(e.target.value)} placeholder={t('lqftApp.key')} className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white" />
+                          <input aria-label={t('lqftApp.value')} value={valueInput} onChange={(e) => setValueInput(e.target.value)} placeholder={t('lqftApp.value')} className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white" />
                           <div className="flex flex-wrap gap-2">
                             <button onClick={onInsert} className="px-3 py-2.5 min-h-[44px] rounded bg-white/10 hover:bg-white/20">Insert</button>
                             <button onClick={onSearch} className="px-3 py-2.5 min-h-[44px] rounded bg-white/10 hover:bg-white/20">Search</button>
@@ -562,7 +563,7 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                     {activeTab === 'ranking' && (
                       <div className="p-4 rounded border border-white/10 bg-white/5 overflow-auto">
                         <h4 className="text-white font-semibold mb-3">Comparison Ranking</h4>
-                        <p className="text-xs text-gray-400 mb-3">For Insert/Hit/Miss/Delete ops: higher is better.</p>
+                        <p className="text-xs text-gray-400 mb-3">{t('lqftApp.rankNote')}</p>
                         {compareRows.length === 0 ? (
                           <div className="text-gray-400 text-sm">Run comparison to populate rows.</div>
                         ) : (
@@ -571,7 +572,7 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                             {compareRows.map(r => (
                               <div key={r.structure} className={`p-4 rounded-lg border border-white/10 ${accentRowClass(r.structure)}`}>
                                 <div className="flex justify-between items-center mb-2">
-                                  <span className={`font-semibold ${accentTextClass(r.structure)}`}>#{r.rank} {r.structure}</span>
+                                  <span className={`font-semibold ${accentTextClass(r.structure)}`}>#{r.rank} {r.structure} <small>({t(r.modeled ? 'lqftApp.modeled' : 'lqftApp.measured')})</small></span>
                                 </div>
                                 <div className="grid grid-cols-2 gap-2 text-sm">
                                   <div><span className="text-gray-500">Insert</span><div className="text-white">{Math.round(r.insertOps).toLocaleString()}</div></div>
@@ -598,7 +599,7 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                               {compareRows.map(r => (
                                 <tr key={r.structure} className={`border-b border-white/5 ${accentRowClass(r.structure)}`}>
                                   <td className="py-2 pr-4 text-gray-300">{r.rank}</td>
-                                  <td className={`py-2 pr-4 ${accentTextClass(r.structure)}`}>{r.structure}</td>
+                                  <td className={`py-2 pr-4 ${accentTextClass(r.structure)}`}>{r.structure} <small>({t(r.modeled ? 'lqftApp.modeled' : 'lqftApp.measured')})</small></td>
                                   <td className="py-2 pr-4 text-gray-300">{Math.round(r.insertOps).toLocaleString()}</td>
                                   <td className="py-2 pr-4 text-gray-300">{Math.round(r.hitOps).toLocaleString()}</td>
                                   <td className="py-2 pr-4 text-gray-300">{Math.round(r.missOps).toLocaleString()}</td>
@@ -657,7 +658,7 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                     {activeTab === 'tree' && (
                       <div className="p-4 rounded border border-white/10 bg-white/5 overflow-auto">
                         <h4 className="text-white font-semibold mb-3">Tree Comparison</h4>
-                        <p className="text-xs text-gray-400 mb-3">For Insert/Hit/Miss/Delete ops: higher is better.</p>
+                        <p className="text-xs text-gray-400 mb-3">{t('lqftApp.rankNote')}</p>
                         {treeCompareRows.length === 0 ? <div className="text-gray-400 text-sm">Run comparison to populate tree rows.</div> : (
                           <table className="w-full text-sm min-w-[36rem]">
                             <thead>
@@ -669,7 +670,7 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                               {treeCompareRows.map(r => (
                                 <tr key={r.structure} className={`border-b border-white/5 ${accentRowClass(r.structure)}`}>
                                   <td className="py-2 pr-4 text-gray-300">{r.rank}</td>
-                                  <td className={`py-2 pr-4 ${accentTextClass(r.structure)}`}>{r.structure}</td>
+                                  <td className={`py-2 pr-4 ${accentTextClass(r.structure)}`}>{r.structure} <small>({t(r.modeled ? 'lqftApp.modeled' : 'lqftApp.measured')})</small></td>
                                   <td className="py-2 pr-4 text-gray-300">{Math.round(r.insertOps).toLocaleString()}</td>
                                   <td className="py-2 pr-4 text-gray-300">{Math.round(r.hitOps).toLocaleString()}</td>
                                   <td className="py-2 pr-4 text-gray-300">{Math.round(r.missOps).toLocaleString()}</td>
@@ -773,7 +774,7 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                     {activeTab === 'memory' && (
                       <div className="p-4 rounded border border-white/10 bg-white/5 overflow-auto">
                         <h4 className="text-white font-semibold mb-3">Memory Density</h4>
-                        <p className="text-xs text-gray-400 mb-3">For Delta MB and Bytes/Item: lower is better.</p>
+                        <p className="text-xs text-gray-400 mb-3">{t('lqftApp.memoryNote')}</p>
                         {memoryRows.length === 0 ? (
                           <div className="text-gray-400 text-sm">Run memory density to populate rows.</div>
                         ) : (
@@ -782,7 +783,7 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                               <tr className="text-left text-gray-300 border-b border-white/10">
                                 <th className="py-2 pr-4">Rank</th>
                                 <th className="py-2 pr-4">Structure</th>
-                                <th className="py-2 pr-4">Delta MB</th>
+                                <th className="py-2 pr-4">MiB</th>
                                 <th className="py-2 pr-4">Bytes/Item</th>
                               </tr>
                             </thead>
@@ -798,21 +799,20 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                             </tbody>
                           </table>
                         )}
-                        <p className="text-xs text-gray-400 mt-3">Browser version uses estimation; desktop `app.py` uses process RSS for true memory deltas.</p>
                       </div>
                     )}
 
                     {activeTab === 'treeMemory' && (
                       <div className="p-4 rounded border border-white/10 bg-white/5 overflow-auto">
                         <h4 className="text-white font-semibold mb-3">Tree Memory Density</h4>
-                        <p className="text-xs text-gray-400 mb-3">For Delta MB and Bytes/Item: lower is better.</p>
+                        <p className="text-xs text-gray-400 mb-3">{t('lqftApp.memoryNote')}</p>
                         {treeMemoryRows.length === 0 ? <div className="text-gray-400 text-sm">Run memory density to populate tree rows.</div> : (
                           <table className="w-full text-sm min-w-[36rem]">
                             <thead>
                               <tr className="text-left text-gray-300 border-b border-white/10">
                                 <th className="py-2 pr-4">Rank</th>
                                 <th className="py-2 pr-4">Structure</th>
-                                <th className="py-2 pr-4">Delta MB</th>
+                                <th className="py-2 pr-4">MiB</th>
                                 <th className="py-2 pr-4">Bytes/Item</th>
                               </tr>
                             </thead>

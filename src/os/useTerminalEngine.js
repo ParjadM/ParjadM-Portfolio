@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocalizedNavigate } from '../utils/useLocalizedNavigate.js';
 import { GUEST_PATH } from './filesystem.js';
 import { getTerminalPath, setTerminalPath } from './session.js';
 import { executeCommand } from './commands.js';
@@ -12,7 +12,7 @@ export function useTerminalEngine({
   initialHistory,
   promptHost = 'parjadm-os',
 }) {
-  const navigate = useNavigate();
+  const navigate = useLocalizedNavigate();
   const bottomRef = useRef(null);
   const [history, setHistory] = useState(initialHistory || [
     { type: 'system', text: 'ParjadOS Terminal v2.0 — type "help" for commands.', animated: false },
