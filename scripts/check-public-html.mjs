@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { JSDOM } from 'jsdom'
 import { PUBLIC_STATIC_ROUTES } from '../src/config/publicRoutes.js'
 import { SITE_URL } from '../src/config/site.js'
@@ -8,7 +11,18 @@ import { localizePath } from '../src/utils/i18nRouting.js'
 // Run after the build, using its actual HTML and the same article renderer
 // packaged with the Vercel function. No network or CMS credentials are needed.
 process.env.NODE_ENV = 'production'
-const { renderBlog } = await import('../server/dist/render-blog.mjs')
+// A local node_modules tree can mask a missing dependency in the deployed function.
+async function loadIsolatedRenderer() {
+  const directory = mkdtempSync(join(tmpdir(), 'portfolio-blog-'))
+  try {
+    const entry = join(directory, 'render-blog.mjs')
+    copyFileSync(new URL('../server/dist/render-blog.mjs', import.meta.url), entry)
+    return await import(pathToFileURL(entry).href)
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+}
+const { renderBlog } = await loadIsolatedRenderer()
 const dist = new URL('../dist/', import.meta.url)
 const template = readFileSync(new URL('../server/dist/page-template.html', import.meta.url), 'utf8')
 const id = '0123456789abcdef01234567'

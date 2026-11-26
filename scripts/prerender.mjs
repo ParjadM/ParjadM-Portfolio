@@ -14,6 +14,10 @@ async function compile(entry, outDir) {
     root,
     configFile: false,
     esbuild: { jsx: 'automatic' },
+    // Vercel packages this generated module separately from the frontend.
+    // Bundle its runtime imports so the function only needs Node built-ins.
+    ssr: { noExternal: entry === 'render-blog' },
+    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
     build: {
       ssr: path.join(root, 'scripts', `${entry}.jsx`),
       outDir,
