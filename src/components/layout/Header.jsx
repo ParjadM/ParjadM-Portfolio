@@ -329,9 +329,10 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                             setCursorThemeId(cursorOption.id);
                             setIsPaletteOpen(false);
                         }}
-                        className={`w-full text-left px-4 py-2 text-sm transition-colors ${currentCursorThemeId === cursorOption.id ? accent.menuActive : 'text-gray-300 hover:bg-white/10'}`}
+                        className={`w-full text-left px-4 py-2 text-sm transition-colors flex items-center gap-2 ${currentCursorThemeId === cursorOption.id ? accent.menuActive : 'text-gray-300 hover:bg-white/10'}`}
                     >
-                        {t(cursorOption.nameKey)}
+                        <span className={`cursor-glyph cursor-glyph--${cursorOption.id}`} aria-hidden="true" />
+                        <span className="min-w-0 truncate">{t(cursorOption.nameKey)}</span>
                     </button>
                 ))}
             </div>
@@ -620,9 +621,10 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                                             setCursorThemeId(cursorOption.id);
                                             handleNavClick();
                                         }}
-                                        className={`text-center px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${currentCursorThemeId === cursorOption.id ? accent.menuActiveBorder : 'bg-white/5 border border-white/10 text-gray-300'}`}
+                                        className={`flex items-center justify-center gap-2 text-center px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${currentCursorThemeId === cursorOption.id ? accent.menuActiveBorder : 'bg-white/5 border border-white/10 text-gray-300'}`}
                                     >
-                                        {t(cursorOption.nameKey)}
+                                        <span className={`cursor-glyph cursor-glyph--${cursorOption.id}`} aria-hidden="true" />
+                                        <span>{t(cursorOption.nameKey)}</span>
                                     </button>
                                 ))}
                             </div>

@@ -11,16 +11,14 @@ export const CustomCursor = ({
 }) => {
   const accent = getAccent(theme);
   const cursorTheme = getCursorTheme(cursorStyle);
+  const cursorAccent = !darkMode ? '#059669' : theme === 'green' ? '#4ade80' : accent.hex;
   const rootRef = useRef(null);
   const rafRef = useRef(null);
-  const positionRef = useRef(
-    typeof window !== 'undefined'
-      ? { x: window.innerWidth / 2, y: window.innerHeight / 2 }
-      : { x: 0, y: 0 },
-  );
+  const positionRef = useRef(null);
   const hoveringRef = useRef(false);
   const pressingRef = useRef(false);
-  const visibleRef = useRef(true);
+  const textTargetRef = useRef(false);
+  const visibleRef = useRef(false);
   const cursorStyleRef = useRef(cursorStyle);
   cursorStyleRef.current = cursorStyle;
 
@@ -40,9 +38,10 @@ export const CustomCursor = ({
     const node = rootRef.current;
     if (!node) return;
 
-    const { x, y } = positionRef.current;
-    node.style.opacity = visibleRef.current ? '1' : '0';
-    node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    if (positionRef.current) {
+      node.style.transform = `translate3d(${positionRef.current.x}px, ${positionRef.current.y}px, 0)`;
+    }
+    node.style.opacity = visibleRef.current && !textTargetRef.current ? '1' : '0';
     node.dataset.style = cursorStyleRef.current;
     node.dataset.hover = hoveringRef.current ? 'true' : 'false';
     node.dataset.press = pressingRef.current ? 'true' : 'false';
@@ -54,7 +53,7 @@ export const CustomCursor = ({
   }, [applyPosition]);
 
   const syncCursor = useCallback(() => {
-    visibleRef.current = true;
+    visibleRef.current = Boolean(positionRef.current);
     pressingRef.current = false;
     scheduleUpdate();
   }, [scheduleUpdate]);
@@ -72,40 +71,46 @@ export const CustomCursor = ({
   useEffect(() => {
     if (reducedMotion || !customEnabled) return undefined;
 
-    const isClickableTarget = (target) => {
-      if (!(target instanceof Element)) return false;
-      return (
-        target.tagName === 'BUTTON' ||
-        target.tagName === 'A' ||
-        !!target.closest('button') ||
-        !!target.closest('a') ||
-        target.classList.contains('cursor-pointer')
-      );
-    };
+    const isClickableTarget = (target) => target instanceof Element && Boolean(
+      target.closest('a, button, summary, [role="button"], [role="menuitem"], [role="menuitemradio"], [role="option"], [role="tab"], label[for], .cursor-pointer'),
+    );
+
+    const isTextOrDialogTarget = (target) => target instanceof Element && Boolean(
+      target.closest('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]), textarea, select, [contenteditable="true"], .cm-editor, dialog'),
+    );
 
     const onPointerMove = (e) => {
       positionRef.current = { x: e.clientX, y: e.clientY };
-      visibleRef.current = e.clientX >= 0 && e.clientY >= 0
-        && e.clientX <= window.innerWidth
-        && e.clientY <= window.innerHeight;
+      visibleRef.current = e.clientX >= 0 && e.clientY >= 0 && e.clientX <= window.innerWidth && e.clientY <= window.innerHeight;
       hoveringRef.current = isClickableTarget(e.target);
+      textTargetRef.current = isTextOrDialogTarget(e.target);
       scheduleUpdate();
     };
 
-    const onPointerDown = () => {
+    const onPointerDown = (e) => {
+      positionRef.current = { x: e.clientX, y: e.clientY };
       pressingRef.current = true;
       visibleRef.current = true;
+      textTargetRef.current = isTextOrDialogTarget(e.target);
       scheduleUpdate();
     };
 
     const onPointerUp = () => {
       pressingRef.current = false;
-      visibleRef.current = true;
+      visibleRef.current = Boolean(positionRef.current);
+      scheduleUpdate();
+    };
+
+    const onPointerLeave = () => {
+      visibleRef.current = false;
+      pressingRef.current = false;
+      hoveringRef.current = false;
       scheduleUpdate();
     };
 
     const onWindowBlur = () => {
       pressingRef.current = false;
+      visibleRef.current = false;
       scheduleUpdate();
     };
 
@@ -113,6 +118,7 @@ export const CustomCursor = ({
     window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('pointerup', onPointerUp, true);
     window.addEventListener('pointercancel', onPointerUp, true);
+    document.addEventListener('mouseleave', onPointerLeave);
     window.addEventListener('blur', onWindowBlur);
 
     syncCursor();
@@ -122,6 +128,7 @@ export const CustomCursor = ({
       window.removeEventListener('pointerdown', onPointerDown, true);
       window.removeEventListener('pointerup', onPointerUp, true);
       window.removeEventListener('pointercancel', onPointerUp, true);
+      document.removeEventListener('mouseleave', onPointerLeave);
       window.removeEventListener('blur', onWindowBlur);
       if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
     };
@@ -147,9 +154,15 @@ export const CustomCursor = ({
       ref={rootRef}
       className={`custom-cursor-root custom-cursor-root--${cursorStyle} fixed top-0 left-0 pointer-events-none hidden md:block`}
       data-style={cursorStyle}
+      data-mode={darkMode ? 'dark' : 'light'}
       style={{
-        '--cursor-accent': accent.hex,
-        '--cursor-accent-soft': darkMode ? `${accent.hex}88` : `${accent.hex}aa`,
+        opacity: 0,
+        '--cursor-accent': cursorAccent,
+        '--cursor-accent-tint': `${cursorAccent}1f`,
+        '--cursor-accent-ring': darkMode ? `${cursorAccent}b3` : `${cursorAccent}d9`,
+        '--cursor-accent-glow': darkMode ? `${cursorAccent}44` : `${cursorAccent}2e`,
+        '--cursor-fg': darkMode ? '#f8fafc' : '#0f172a',
+        '--cursor-contrast': darkMode ? 'rgba(2, 6, 23, 0.55)' : 'rgba(255, 255, 255, 0.88)',
       }}
       aria-hidden="true"
     >
