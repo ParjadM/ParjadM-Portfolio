@@ -27,8 +27,17 @@ export async function createApp() {
   app.use(express.json())
   app.use(morgan('dev'))
 
-  // Public external stat proxies do not depend on MongoDB; mount before DB gating
-  // so database unavailability does not hide GitHub/LeetCode metrics.
+  // Public health check and external stat proxies do not require MongoDB availability.
+  app.get('/api/health', async (_req, res) => {
+    await initDatabase().catch(() => {})
+    res.json({
+      status: 'ok',
+      service: 'parjad-portfolio-server',
+      dbEngine: currentEngine,
+      dbConfigured: Boolean(process.env.MONGODB_URI),
+      timestamp: new Date().toISOString(),
+    })
+  })
   app.use('/api/github-stats', githubRouter)
   app.use('/api/leetcode-stats', leetcodeRouter)
 
@@ -44,11 +53,6 @@ export async function createApp() {
       res.setHeader('Retry-After', '10')
       res.status(503).json({ code: 'DATABASE_UNAVAILABLE', error: 'Data temporarily unavailable. Please retry.' })
     }
-  })
-
-  // Health check
-  app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', service: 'parjad-portfolio-server', dbEngine: currentEngine, timestamp: new Date().toISOString() })
   })
 
   // RSS feed (also at /api/blog/rss)

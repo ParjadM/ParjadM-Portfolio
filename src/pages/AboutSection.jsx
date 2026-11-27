@@ -112,6 +112,8 @@ export const AboutSection = ({ theme }) => {
 
     const iconColor = accent.text;
     const borderColor = accent.borderSolid;
+    const borderTheme = accent.portraitBorder;
+    const glowTheme = accent.portraitGlow;
 
     return (
         <PageTransition className="min-h-screen flex items-center justify-center py-20 px-4">
@@ -135,14 +137,17 @@ export const AboutSection = ({ theme }) => {
                     <div className="lg:col-span-1">
                         <Reveal>
                         <GlassCard className="p-6 md:p-8 text-center" theme={theme}>
-                            <div className={`w-48 h-48 mx-auto mb-6 rounded-full p-2 shadow-lg bg-gradient-to-br ${accent.gradientSoft}`}>
-                                <img 
-                                    src={ParjadImage}
-                                    width="368"
-                                    height="368"
-                                    alt="Parjad Minooei" 
-                                    className="w-full h-full rounded-full object-cover"
-                                />
+                            <div className="relative inline-block mx-auto mb-6">
+                                <div aria-hidden="true" className={`portrait-border-glow ${glowTheme}`} />
+                                <div className={`portrait-border ${borderTheme}`}>
+                                    <img 
+                                        src={ParjadImage}
+                                        width="368"
+                                        height="368"
+                                        alt="Parjad Minooei" 
+                                        className="w-44 h-44 sm:w-48 sm:h-48 object-cover"
+                                    />
+                                </div>
                             </div>
                             <h2 className="text-2xl font-bold text-white mb-2">Parjad Minooei</h2>
                             <p className="text-gray-400 mb-4">{t('about.role')}</p>

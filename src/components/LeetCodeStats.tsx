@@ -17,11 +17,12 @@ export default function LeetCodeStats({ theme = 'green' as string }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
+    const controller = new AbortController()
     const load = async () => {
       setLoading(true); setError('')
       try {
-        const res = await fetch('/api/leetcode-stats')
-        const json = await res.json()
+        const res = await fetch('/api/leetcode-stats', { signal: controller.signal })
+        const json = await res.json().catch(() => ({}))
         if (!res.ok) throw new Error(json?.error || 'Failed to load')
         // Ensure we use the exact property names from the API response
         const mapped: LcStats = {
@@ -32,18 +33,25 @@ export default function LeetCodeStats({ theme = 'green' as string }) {
           hardSolved: Number(json.hardSolved ?? 0),
           ranking: json.ranking ?? null,
         }
-        setData(mapped)
+        if (!controller.signal.aborted) setData(mapped)
       } catch (e: any) {
-        setError(e?.message || 'Failed to load')
+        if (!controller.signal.aborted) setError(e?.message || 'Failed to load')
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
     load()
+    return () => controller.abort()
   }, [])
 
   if (loading) return <StatsPanelSkeleton />
-  if (error || !data) return <div className="text-amber-300/90 text-sm">LeetCode stats temporarily unavailable. {error ? `(${error})` : ''}</div>
+  if (error || !data) {
+    return (
+      <div className="rounded-xl border border-amber-400/25 bg-amber-500/10 p-4 text-amber-200 text-sm">
+        LeetCode stats temporarily unavailable. {error ? `(${error})` : ''}
+      </div>
+    )
+  }
 
   const accentTokens = getAccent(theme)
   const ring = accentTokens.ring

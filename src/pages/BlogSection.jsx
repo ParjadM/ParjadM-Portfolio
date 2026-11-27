@@ -138,7 +138,11 @@ export const BlogSection = ({ theme }) => {
                         {selectedCategory === 'all' ? t('blog.blogLabel') : `${categories[selectedCategory]} ${t('blog.articlesLabel')}`}
                     </h2>
                     </Reveal>}
-                    {!loading && error && <div role="alert" className="text-center text-red-300">{error}</div>}
+                    {!loading && error && (
+                        <div role="alert" className="max-w-xl mx-auto rounded-2xl border border-amber-400/25 bg-amber-500/10 px-5 py-4 text-center text-sm text-amber-200">
+                            {error}
+                        </div>
+                    )}
                     {loading && <p role="status" className="sr-only">{t('blog.loading')}</p>}
                     {!loading && !error && posts.length === 0 && <p role="status" className="text-center text-gray-300">{t('blog.empty')}</p>}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

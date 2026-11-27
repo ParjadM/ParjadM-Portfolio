@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import './AlgorithmMemorizer.css'
 import { useTranslation } from 'react-i18next'
 import { PageTransition } from '../components/ui/PageTransition.jsx'
 import { SEO } from '../components/SEO.jsx'

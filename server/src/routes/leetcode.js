@@ -16,29 +16,48 @@ router.get('/', async (req, res) => {
     }
 
     const username = 'evergreat'
-    // First try public proxy API (may be missing solve counts)
-    const url = `https://alfa-leetcode-api.onrender.com/${encodeURIComponent(username)}`
-    const r = await fetch(url)
-    const data = await r.json().catch(() => ({}))
-    if (!r.ok) return res.status(r.status).json({ error: data?.message || 'LeetCode API error' })
-
+    let upstreamError = ''
     let normalized = {
-      username: data.username || username,
-      name: data.name || null,
-      avatar: data.avatar || null,
-      totalSolved: toNum(data.totalSolved ?? data.total_solved ?? 0),
-      easySolved: toNum(data.easySolved ?? data.easy_solved ?? 0),
-      mediumSolved: toNum(data.mediumSolved ?? data.medium_solved ?? 0),
-      hardSolved: toNum(data.hardSolved ?? data.hard_solved ?? 0),
-      ranking: data.ranking ?? data.rank ?? null,
+      username,
+      name: null,
+      avatar: null,
+      totalSolved: 0,
+      easySolved: 0,
+      mediumSolved: 0,
+      hardSolved: 0,
+      ranking: null,
     }
 
-    // Fallback: if counts are zero, query LeetCode GraphQL directly for accurate stats
+    // First try public proxy API; on 429/5xx fall through directly to LeetCode GraphQL.
+    try {
+      const url = `https://alfa-leetcode-api.onrender.com/${encodeURIComponent(username)}`
+      const r = await fetch(url, { signal: AbortSignal.timeout(4500) })
+      const data = await r.json().catch(() => ({}))
+      if (r.ok) {
+        normalized = {
+          username: data.username || username,
+          name: data.name || null,
+          avatar: data.avatar || null,
+          totalSolved: toNum(data.totalSolved ?? data.total_solved ?? 0),
+          easySolved: toNum(data.easySolved ?? data.easy_solved ?? 0),
+          mediumSolved: toNum(data.mediumSolved ?? data.medium_solved ?? 0),
+          hardSolved: toNum(data.hardSolved ?? data.hard_solved ?? 0),
+          ranking: data.ranking ?? data.rank ?? null,
+        }
+      } else {
+        upstreamError = data?.message || `HTTP ${r.status}`
+      }
+    } catch (err) {
+      upstreamError = err?.message || 'Proxy unavailable'
+    }
+
+    // Fallback: query LeetCode GraphQL directly if proxy failed or returned zeroes
     if (allZero(normalized)) {
       try {
         const gql = `query userStats($username: String!) {\n  matchedUser(username: $username) {\n    username\n    profile { ranking userAvatar realName aboutMe }\n    submitStats: submitStatsGlobal { acSubmissionNum { difficulty count } }\n  }\n}`
         const resp = await fetch('https://leetcode.com/graphql', {
           method: 'POST',
+          signal: AbortSignal.timeout(4500),
           headers: {
             'Content-Type': 'application/json',
             'Referer': 'https://leetcode.com',
@@ -65,9 +84,18 @@ router.get('/', async (req, res) => {
           normalized.avatar = mu.profile.userAvatar || normalized.avatar
           normalized.name = mu.profile.realName || normalized.name
         }
-      } catch (_) {
-        // ignore fallback errors
+      } catch (err) {
+        upstreamError ||= err?.message || 'GraphQL unavailable'
       }
+    }
+
+    if (allZero(normalized)) {
+      if (cache && !allZero(cache)) {
+        res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=300')
+        return res.json(cache)
+      }
+      res.setHeader('Cache-Control', 'no-store')
+      return res.status(503).json({ error: upstreamError || 'LeetCode API unavailable' })
     }
 
     cache = normalized

@@ -1,0 +1,21 @@
+/* CodeMirror & Python syntax tokens scoped to AlgorithmMemorizer lazy chunk. */
+.site-shell .cm-editor { color: var(--contrast-text); }
+.site-shell .cm-content { caret-color: var(--contrast-accent); }
+.site-shell.light-mode .cm-content { color: #172033; }
+.site-shell .cm-placeholder,
+.site-shell .cm-gutters { color: var(--contrast-muted); }
+.site-shell.light-mode .cm-gutters { background: #dbe3ec; }
+.site-shell .cm-editor.cm-focused { outline: 2px solid var(--contrast-accent); }
+
+.site-shell .syntax-keyword { color: #d8b4fe; }
+.site-shell .syntax-name { color: var(--contrast-text); }
+.site-shell .syntax-string { color: #86efac; }
+.site-shell .syntax-literal { color: #93c5fd; }
+.site-shell .syntax-comment { color: var(--contrast-muted); }
+.site-shell .syntax-invalid { color: #fda4af; text-decoration: underline wavy; }
+.site-shell .algo-mem-ghost { color: var(--contrast-muted) !important; }
+.site-shell.light-mode .syntax-keyword { color: #6b21a8; }
+.site-shell.light-mode .syntax-string { color: #166534; }
+.site-shell.light-mode .syntax-literal { color: #1e40af; }
+.site-shell.light-mode .syntax-invalid { color: #9f1239; }
+.site-shell.light-mode .algo-mem-ghost { color: #526078 !important; background: transparent; }

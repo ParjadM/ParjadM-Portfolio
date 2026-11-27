@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import './DesktopOS.css';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Suspense } from 'react';
 import { useLocalizedNavigate } from '../utils/useLocalizedNavigate.js';

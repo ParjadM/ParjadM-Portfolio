@@ -253,13 +253,6 @@
   color: #172033;
   background: #e9eef2;
 }
-.site-shell.light-mode .cm-content {
-  color: #172033;
-}
-.site-shell.light-mode .algo-mem-ghost {
-  color: #526078 !important;
-  background: transparent;
-}
 .site-shell.terminal-mode header img[alt="Logo"] {
   filter: sepia(100%) hue-rotate(80deg) saturate(400%) brightness(1.2);
 }
@@ -290,13 +283,6 @@
 .site-shell .theme-action [class*="text-white/"] {
   color: #ffffff;
 }
-.site-shell .cm-placeholder,
-.site-shell .cm-gutters {
-  color: var(--contrast-muted);
-}
-.site-shell.light-mode .cm-gutters {
-  background: #dbe3ec;
-}
 .site-shell.light-mode .qa-lab pre {
   color: var(--contrast-text);
   background: var(--contrast-field);
@@ -324,50 +310,6 @@
 /* Keep header hover decoration from washing out small language labels. */
 .site-shell header .glass-card > div:not(:last-child) {
   opacity: 0;
-}
-/* Python syntax needs a dark-surface palette; CodeMirror defaults target white. */
-.site-shell .cm-editor {
-  color: var(--contrast-text);
-}
-.site-shell .cm-content {
-  caret-color: var(--contrast-accent);
-}
-.site-shell .syntax-keyword {
-  color: #d8b4fe;
-}
-.site-shell .syntax-name {
-  color: var(--contrast-text);
-}
-.site-shell .syntax-string {
-  color: #86efac;
-}
-.site-shell .syntax-literal {
-  color: #93c5fd;
-}
-.site-shell .syntax-comment {
-  color: var(--contrast-muted);
-}
-.site-shell .syntax-invalid {
-  color: #fda4af;
-  text-decoration: underline wavy;
-}
-.site-shell .algo-mem-ghost {
-  color: var(--contrast-muted) !important;
-}
-.site-shell.light-mode .syntax-keyword {
-  color: #6b21a8;
-}
-.site-shell.light-mode .syntax-string {
-  color: #166534;
-}
-.site-shell.light-mode .syntax-literal {
-  color: #1e40af;
-}
-.site-shell.light-mode .syntax-invalid {
-  color: #9f1239;
-}
-.site-shell .cm-editor.cm-focused {
-  outline: 2px solid var(--contrast-accent);
 }
 
 /* Theme-matched portaled popovers (Theme palette, More menu, Mobile sheet). */

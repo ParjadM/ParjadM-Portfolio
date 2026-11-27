@@ -62,7 +62,11 @@ export const ProjectsSection = ({ theme }) => {
             <h1 ref={titleRef} tabIndex={-1} className="scroll-mt-28 text-4xl font-bold text-white mb-3 text-center">{t('projects.title')}</h1>
             <p className="text-center mb-8 md:mb-12"><LocalizedLink to="/guides/browser-labs" className="project-link underline underline-offset-4">{t('guide.link')}</LocalizedLink></p>
             </Reveal>
-            {!loading && error && <div role="alert" className="text-red-300 mb-4">{error}</div>}
+            {!loading && error && (
+                <div role="alert" className="max-w-2xl mx-auto mb-6 rounded-xl border border-amber-400/25 bg-amber-500/10 px-4 py-2.5 text-center text-sm text-amber-200">
+                    {error}
+                </div>
+            )}
             {loading && <p role="status" className="sr-only">{t('projects.loading')}</p>}
             <div className="container mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
