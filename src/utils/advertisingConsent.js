@@ -4,7 +4,26 @@
 let currentProvider = null;
 let unsubscribeProvider;
 const listeners = new Set();
-const notify = () => listeners.forEach((listener) => listener());
+
+function syncConsentSignals(status, hasProvider) {
+  if (typeof window === 'undefined') return;
+  const granted = status === 'granted';
+  if (hasProvider || typeof window.gtag === 'function') {
+    window.gtag?.('consent', 'update', {
+      ad_storage: granted ? 'granted' : 'denied',
+      ad_user_data: granted ? 'granted' : 'denied',
+      ad_personalization: granted ? 'granted' : 'denied',
+    });
+  }
+  if (hasProvider || window.adsbygoogle) {
+    (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = granted ? 0 : 1;
+  }
+}
+
+const notify = () => {
+  syncConsentSignals(getAdvertisingConsent(), Boolean(currentProvider));
+  listeners.forEach((listener) => listener());
+};
 
 export function installAdvertisingConsentProvider(provider) {
   unsubscribeProvider?.();

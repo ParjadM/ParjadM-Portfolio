@@ -9,7 +9,9 @@ function ConsentedUnit({ client, slot, pathname }) {
   const element = useRef(null);
   useEffect(() => {
     if (getAdvertisingConsent() !== 'granted' || !element.current || window.location.pathname !== pathname) return;
-    let script = document.querySelector('script[data-editorial-adsense]');
+    let script = document.querySelector(
+      'script[data-editorial-adsense], script[src^="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]',
+    );
     if (!script) {
       script = document.createElement('script');
       script.async = true;
