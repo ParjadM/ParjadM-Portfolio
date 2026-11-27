@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { StatsPanelSkeleton } from './ui/Skeleton.jsx'
+import { fetchGitHubStats } from '../utils/githubStats.js'
 import { getAccent } from '../utils/themeTokens.js'
 
 type Stats = {
@@ -20,20 +21,21 @@ export default function GitHubStats({ theme = 'green' as string }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
+    const controller = new AbortController()
     const load = async () => {
       setLoading(true); setError('')
       try {
-        const res = await fetch('/api/github-stats')
-        const json = await res.json()
-        if (!res.ok) throw new Error(json?.error || 'Failed to load')
-        setData(json)
+        const json = await fetchGitHubStats(controller.signal)
+        if (!json) throw new Error('Failed to load')
+        if (!controller.signal.aborted) setData(json)
       } catch (e: any) {
-        setError(e?.message || 'Failed to load')
+        if (!controller.signal.aborted) setError(e?.message || 'Failed to load')
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
     load()
+    return () => controller.abort()
   }, [])
 
   const tagColor = getAccent(theme).tag

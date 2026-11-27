@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useId } from 'react';
-import { Github, Linkedin } from '../components/ui/Icons.jsx';
+import { Github, Instagram, Linkedin } from '../components/ui/Icons.jsx';
 import { GlassCard } from '../components/ui/GlassCard.jsx';
 import { Reveal } from '../components/Reveal.jsx';
 import { useTranslation } from 'react-i18next';
 import { PageTransition } from '../components/ui/PageTransition.jsx';
 import { SEO } from '../components/SEO.jsx';
 import { JobFitChecker } from '../components/JobFitChecker.jsx';
+import { fetchGitHubStats } from '../utils/githubStats.js';
 import { getAccent } from '../utils/themeTokens.js';
 import ParjadImage from '../Images/Parjad.webp';
 
@@ -17,15 +18,15 @@ export const AboutSection = ({ theme }) => {
     const [quickStats, setQuickStats] = useState({ repos: null });
 
     useEffect(() => {
-        let cancelled = false;
-        fetch('/api/github-stats')
-            .then((r) => (r.ok ? r.json() : null))
+        const controller = new AbortController();
+        fetchGitHubStats(controller.signal)
             .then((gh) => {
-                if (cancelled || !gh) return;
-                setQuickStats({ repos: gh.public_repos });
+                if (!controller.signal.aborted && typeof gh?.public_repos === 'number') {
+                    setQuickStats({ repos: gh.public_repos });
+                }
             })
             .catch(() => {});
-        return () => { cancelled = true; };
+        return () => controller.abort();
     }, []);
 
     const tabs = [
@@ -168,6 +169,9 @@ export const AboutSection = ({ theme }) => {
                                 </a>
                                 <a aria-label="LinkedIn" href="https://www.linkedin.com/in/parjadminooei" target="_blank" rel="noopener noreferrer" className="p-3 bg-white/10 rounded-full hover:bg-white/20 transition-all duration-300 text-gray-300 hover:text-white">
                                     <Linkedin size={20} aria-hidden="true" />
+                                </a>
+                                <a aria-label="Instagram" href="https://www.instagram.com/parjad.m/" target="_blank" rel="noopener noreferrer" className="p-3 bg-white/10 rounded-full hover:bg-white/20 transition-all duration-300 text-gray-300 hover:text-white">
+                                    <Instagram size={20} aria-hidden="true" />
                                 </a>
                             </div>
                         </GlassCard>

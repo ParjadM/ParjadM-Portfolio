@@ -84,3 +84,26 @@ test('production without database configuration fails closed', async t => {
     assert.equal(response.headers.get('cache-control'), 'no-store')
   })
 })
+
+test('github stats proxy remains available even when production database is unconfigured', async t => {
+  const uri = process.env.MONGODB_URI, env = process.env.NODE_ENV
+  delete process.env.MONGODB_URI
+  process.env.NODE_ENV = 'production'
+  const realFetch = globalThis.fetch
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    if (String(url).startsWith('https://api.github.com/users/')) {
+      return Response.json({ login: 'ParjadM', public_repos: 55, followers: 10, following: 5, public_gists: 1 })
+    }
+    return realFetch(url, init)
+  })
+  t.after(() => {
+    if (uri === undefined) delete process.env.MONGODB_URI; else process.env.MONGODB_URI = uri
+    if (env === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = env
+  })
+  await serve(async base => {
+    const response = await fetch(base + '/api/github-stats')
+    assert.equal(response.status, 200)
+    const body = await response.json()
+    assert.equal(body.public_repos, 55)
+  })
+})

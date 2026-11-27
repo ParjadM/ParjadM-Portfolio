@@ -19,6 +19,7 @@ it('keeps the selected About tab, keyboard focus, and visible panel in sync', as
     await screen.findByText('12');
     expect(screen.getByRole('link', { name: 'GitHub' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'LinkedIn' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/parjad.m/');
 
     const story = screen.getByRole('tab', { name: 'My Story', selected: true });
     story.focus();
@@ -53,4 +54,15 @@ it('labels the French job description, handles malformed analysis, and announces
     fireEvent.click(submit);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/85 %/));
     expect(screen.getByText('React')).toBeVisible();
+});
+
+it('falls back to the public GitHub profile when /api/github-stats fails', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const fetchMock = vi.fn()
+        .mockResolvedValueOnce(Response.json({ error: 'Data temporarily unavailable.' }, { status: 503 }))
+        .mockResolvedValueOnce(Response.json({ public_repos: 55 }));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<HelmetProvider><MemoryRouter><AboutSection /></MemoryRouter></HelmetProvider>);
+    expect(await screen.findByText('55')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenNthCalledWith(2, 'https://api.github.com/users/ParjadM', expect.any(Object));
 });

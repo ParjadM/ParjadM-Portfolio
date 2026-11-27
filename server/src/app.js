@@ -27,6 +27,11 @@ export async function createApp() {
   app.use(express.json())
   app.use(morgan('dev'))
 
+  // Public external stat proxies do not depend on MongoDB; mount before DB gating
+  // so database unavailability does not hide GitHub/LeetCode metrics.
+  app.use('/api/github-stats', githubRouter)
+  app.use('/api/leetcode-stats', leetcodeRouter)
+
   // Check connectivity on each request, including warm serverless instances.
   // connectMongo is a no-op while connected; failures must never activate empty storage.
   app.use(async (_req, res, next) => {
@@ -78,8 +83,6 @@ export async function createApp() {
   app.use('/api/contact', contactRouter)
   app.use('/api/metrics', metricsRouter)
   app.use('/api/clickup', clickupRouter)
-  app.use('/api/github-stats', githubRouter)
-  app.use('/api/leetcode-stats', leetcodeRouter)
   app.use('/api/ai', aiRouter)
   app.use('/api/apps', appsRouter)
   app.use('/api/client-errors', clientErrorsRouter)
