@@ -18,9 +18,9 @@ export const BackgroundBlobs = ({ theme, darkMode = true, customBlobClasses, red
 
     return (
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
-            <div className={`absolute -top-40 -left-40 w-96 h-96 rounded-full filter blur-3xl opacity-50 ${animClass} ${themeClasses.blob1}`}></div>
-            <div className={`absolute -bottom-40 -right-40 w-96 h-96 rounded-full filter blur-3xl opacity-50 ${animClass} ${reducedMotion ? '' : 'animation-delay-2000'} ${themeClasses.blob2}`}></div>
-            <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full filter blur-3xl opacity-50 ${animClass} ${reducedMotion ? '' : 'animation-delay-4000'} ${themeClasses.blob3}`}></div>
+            <div className={`absolute -top-40 -left-40 w-96 h-96 rounded-full filter blur-3xl opacity-35 ${animClass} ${themeClasses.blob1}`}></div>
+            <div className={`absolute -bottom-40 -right-40 w-96 h-96 rounded-full filter blur-3xl opacity-35 ${animClass} ${reducedMotion ? '' : 'animation-delay-2000'} ${themeClasses.blob2}`}></div>
+            <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full filter blur-3xl opacity-30 ${animClass} ${reducedMotion ? '' : 'animation-delay-4000'} ${themeClasses.blob3}`}></div>
         </div>
     );
 };

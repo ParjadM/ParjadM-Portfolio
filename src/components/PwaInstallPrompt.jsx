@@ -55,7 +55,7 @@ export const PwaInstallPrompt = ({ theme = 'green' }) => {
 
     return (
         <div className="lg:hidden fixed left-3 right-3 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] sm:bottom-24 z-[9998]">
-            <div className="max-w-md mx-auto flex items-center gap-3 rounded-2xl bg-gray-900/95 backdrop-blur-xl border border-white/10 shadow-2xl p-3">
+            <div className="theme-toast max-w-md mx-auto flex items-center gap-3 rounded-2xl backdrop-blur-xl border border-white/10 shadow-2xl p-3">
                 <div className={`shrink-0 p-2.5 rounded-xl border ${accent}`}>
                     <Download className="w-5 h-5" />
                 </div>

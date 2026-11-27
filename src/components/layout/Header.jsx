@@ -25,6 +25,14 @@ import { useFocusTrap } from '../../utils/useFocusTrap.js';
 import { useVisitorCount } from '../../utils/useVisitorCount.js';
 import { useMenuPopover } from '../../utils/useMenuPopover.js';
 
+const THEME_SWATCHES = {
+    'emerald-dark': ['#091014', '#34d399'],
+    'emerald-light': ['#f8fafc', '#059669'],
+    'crimson-dark': ['#120c10', '#fb7185'],
+    'ocean-dark': ['#080e1a', '#60a5fa'],
+    'terminal': ['#040806', '#4ade80'],
+};
+
 export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCursorThemeId, theme, darkMode = true, isMobileMenuOpen, setIsMobileMenuOpen, onLanguageChange }) => {
     const accent = getAccent(theme);
     const { t } = useTranslation();
@@ -246,13 +254,16 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
         setIsMobileMenuOpen?.(false);
     }, [location.pathname, setIsMobileMenuOpen]);
 
+    const popoverThemeClass = `theme-popover ${darkMode ? (currentThemeId === 'terminal' ? 'terminal-mode' : '') : 'light-mode'}`;
+
     const paletteEl = isPaletteOpen && paletteRect && typeof document !== 'undefined' && createPortal(
         <div
             ref={paletteDropdownRef}
             id={paletteMenuId}
             role="menu"
             aria-label={t('a11y.themeMenu')}
-            className="fixed z-[9999] w-60 rounded-xl bg-gray-900 border border-gray-700 shadow-2xl overflow-y-auto overscroll-contain"
+            data-theme={currentThemeId}
+            className={`${popoverThemeClass} fixed z-[9999] w-60 rounded-xl border shadow-2xl overflow-y-auto overscroll-contain`}
             style={{ top: paletteRect.top, left: paletteRect.left, maxHeight: `calc(100dvh - ${paletteRect.top + 8}px)` }}
         >
             <div role="group" aria-label={t('a11y.themes')}>
@@ -264,6 +275,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                     const isSelected = currentThemeId === themeOption.id;
                     const isToday = themeOption.id === dailyDefaultThemeId;
                     const isNext = themeOption.id === nextDailyThemeId;
+                    const [bgColor, accentColor] = THEME_SWATCHES[themeOption.id] || ['#0f172a', '#34d399'];
                     return (
                     <button
                         key={themeOption.id}
@@ -279,10 +291,17 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                                 ? accent.menuActive
                                 : isNext
                                   ? `text-gray-100 bg-white/5 border-l-2 ${accent.borderSolid}`
-                                  : 'text-gray-300 hover:bg-gray-800'
+                                  : 'text-gray-300 hover:bg-white/10'
                         }`}
                     >
-                        <span className="min-w-0 truncate">{themeOption.name}</span>
+                        <span className="flex items-center gap-2.5 min-w-0">
+                            <span
+                                aria-hidden="true"
+                                className="w-3 h-3 rounded-full shrink-0 border border-white/25"
+                                style={{ background: `linear-gradient(135deg, ${bgColor} 50%, ${accentColor} 50%)` }}
+                            />
+                            <span className="min-w-0 truncate">{themeOption.name}</span>
+                        </span>
                         {isNext ? (
                             <span className={`shrink-0 text-[10px] font-bold uppercase tracking-wider ${accent.text}`}>
                                 {t('a11y.themeNextBadge')}
@@ -297,7 +316,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                 })}
             </div>
             <div role="group" aria-label={t('a11y.cursorThemes')}>
-                <div className="border-t border-gray-800 mt-1 px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                <div className="border-t border-white/10 mt-1 px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                     {t('a11y.cursorThemes')}
                 </div>
                 {Object.values(CURSOR_THEMES).map((cursorOption) => (
@@ -310,7 +329,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                             setCursorThemeId(cursorOption.id);
                             setIsPaletteOpen(false);
                         }}
-                        className={`w-full text-left px-4 py-2 text-sm transition-colors ${currentCursorThemeId === cursorOption.id ? accent.menuActive : 'text-gray-300 hover:bg-gray-800'}`}
+                        className={`w-full text-left px-4 py-2 text-sm transition-colors ${currentCursorThemeId === cursorOption.id ? accent.menuActive : 'text-gray-300 hover:bg-white/10'}`}
                     >
                         {t(cursorOption.nameKey)}
                     </button>
@@ -326,7 +345,8 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
             id={moreMenuId}
             role="menu"
             aria-label={t('a11y.moreMenu')}
-            className="dropdown-pop fixed z-[9999] w-64 rounded-2xl bg-gray-900/90 backdrop-blur-xl border border-white/10 shadow-2xl overflow-y-auto overscroll-contain p-2 flex flex-col gap-1"
+            data-theme={currentThemeId}
+            className={`${popoverThemeClass} dropdown-pop fixed z-[9999] w-64 rounded-2xl backdrop-blur-xl border shadow-2xl overflow-y-auto overscroll-contain p-2 flex flex-col gap-1`}
             style={{ top: moreRect.top, left: moreRect.left, maxHeight: `calc(100dvh - ${moreRect.top + 8}px)` }}
         >
             {MORE_ITEMS.map((item) => (
@@ -480,7 +500,8 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                         role="dialog"
                         aria-modal="true"
                         aria-label={t('a11y.siteMenu')}
-                        className="site-menu fixed inset-0 z-[99999] flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden bg-gray-900/90 backdrop-blur-3xl transition-all duration-300"
+                        data-theme={currentThemeId}
+                        className={`site-menu ${popoverThemeClass} fixed inset-0 z-[99999] flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden backdrop-blur-3xl transition-all duration-300`}
                         {...menuSwipeHandlers}
                     >
                         <button
@@ -547,6 +568,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                                         const isSelected = currentThemeId === themeOption.id;
                                         const isToday = themeOption.id === dailyDefaultThemeId;
                                         const isNext = themeOption.id === nextDailyThemeId;
+                                        const [bgColor, accentColor] = THEME_SWATCHES[themeOption.id] || ['#0f172a', '#34d399'];
                                         return (
                                             <button
                                                 key={themeOption.id}
@@ -556,7 +578,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                                                     setThemeId(themeOption.id);
                                                     handleNavClick();
                                                 }}
-                                                className={`relative text-center px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+                                                className={`relative flex items-center justify-center gap-1.5 text-center px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
                                                     isSelected
                                                         ? accent.menuActiveBorder
                                                         : isNext
@@ -565,15 +587,20 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                                                 }`}
                                             >
                                                 {isNext ? (
-                                                    <span className={`absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-gray-900 border ${accent.borderSolid} ${accent.text}`}>
+                                                    <span className={`site-menu-badge absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${accent.borderSolid} ${accent.text}`}>
                                                         {t('a11y.themeNextBadge')}
                                                     </span>
                                                 ) : isToday ? (
-                                                    <span className="absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-gray-900 border border-white/20 text-gray-300">
+                                                    <span className="site-menu-badge absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border border-white/20 text-gray-300">
                                                         {t('a11y.themeTodayBadge')}
                                                     </span>
                                                 ) : null}
-                                                {themeOption.name}
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/25"
+                                                    style={{ background: `linear-gradient(135deg, ${bgColor} 50%, ${accentColor} 50%)` }}
+                                                />
+                                                <span>{themeOption.name}</span>
                                             </button>
                                         );
                                     })}

@@ -27,7 +27,7 @@ export const GlassCard = ({ children, className = '', theme = 'green', onMouseEn
 
   return (
     <div ref={card}
-      className={`glass-card relative bg-white/[0.04] backdrop-blur-xl backdrop-saturate-150 rounded-2xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)] transition-all duration-500 hover:border-white/20 hover:bg-white/[0.08] hover:shadow-[0_8px_32px_0_rgba(0,0,0,0.4)] group overflow-hidden ${className}`}
+      className={`glass-card relative bg-white/[0.03] backdrop-blur-xl backdrop-saturate-150 rounded-2xl border border-white/10 shadow-[0_8px_28px_0_rgba(0,0,0,0.28)] transition-all duration-300 hover:border-white/20 hover:bg-white/[0.06] hover:shadow-[0_12px_32px_0_rgba(0,0,0,0.34)] group overflow-hidden ${className}`}
       onMouseMove={handleMouseMove}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}

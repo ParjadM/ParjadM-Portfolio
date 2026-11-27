@@ -20,7 +20,7 @@ export const LanguageSwitcher = ({ onLanguageChange }) => {
     <div
       role="group"
       aria-label={t('language.label')}
-      className="inline-flex items-center rounded-full bg-white/5 border border-white/10 p-0.5 text-xs font-semibold"
+      className="language-switcher inline-flex items-center rounded-full bg-white/5 border border-white/10 p-0.5 text-xs font-semibold"
     >
       <button
         type="button"

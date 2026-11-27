@@ -1,11 +1,14 @@
 /* Shared visual language for public pages; OS windows retain their own controls. */
-.site-shell { --surface-border: rgb(255 255 255 / .12); }
-.site-shell.light-mode { --surface-border: rgb(15 23 42 / .13); }
+.site-shell { --surface-border: rgb(255 255 255 / .09); }
+.site-shell.light-mode { --surface-border: rgb(15 23 42 / .1); }
+.site-shell.terminal-mode { --surface-border: rgb(74 222 128 / .16); }
 .responsive-content h1, .responsive-content h2 { letter-spacing: -.035em; text-wrap: balance; }
 .responsive-content h3, .responsive-content h4 { letter-spacing: -.018em; }
-.responsive-content .glass-card { border-radius: 20px; border-color: var(--surface-border); box-shadow: 0 8px 28px #0002; }
+.responsive-content .glass-card { border-radius: 18px; border-color: var(--surface-border); box-shadow: 0 4px 20px rgb(0 0 0 / .18), 0 1px 2px rgb(0 0 0 / .12); }
+.site-shell.light-mode .responsive-content .glass-card { box-shadow: 0 1px 3px rgb(15 23 42 / .05), 0 10px 26px rgb(15 23 42 / .04); }
+.responsive-content .glass-card .aspect-video { background-image: none; background-color: var(--contrast-surface-elevated); border-bottom: 1px solid var(--surface-border); }
 .responsive-content .glass-card > .pointer-events-none { opacity: 0; }
-.responsive-content .glass-card > .opacity-40 { opacity: .12; }
+.responsive-content .glass-card > .opacity-40 { opacity: .08; }
 .responsive-content .glass-card > div:last-child { filter: none; }
 .responsive-content .primary-button { min-height: 48px; border-radius: 14px; font-size: 1rem; transition: background-color .2s, box-shadow .2s, transform .2s; }
 .responsive-content .primary-button:hover { transform: translateY(-2px); }

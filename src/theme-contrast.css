@@ -1,41 +1,62 @@
 /* Contrast tokens apply to public pages and inherited controls, not only body copy.
    Explicit dark surfaces (camera, terminal, admin, popovers) keep their own pair. */
-.site-shell {
+.site-shell,
+.theme-popover {
   --contrast-text: #f1f5f9;
-  --contrast-muted: #b6c2d2;
+  --contrast-muted: #a6b4c4;
   --contrast-accent: #6ee7b7;
-  --contrast-surface: #111c29;
-  --contrast-field: #172334;
-  --contrast-border: #7c8a9c;
+  --contrast-surface: #0f181c;
+  --contrast-surface-elevated: #142026;
+  --contrast-field: #131e24;
+  --contrast-border: #64748b;
   --contrast-on-action: #ffffff;
+  --toast-bg: rgba(15, 24, 28, 0.95);
+  --toast-border: rgba(255, 255, 255, 0.12);
   color: var(--contrast-text);
 }
-.site-shell[data-theme="crimson-dark"] {
-  --contrast-accent: #f9a8d4;
+:is(.site-shell, .theme-popover)[data-theme="crimson-dark"] {
+  --contrast-muted: #b8aebc;
+  --contrast-accent: #fda4af;
+  --contrast-surface: #18131a;
+  --contrast-surface-elevated: #211a24;
+  --contrast-field: #1e1721;
+  --toast-bg: rgba(24, 19, 26, 0.95);
 }
-.site-shell[data-theme="ocean-dark"] {
+:is(.site-shell, .theme-popover)[data-theme="ocean-dark"] {
+  --contrast-muted: #a8b7cc;
   --contrast-accent: #93c5fd;
+  --contrast-surface: #0f1727;
+  --contrast-surface-elevated: #162035;
+  --contrast-field: #131c2e;
+  --toast-bg: rgba(15, 23, 39, 0.95);
 }
-.site-shell.light-mode {
-  --contrast-text: #172033;
+:is(.site-shell, .theme-popover).light-mode {
+  --contrast-text: #0f172a;
   --contrast-muted: #475569;
   --contrast-accent: #065f46;
-  --contrast-surface: #f8fafc;
+  --contrast-surface: #ffffff;
+  --contrast-surface-elevated: #f1f5f9;
   --contrast-field: #ffffff;
   --contrast-border: #64748b;
+  --toast-bg: rgba(255, 255, 255, 0.96);
+  --toast-border: rgba(15, 23, 42, 0.12);
   color: var(--contrast-text);
 }
-.site-shell.terminal-mode {
-  --contrast-text: #86efac;
+:is(.site-shell, .theme-popover).terminal-mode {
+  --contrast-text: #d1fae5;
   --contrast-muted: #86c99b;
-  --contrast-accent: #86efac;
-  --contrast-surface: #07170d;
-  --contrast-field: #0a2013;
+  --contrast-accent: #4ade80;
+  --contrast-surface: #09130d;
+  --contrast-surface-elevated: #0e1d14;
+  --contrast-field: #0b1810;
+  --contrast-border: #2f6b47;
+  --toast-bg: rgba(9, 19, 13, 0.95);
+  --toast-border: rgba(74, 222, 128, 0.25);
 }
-.site-shell :is(.text-white, .text-gray-100, .text-gray-200) {
+:is(.site-shell, .theme-popover) :is(.text-white, .text-gray-100, .text-gray-200) {
   color: var(--contrast-text);
 }
-.site-shell
+:is(.site-shell, .theme-popover)
   :is(.text-gray-300, .text-gray-400, .text-gray-500, .text-gray-600) {
   color: var(--contrast-muted);
 }
@@ -56,7 +77,7 @@
   background: var(--contrast-field);
   color: var(--contrast-text);
 }
-.site-shell :is(a, button, input, textarea, select, summary):focus-visible {
+:is(.site-shell, .theme-popover) :is(a, button, input, textarea, select, summary):focus-visible {
   outline: 2px solid var(--contrast-accent);
   outline-offset: 3px;
 }
@@ -64,28 +85,70 @@
 .site-shell .theme-action .text-white {
   color: var(--contrast-on-action);
 }
-.site-shell.terminal-mode .theme-action {
-  background: #14532d;
-  color: #ffffff;
-}
-.site-shell.terminal-mode .theme-action:hover {
-  background: #166534;
-}
 /* The light theme previously inverted text but left dark panels untouched. */
 .site-shell.light-mode .glass-card {
   background-color: var(--contrast-surface);
-  border-color: #94a3b8;
+  border-color: rgba(15, 23, 42, 0.11);
 }
 .site-shell.light-mode .glass-card > div:not(:last-child) {
   opacity: 0;
 }
-.site-shell.light-mode [class*="bg-white/"] {
-  background-color: #e2e8f0;
+:is(.site-shell, .theme-popover).light-mode [class*="bg-white/"] {
+  background-color: #eef2f6;
 }
-.site-shell.light-mode [class*="border-white/"] {
-  border-color: #94a3b8;
+:is(.site-shell, .theme-popover).light-mode [class*="border-white/"] {
+  border-color: rgba(15, 23, 42, 0.12);
 }
-.site-shell.light-mode
+.site-shell.light-mode header .glass-card {
+  background-color: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+}
+.site-shell.light-mode .mobile-header > .glass-card {
+  background-color: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+}
+:is(.site-shell, .theme-popover).light-mode .mobile-dock {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+.site-shell.light-mode .mobile-dock a[aria-current="page"] {
+  background: #d1fae5;
+  color: #065f46;
+  box-shadow: none;
+}
+.site-shell.light-mode .language-switcher {
+  background-color: #eef2f6;
+  border-color: rgba(15, 23, 42, 0.11);
+}
+.site-shell.light-mode .language-switcher button[aria-pressed="true"] {
+  background-color: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+.site-shell .theme-toast,
+.site-shell .mobile-dock,
+.site-shell .mobile-header > .glass-card {
+  background: var(--toast-bg);
+  border-color: var(--toast-border);
+}
+.site-shell.light-mode .theme-toast {
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+}
+.site-shell:not(.light-mode) .language-switcher button[aria-pressed="true"] {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+.site-shell.terminal-mode .theme-action {
+  background: #15803d;
+  color: #ffffff;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+}
+.site-shell.terminal-mode .theme-action:hover {
+  background: #166534;
+}
+:is(.site-shell, .theme-popover).light-mode
   :is(
     [class*="text-emerald-"],
     [class*="text-green-"],
@@ -94,11 +157,11 @@
   ) {
   color: var(--contrast-accent);
 }
-.site-shell.light-mode
+:is(.site-shell, .theme-popover).light-mode
   :is([class*="text-blue-"], [class*="text-indigo-"], [class*="text-violet-"]) {
   color: #1e40af;
 }
-.site-shell.light-mode
+:is(.site-shell, .theme-popover).light-mode
   :is([class*="text-pink-"], [class*="text-rose-"], [class*="text-red-"]) {
   color: #9f1239;
 }
@@ -110,13 +173,13 @@
 }
 .site-shell.light-mode header nav a[aria-current="page"] {
   color: #065f46;
-  background-color: #c3e8da;
+  background-color: #d1fae5;
 }
 .site-shell.light-mode header img[alt="Logo"] {
   filter: brightness(0);
 }
 .site-shell.light-mode .portrait-border {
-  background-color: #111827;
+  background-color: #f8fafc;
 }
 /* Restore semantic dark pairs inside intentionally dark tools and dialogs. */
 .site-shell.light-mode
@@ -306,3 +369,32 @@
 .site-shell .cm-editor.cm-focused {
   outline: 2px solid var(--contrast-accent);
 }
+
+/* Theme-matched portaled popovers (Theme palette, More menu, Mobile sheet). */
+.theme-popover {
+  --menu-bg: radial-gradient(ellipse at top left, #102124, #070d0c 70%);
+  background-color: var(--toast-bg);
+  border-color: var(--toast-border);
+}
+.theme-popover[data-theme="crimson-dark"] { --menu-bg: radial-gradient(ellipse at top left, #24141d, #120c10 70%); }
+.theme-popover[data-theme="ocean-dark"] { --menu-bg: radial-gradient(ellipse at top left, #121f38, #080e1a 70%); }
+.theme-popover.terminal-mode { --menu-bg: radial-gradient(ellipse at top left, #0c1d13, #040806 70%); }
+.theme-popover.light-mode {
+  --toast-bg: rgba(255, 255, 255, 0.98);
+  --menu-bg: radial-gradient(ellipse at top left, #f8fafc, #eef2f6 70%);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+.theme-popover [role="menuitem"]:hover :is(.text-gray-200, .text-gray-300, .text-gray-400) { color: var(--contrast-text); }
+.theme-popover.light-mode .hover\:bg-white\/10:hover { background-color: #f1f5f9; }
+.theme-popover.light-mode [class*="bg-emerald-500/20"] { background-color: #d1fae5; }
+.theme-popover.light-mode [class*="border-emerald-"] { border-color: #059669; }
+.site-menu-badge { background-color: var(--contrast-surface); }
+.site-menu.theme-popover { background: var(--menu-bg); }
+.site-menu.theme-popover.light-mode :is(.menu-primary-link, .menu-secondary-link, .site-menu-badge) {
+  background-color: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+}
+.site-menu.theme-popover.light-mode .menu-secondary-link { color: #334155; }
+.site-menu.theme-popover.light-mode .menu-primary-link[aria-current="page"] { background-color: #d1fae5; border-color: #059669; color: #065f46; }
+.site-menu.theme-popover.light-mode .site-menu-badge { color: #065f46; border-color: rgba(15, 23, 42, 0.18); }

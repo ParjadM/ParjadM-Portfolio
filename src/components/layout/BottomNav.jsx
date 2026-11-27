@@ -33,7 +33,7 @@ export const BottomNav = React.memo(function BottomNav({ theme }) {
     const activeColor = getAccent(theme).text;
 
     return (
-        <nav className="mobile-dock lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-gray-900/95 backdrop-blur-md border-t border-white/10 pb-safe pt-2 px-2" aria-label={t('a11y.shortcuts')}>
+        <nav className="mobile-dock lg:hidden fixed bottom-0 left-0 right-0 z-40 backdrop-blur-md border-t border-white/10 pb-safe pt-2 px-2" aria-label={t('a11y.shortcuts')}>
             <div className="flex justify-around items-center h-16 max-w-lg mx-auto">
                 {navItems.map((item) => {
                     const active = item.action === 'menu' ? false : isActive(item.path);
