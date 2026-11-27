@@ -174,7 +174,7 @@ export function getRouteMeta(pathname) {
 }
 
 export function sitemapPaths() {
-  return PUBLIC_STATIC_ROUTES.filter((r) => r.sitemap).map((r) => r.path)
+  return PUBLIC_STATIC_ROUTES.filter((r) => r.sitemap && r.indexable).map((r) => r.path)
 }
 
 export function prerenderRoutes() {

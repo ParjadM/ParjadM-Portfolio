@@ -24,6 +24,8 @@ async function loadIsolatedRenderer() {
 }
 const { renderBlog } = await loadIsolatedRenderer()
 const dist = new URL('../dist/', import.meta.url)
+const robots = readFileSync(new URL('robots.txt', dist), 'utf8')
+assert.deepEqual(robots.match(/^Sitemap: .+$/gim), [`Sitemap: ${SITE_URL}/sitemap.xml`])
 const template = readFileSync(new URL('../server/dist/page-template.html', import.meta.url), 'utf8')
 const id = '0123456789abcdef01234567'
 const post = { id, title: 'Rendering fixture', excerpt: 'Article excerpt', content: '## Example\n\nText from Markdown.', tags: [] }
@@ -34,10 +36,21 @@ function checkPage(html, { pathname, canonical = pathname, indexable = true, lan
   const doc = dom.window.document
   assert.equal(doc.documentElement.lang, lang, pathname)
   assert.ok(doc.title && doc.querySelector('meta[name="description"]')?.content, pathname)
-  assert.equal(doc.querySelectorAll('link[rel="canonical"]').length, 1, pathname)
-  assert.equal(doc.querySelector('link[rel="canonical"]').href, SITE_URL + canonical, pathname)
-  assert.equal(doc.querySelector('meta[property="og:url"]').content, SITE_URL + canonical, pathname)
+  const expectedCanonical = canonical === null ? undefined : SITE_URL + canonical
+  assert.equal(doc.querySelectorAll('link[rel="canonical"]').length, canonical === null ? 0 : 1, pathname)
+  assert.equal(doc.querySelector('link[rel="canonical"]')?.href, expectedCanonical, pathname)
+  assert.equal(doc.querySelector('meta[property="og:url"]')?.content, expectedCanonical, pathname)
   assert.equal(Boolean(doc.querySelector('meta[name="robots"]')?.content.includes('noindex')), !indexable, pathname)
+  const enUrl = SITE_URL + localizePath(pathname, 'en')
+  const expectedAlternates = indexable && !article ? {
+    en: enUrl,
+    'fr-CA': SITE_URL + localizePath(pathname, 'fr'),
+    'x-default': enUrl,
+  } : {}
+  const alternates = [...doc.querySelectorAll('link[rel="alternate"][hreflang]')]
+  assert.equal(alternates.length, Object.keys(expectedAlternates).length, pathname)
+  assert.deepEqual(Object.fromEntries(alternates.map(link => [link.hreflang, link.href])), expectedAlternates, pathname)
+  assert.equal(doc.querySelector('link[rel="alternate"][type="application/rss+xml"]')?.href, SITE_URL + '/feed.xml', pathname)
   assert.equal(Boolean(doc.querySelector('link[rel="preload"][as="image"]')), ['/', '/fr'].includes(pathname), pathname)
   assert.ok(doc.querySelector('main h1')?.textContent.trim(), pathname)
   const adsenseSrc = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5089808267007371'
@@ -57,10 +70,9 @@ function checkPage(html, { pathname, canonical = pathname, indexable = true, lan
   }
   if (article) {
     assert.ok(doc.querySelector('main article')?.textContent.includes('Text from Markdown.'), pathname)
-    assert.ok(!doc.querySelector('link[hreflang="fr-CA"]'), pathname)
     assert.equal(JSON.parse(doc.querySelector('#public-page-data').textContent).payload.post.id, id)
   }
-  if (pathname.endsWith('/blog')) {
+  if (canonical !== null && pathname.split('?')[0].endsWith('/blog')) {
     assert.ok([...doc.querySelectorAll('main a')].some(el => el.getAttribute('href')?.endsWith('/blog/' + id)), pathname)
   }
   dom.window.close()
@@ -84,12 +96,24 @@ for (const locale of ['en', 'fr']) {
   const lang = locale === 'fr' ? 'fr-CA' : 'en'
   const data = { url: '/api/blog/' + id, payload: { post } }
   checkPage(renderBlog(template, pathname, data, true, false), { pathname, canonical, lang, article: true })
-  checkPage(renderBlog(template, pathname, null, true, true), { pathname, lang, indexable: false })
+  checkPage(renderBlog(template, pathname, null, true, true), { pathname, canonical: null, lang, indexable: false })
   const paged = localizePath('/blog', locale) + '?page=2'
   const secondPage = { url: '/api/blog?page=2&limit=12', payload: { posts: [post], pagination: { totalItems: 13, totalPages: 2 } } }
   const html = renderBlog(template, paged, secondPage, false, false)
   checkPage(html, { pathname: paged, lang })
   assert.ok(html.includes('href="' + localizePath('/blog', locale) + '"'), 'Page two must link back to page one')
+
+  const filtered = localizePath('/blog', locale) + '?category=technology'
+  const categoryData = { url: '/api/blog?page=1&limit=12&category=technology', payload: { posts: [post] } }
+  checkPage(renderBlog(template, filtered, categoryData, false, false), { pathname: filtered, lang, indexable: false })
+
+  const missingPage = localizePath('/blog', locale) + '?page=99'
+  checkPage(renderBlog(template, missingPage, null, false, true), { pathname: missingPage, canonical: null, lang, indexable: false })
+
+  const missingPath = localizePath('/404', locale)
+  checkPage(readFileSync(new URL(missingPath.slice(1) + '.html', dist), 'utf8'), {
+    pathname: missingPath, canonical: null, lang, indexable: false,
+  })
 }
 
 console.log(`Public HTML check passed for ${count} localized pages and article states.`)

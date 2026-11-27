@@ -2,7 +2,8 @@ import { Router } from 'express'
 import mongoose from 'mongoose'
 import { currentEngine } from '../db/index.js'
 import { BlogPost } from '../db/mongo.js'
-import { SITE_URL, SITE_NAME } from '../config/site.js'
+import { SITE_NAME } from '../config/site.js'
+import { SITE_URL } from '../../../src/config/site.js'
 import { cacheGet, cacheSet } from '../utils/microCache.js'
 import {
   parsePaginationQuery,

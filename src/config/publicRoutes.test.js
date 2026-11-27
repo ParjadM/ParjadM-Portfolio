@@ -20,9 +20,9 @@ describe('publicRoutes manifest', () => {
     expect(paths).not.toContain('/garden');
   });
 
-  it('keeps sitemap and prerender path sets aligned for indexable pages', () => {
+  it('includes only sitemap-enabled indexable routes in the sitemap', () => {
     expect(sitemapPaths()).toEqual(
-      PUBLIC_STATIC_ROUTES.filter((r) => r.sitemap).map((r) => r.path),
+      PUBLIC_STATIC_ROUTES.filter((r) => r.sitemap && r.indexable).map((r) => r.path),
     );
     expect(getRouteMeta('/blog')?.titleKey).toBe('blog.seoTitle');
   });

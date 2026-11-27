@@ -46,7 +46,7 @@ export const BlogPostPage = ({ theme }) => {
     if (!post) {
         return (
             <section className="article-page min-h-screen flex items-center justify-center py-20 px-4">
-                <SEO titleKey="seo.notFoundTitle" descriptionKey="seo.notFoundDesc" noindex canonicalPath={`/blog/${id}`} englishOnly />
+                <SEO titleKey="seo.notFoundTitle" descriptionKey="seo.notFoundDesc" notFound />
                 <div className="container mx-auto max-w-3xl text-center">
                     <GlassCard className="p-8">
                         <h1 className="text-2xl font-bold text-white mb-4">{t(errorStatus === 404 ? 'blog.notFound' : 'blog.error')}</h1>

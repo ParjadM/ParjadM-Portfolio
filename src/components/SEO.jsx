@@ -26,8 +26,9 @@ export const SEO = ({
   url,
   jsonLd,
   noindex = false,
-  /** When true, do not advertise a French alternate (English-only content). */
+  /** The French UI displays the same English content. Use the English canonical. */
   englishOnly = false,
+  notFound = false,
 }) => {
   const location = useLocation()
   const { t } = useTranslation()
@@ -53,19 +54,19 @@ export const SEO = ({
   const canonical = url
     ? normalizeCanonical(url)
     : normalizeCanonical(locale === 'fr' && !englishOnly ? frUrl : enUrl)
+  const excluded = noindex || notFound || routeMeta?.indexable === false
+  const hasLanguageAlternates = !excluded && !englishOnly
 
   return (
     <Helmet>
       <html lang={locale === 'fr' ? 'fr-CA' : 'en'} />
       <title>{resolvedTitle}</title>
       <meta name="description" content={resolvedDescription} />
-      {(noindex || routeMeta?.indexable === false) && (
-        <meta name="robots" content="noindex, follow" />
-      )}
-      <link rel="canonical" href={canonical} />
-      <link rel="alternate" hrefLang="en" href={enUrl} />
-      {!englishOnly && <link rel="alternate" hrefLang="fr-CA" href={frUrl} />}
-      <link rel="alternate" hrefLang="x-default" href={enUrl} />
+      {excluded && <meta name="robots" content="noindex, follow" />}
+      {!notFound && <link rel="canonical" href={canonical} />}
+      {hasLanguageAlternates && <link rel="alternate" hrefLang="en" href={enUrl} />}
+      {hasLanguageAlternates && <link rel="alternate" hrefLang="fr-CA" href={frUrl} />}
+      {hasLanguageAlternates && <link rel="alternate" hrefLang="x-default" href={enUrl} />}
       <link
         rel="alternate"
         type="application/rss+xml"
@@ -78,7 +79,7 @@ export const SEO = ({
       <meta property="og:title" content={resolvedTitle} />
       <meta property="og:description" content={resolvedDescription} />
       <meta property="og:image" content={image} />
-      <meta property="og:url" content={canonical} />
+      {!notFound && <meta property="og:url" content={canonical} />}
       <meta property="og:site_name" content={name} />
 
       <meta name="twitter:creator" content={name} />

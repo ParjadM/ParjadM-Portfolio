@@ -15,7 +15,7 @@ export const NotFoundPage = ({ theme }) => {
 
     return (
         <section className="min-h-screen flex items-center justify-center py-20 px-4">
-            <SEO titleKey="seo.notFoundTitle" descriptionKey="seo.notFoundDesc" noindex />
+            <SEO titleKey="seo.notFoundTitle" descriptionKey="seo.notFoundDesc" notFound />
             <div className="container mx-auto max-w-2xl text-center">
                 <Reveal>
                 <GlassCard className="p-12 md:p-16" theme={theme}>
