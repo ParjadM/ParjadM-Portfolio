@@ -85,6 +85,7 @@ test('sitemap and both RSS endpoints publish canonical URLs for released posts',
     const sitemap = await fetch(base + '/sitemap.xml');
     assert.equal(sitemap.status, 200);
     assert.match(sitemap.headers.get('content-type'), /^application\/xml/);
+    assert.match(sitemap.headers.get('vercel-cdn-cache-control'), /\bstale-if-error=60\b/);
     const xml = await sitemap.text();
     const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url));
     const paths = urls.map(url => url.pathname);
@@ -101,6 +102,7 @@ test('sitemap and both RSS endpoints publish canonical URLs for released posts',
 
     const feed = await fetch(base + '/feed.xml');
     const apiFeed = await fetch(base + '/api/blog/rss');
+    assert.match(feed.headers.get('vercel-cdn-cache-control'), /\bstale-if-error=60\b/);
     for (const response of [feed, apiFeed]) {
       assert.equal(response.status, 200);
       assert.match(response.headers.get('content-type'), /^application\/rss\+xml/);

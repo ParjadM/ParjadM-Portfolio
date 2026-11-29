@@ -37,7 +37,11 @@ router.get(['/blog', '/fr/blog', '/blog/:id', '/fr/blog/:id'], async (req, res) 
       : null
     const pageData = !missing ? { url, payload: related ? { ...payload, related } : payload } : null
     const html = renderBlog(template, req.path + search, pageData, Boolean(id), missing)
-    res.set('Cache-Control', missing ? 'no-store' : 'public, max-age=0, s-maxage=30, must-revalidate')
+    res.set('Cache-Control', missing ? 'no-store' : 'public, max-age=0, must-revalidate')
+    if (!missing) {
+      // Reuse a recent public response during a brief origin outage.
+      res.set('Vercel-CDN-Cache-Control', 'public, s-maxage=30, stale-if-error=60')
+    }
     res.status(missing ? 404 : 200).type('html').send(html)
   } catch (error) {
     console.error('Blog page unavailable:', error.message)

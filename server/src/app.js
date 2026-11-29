@@ -58,9 +58,11 @@ export async function createApp() {
   // RSS feed (also at /api/blog/rss)
   app.get('/feed.xml', async (_req, res) => {
     try {
+      const feed = await buildRssFeed()
       res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8')
       res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600')
-      res.send(await buildRssFeed())
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=600, stale-if-error=60')
+      res.send(feed)
     } catch (err) {
       res.set({ 'Cache-Control': 'no-store', 'Retry-After': '10' }).status(503).type('text').send('Content temporarily unavailable.')
     }
@@ -69,9 +71,11 @@ export async function createApp() {
   // Dynamic sitemap (static routes + published blog posts)
   app.get('/sitemap.xml', async (_req, res) => {
     try {
+      const sitemap = await buildSitemap()
       res.setHeader('Content-Type', 'application/xml; charset=utf-8')
       res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600')
-      res.send(await buildSitemap())
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=600, stale-if-error=60')
+      res.send(sitemap)
     } catch (err) {
       res.set({ 'Cache-Control': 'no-store', 'Retry-After': '10' }).status(503).type('text').send('Content temporarily unavailable.')
     }
