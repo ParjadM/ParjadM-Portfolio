@@ -122,7 +122,7 @@
   background-color: #eef2f6;
   border-color: rgba(15, 23, 42, 0.11);
 }
-.site-shell.light-mode .language-switcher button[aria-pressed="true"] {
+.site-shell.light-mode .language-switcher a[aria-current="page"] {
   background-color: #ffffff;
   color: #0f172a;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
@@ -136,7 +136,7 @@
 .site-shell.light-mode .theme-toast {
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
 }
-.site-shell:not(.light-mode) .language-switcher button[aria-pressed="true"] {
+.site-shell:not(.light-mode) .language-switcher a[aria-current="page"] {
   background-color: rgba(255, 255, 255, 0.16);
   color: #ffffff;
 }

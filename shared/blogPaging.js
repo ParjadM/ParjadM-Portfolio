@@ -1,5 +1,7 @@
 const categories = new Set(['technology', 'tutorial', 'personal'])
 
+export const BLOG_RELATED_LIMIT = 3
+
 export function readBlogPage(search) {
   const params = new URLSearchParams(search)
   const rawPage = params.get('page')

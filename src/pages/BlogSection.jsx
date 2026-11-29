@@ -57,7 +57,7 @@ export const BlogSection = ({ theme }) => {
         <section id="blog" className="blog-page min-h-screen flex flex-col items-center justify-center py-20 px-4">
             <SEO
                 title={page > 1 ? `${t('blog.seoTitle')} | ${t('pagination.page', { page })}` : t('blog.seoTitle')}
-                descriptionKey="blog.seoDesc"
+                description={page > 1 ? t('blog.seoArchiveDesc', { page }) : t('blog.seoDesc')}
                 canonicalPath={`/blog${blogPageSearch(page, selectedCategory)}`}
                 noindex={selectedCategory !== 'all'}
             />

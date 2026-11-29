@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import mongoose from 'mongoose'
+import { BLOG_RELATED_LIMIT } from '../../../shared/blogPaging.js'
 import { currentEngine } from '../db/index.js'
 import { BlogPost } from '../db/mongo.js'
 import { SITE_NAME } from '../config/site.js'
@@ -213,54 +214,53 @@ router.get('/', async (req, res) => {
   }
 })
 
+export async function getPublicRelatedPosts(id, limit = BLOG_RELATED_LIMIT, article) {
+  if (currentEngine !== 'mongo') return { posts: [] }
+  const cacheKey = cacheKeyFromQuery('blog:related', { id, limit })
+  const cached = cacheGet(cacheKey)
+  if (cached) return cached
+
+  const now = new Date()
+  const current = article ?? await BlogPost.findOne(
+    { _id: id, ...publishedFilter(now) },
+    { tags: 1, category: 1 },
+  ).lean()
+  if (!current) return null
+
+  const candidates = await BlogPost.find(
+    { ...publishedFilter(now), _id: { $ne: current._id } },
+    LIST_PROJECTION,
+  )
+    .sort({ featured: -1, publishAt: -1, _id: -1 })
+    .limit(40)
+    .lean()
+
+  const myTags = new Set(current.tags || [])
+  const scored = candidates
+    .map((p) => {
+      const sharedTags = (p.tags || []).filter((tag) => myTags.has(tag)).length
+      const sameCategory = p.category && p.category === current.category ? 1 : 0
+      return { post: p, score: sharedTags * 2 + sameCategory }
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((entry) => mapPost(entry.post))
+
+  const payload = { posts: scored }
+  cacheSet(cacheKey, payload, LIST_TTL_MS)
+  return payload
+}
+
 // GET /api/blog/:id/related — related posts without downloading the full corpus
 router.get('/:id/related', async (req, res) => {
   try {
-    if (currentEngine !== 'mongo') {
-      return res.json({ posts: [] })
-    }
+    if (currentEngine !== 'mongo') return res.json({ posts: [] })
     const { id } = req.params
     if (!mongoose.isValidObjectId(id)) return res.status(400).json({ error: 'Invalid id' })
-
-    let limit = Number.parseInt(String(req.query.limit || 3), 10)
-    if (!Number.isFinite(limit) || limit < 1) limit = 3
-    if (limit > MAX_LIMIT) limit = MAX_LIMIT
-
-    const cacheKey = cacheKeyFromQuery('blog:related', { id, limit })
-    const cached = cacheGet(cacheKey)
-    if (cached) {
-      res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=300')
-      return res.json(cached)
-    }
-
-    const now = new Date()
-    const current = await BlogPost.findOne(
-      { _id: id, ...publishedFilter(now) },
-      { tags: 1, category: 1 },
-    ).lean()
-    if (!current) return res.status(404).json({ error: 'Not found' })
-
-    const candidates = await BlogPost.find(
-      { ...publishedFilter(now), _id: { $ne: current._id } },
-      LIST_PROJECTION,
-    )
-      .sort({ featured: -1, publishAt: -1, _id: -1 })
-      .limit(40)
-      .lean()
-
-    const myTags = new Set(current.tags || [])
-    const scored = candidates
-      .map((p) => {
-        const sharedTags = (p.tags || []).filter((tag) => myTags.has(tag)).length
-        const sameCategory = p.category && p.category === current.category ? 1 : 0
-        return { post: p, score: sharedTags * 2 + sameCategory }
-      })
-      .sort((a, b) => b.score - a.score || 0)
-      .slice(0, limit)
-      .map((s) => mapPost(s.post))
-
-    const payload = { posts: scored }
-    cacheSet(cacheKey, payload, LIST_TTL_MS)
+    const requested = Number.parseInt(String(req.query.limit), 10)
+    const limit = requested > 0 ? Math.min(requested, MAX_LIMIT) : BLOG_RELATED_LIMIT
+    const payload = await getPublicRelatedPosts(id, limit)
+    if (!payload) return res.status(404).json({ error: 'Not found' })
     res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=300')
     res.json(payload)
   } catch (err) {

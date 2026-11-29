@@ -103,9 +103,11 @@ test.describe('Accessibility smoke', () => {
   })
 
   test('switching language updates the page and its navigation destinations', async ({ page }) => {
-    await page.goto('/')
-    await page.getByRole('button', { name: 'Français' }).click()
-    await expect(page).toHaveURL(/\/fr$/)
+    await page.goto('/?source=portfolio#main-content')
+    const french = page.getByRole('link', { name: 'Français' })
+    await expect(french).toHaveAttribute('href', '/fr?source=portfolio#main-content')
+    await french.click()
+    await expect(page).toHaveURL(/\/fr\?source=portfolio#main-content$/)
     await expect(page.getByRole('link', { name: 'Parjad Minooei — Accueil' })).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Principale', exact: true })
       .getByRole('link', { name: 'Projets', exact: true })).toHaveAttribute('href', '/fr/projects')
@@ -119,7 +121,7 @@ test.describe('Accessibility smoke', () => {
     await page.keyboard.press('Enter')
     await expect(firstItem).toBeFocused()
     await page.keyboard.press('Tab')
-    await expect(page.getByRole('button', { name: 'English' })).toBeFocused()
+    await expect(page.getByRole('link', { name: 'English' })).toBeFocused()
     await trigger.focus()
     await page.keyboard.press('Enter')
     await expect(firstItem).toBeFocused()

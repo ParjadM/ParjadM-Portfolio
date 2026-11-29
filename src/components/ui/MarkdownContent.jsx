@@ -17,14 +17,31 @@ const components = {
   blockquote: ({ node, ...props }) => <blockquote className="border-l-4 border-emerald-500 pl-4 italic text-gray-400 mb-4" {...props} />,
 };
 
-export const MarkdownContent = ({ content, className = '', lang, onHeadings }) => {
+function headingText(node) {
+  return node.value ?? node.children?.map(headingText).join('') ?? '';
+}
+
+function structureArticleHeadings({ title }) {
+  const normalized = value => value.trim().replace(/\s+/g, ' ').toLowerCase();
+  return tree => {
+    const first = tree.children[0];
+    if (first?.type === 'heading' && first.depth === 1 && normalized(headingText(first)) === normalized(title)) {
+      tree.children.shift();
+    }
+    for (const node of tree.children) {
+      if (node.type === 'heading' && node.depth === 1) node.depth = 2;
+    }
+  };
+}
+
+export const MarkdownContent = ({ content, className = '', lang, articleTitle, onHeadings }) => {
   const container = useRef(null);
   useLayoutEffect(() => {
     if (onHeadings) onHeadings(indexArticleHeadings(container.current));
-  }, [content, onHeadings]);
+  }, [articleTitle, content, onHeadings]);
   return (
     <div ref={container} lang={lang} className={`reading-content text-gray-300 leading-7 ${className}`}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={articleTitle ? [remarkGfm, [structureArticleHeadings, { title: articleTitle }]] : [remarkGfm]} components={components}>
         {content || ''}
       </ReactMarkdown>
     </div>

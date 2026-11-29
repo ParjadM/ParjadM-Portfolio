@@ -16,6 +16,7 @@ import { EditorialAd } from '../components/EditorialAd.jsx';
 import { SITE_URL, SITE_NAME } from '../config/site.js';
 import { useFetchWithCache } from '../utils/useFetchWithCache.js';
 import { getAccent } from '../utils/themeTokens.js';
+import { BLOG_RELATED_LIMIT } from '../../shared/blogPaging.js';
 import './SecondaryPages.css';
 
 export const BlogPostPage = ({ theme }) => {
@@ -25,8 +26,8 @@ export const BlogPostPage = ({ theme }) => {
 
     const { data, isLoading: loading, errorStatus } = useFetchWithCache(`/api/blog/${id}`);
     const post = data?.post;
-    const { data: relatedData } = useFetchWithCache(post ? `/api/blog/${id}/related?limit=3` : null);
-    const related = Array.isArray(relatedData?.posts) ? relatedData.posts : [];
+    const { data: relatedData } = useFetchWithCache(post ? `/api/blog/${id}/related?limit=${BLOG_RELATED_LIMIT}` : null);
+    const related = Array.isArray(relatedData?.posts) ? relatedData.posts : data?.related?.posts ?? [];
 
     useEffect(() => {
         if (!post) return undefined;
@@ -45,12 +46,15 @@ export const BlogPostPage = ({ theme }) => {
     }
 
     if (!post) {
+        const missing = errorStatus === 400 || errorStatus === 404;
         return (
             <section className="article-page min-h-screen flex items-center justify-center py-20 px-4">
-                <SEO titleKey="seo.notFoundTitle" descriptionKey="seo.notFoundDesc" notFound />
+                {missing
+                    ? <SEO titleKey="seo.notFoundTitle" descriptionKey="seo.notFoundDesc" notFound />
+                    : <SEO titleKey="blog.seoTitle" descriptionKey="blog.seoDesc" canonicalPath={`/blog/${id}`} englishOnly />}
                 <div className="container mx-auto max-w-3xl text-center">
                     <GlassCard className="p-8">
-                        <h1 className="text-2xl font-bold text-white mb-4">{t(errorStatus === 404 ? 'blog.notFound' : 'blog.error')}</h1>
+                        <h1 className="text-2xl font-bold text-white mb-4">{t(missing ? 'blog.notFound' : 'blog.error')}</h1>
                         <LocalizedLink to="/blog" replace className="article-back text-emerald-400 hover:underline">{t('blog.backToBlog')}</LocalizedLink>
                     </GlassCard>
                 </div>
@@ -62,6 +66,7 @@ export const BlogPostPage = ({ theme }) => {
     const tagColor = accent.tag;
     const ogImage = `${SITE_URL}/api/og/${post.id || id}`;
     const readMins = readingTimeMinutes(post.content);
+    const categoryLabel = category => t(`blog.categories.${category}`, { defaultValue: category });
 
     const jsonLd = [
         {
@@ -71,7 +76,7 @@ export const BlogPostPage = ({ theme }) => {
             description: post.excerpt || post.content?.slice(0, 160),
             image: ogImage,
             datePublished: post.date,
-            dateModified: post.updatedAt || post.date,
+            inLanguage: 'en',
             author: { '@type': 'Person', name: SITE_NAME, url: SITE_URL },
             publisher: { '@type': 'Person', name: SITE_NAME },
             mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}/blog/${post.id || id}` },
@@ -112,7 +117,7 @@ export const BlogPostPage = ({ theme }) => {
                     <div>
                         <article className="article-surface">
                             <div className="flex items-center justify-between mb-4">
-                                <span className={`px-2 py-1 rounded-full text-xs font-semibold ${tagColor}`}>{post.category || 'personal'}</span>
+                                <span className={`px-2 py-1 rounded-full text-xs font-semibold ${tagColor}`}>{categoryLabel(post.category || 'personal')}</span>
                                 <span className="text-gray-400 text-xs">{post.readTime || t('blog.minRead', { count: readMins })} • {formatDate(post.date, i18n.language)}</span>
                             </div>
                             {post.image && (
@@ -127,7 +132,7 @@ export const BlogPostPage = ({ theme }) => {
                             <h1 lang="en" className="text-3xl font-bold text-white mb-6">{post.title}</h1>
                             <BlogTableOfContents headings={headings} theme={theme} mode="mobile" />
                             <BlogAiExplain postId={post.id || id} theme={theme} />
-                            <MarkdownContent lang="en" content={post.content} onHeadings={setHeadings} />
+                            <MarkdownContent lang="en" content={post.content} articleTitle={post.title} onHeadings={setHeadings} />
                         </article>
 
                         <EditorialAd articleId={post.id || id} />
@@ -142,7 +147,7 @@ export const BlogPostPage = ({ theme }) => {
                                         <LocalizedLink key={p.id} to={`/blog/${p.id}`} className="block">
                                             <GlassCard className="p-5 h-full group cursor-pointer hover:scale-[1.02] transition-transform duration-300">
                                                 <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold mb-3 ${tagColor}`}>
-                                                    {p.category || 'personal'}
+                                                    {categoryLabel(p.category || 'personal')}
                                                 </span>
                                                 <h3 lang="en" className="text-sm font-bold text-white mb-2 group-hover:text-gray-200 transition-colors line-clamp-2">
                                                     {p.title}

@@ -234,7 +234,7 @@
   },
   "blog": {
     "title": "Blog & Articles",
-    "subtitle": "Pensées, tutoriels et réflexions sur la technologie, le développement et mon parcours dans la tech",
+    "subtitle": "Carnet de développement de ce portfolio, d’essais sur les structures de données et d’exercices d’algorithmique en Python.",
     "englishOnly": "Les articles du blogue sont actuellement disponibles en anglais seulement.",
     "categories": {
       "all": "Tous les articles",
@@ -259,7 +259,8 @@
     "notFound": "Article introuvable",
     "backToBlog": "← Retour au Blog",
     "seoTitle": "Blogue — Parjad Minooei",
-    "seoDesc": "Articles sur le développement web et l'apprentissage.",
+    "seoDesc": "Parcourez le blogue de Parjad Minooei sur son portfolio, les structures de données et les algorithmes en Python. Les articles sont en anglais.",
+    "seoArchiveDesc": "Page {{page}} des archives du blogue de Parjad Minooei. Retrouvez ses articles en anglais sur le développement et les structures de données.",
     "aiExplain": {
       "title": "Besoin d'une lecture plus rapide ?",
       "subtitle": "Résumés IA — choisissez le style qui vous convient.",
@@ -632,11 +633,11 @@
     "projectsDesc": "Projets sélectionnés avec code source et démos en ligne.",
     "lqftTitle": "Benchmark LQFT — Parjad Minooei",
     "lqftDesc": "Benchmark interactif et démo LQFT dans le navigateur.",
-    "cameraFxTitle": "Camera FX — Parjad Minooei",
+    "cameraFxTitle": "Camera FX, effets par gestes — Parjad Minooei",
     "cameraFxDesc": "Suivi des gestes des deux mains avec éclairage néon des doigts, plus aurore, constellation, prisme et braise — le tout en local.",
     "qaLabTitle": "Labo QA ingénierie — Parjad Minooei",
     "qaLabDesc": "Comment je teste parjadm.ca comme un produit : carte des risques, pyramide, portes CI, Playwright E2E et contrats API — avec les commandes à lancer.",
-    "contactTitle": "Contact — Parjad Minooei",
+    "contactTitle": "Contacter Parjad Minooei",
     "contactDesc": "Contactez-moi pour des opportunités et des collaborations.",
     "statsTitle": "Statistiques — Parjad Minooei",
     "statsDesc": "Un aperçu de ma présence open source et de ma pratique du code.",

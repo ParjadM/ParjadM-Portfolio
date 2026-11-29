@@ -57,6 +57,8 @@ test('article outages show an error and recover, rather than claiming deletion',
   await page.goto('/blog/test-article')
   await expect(page.getByText(/post not found/i)).toHaveCount(0)
   await expect(page.locator('main')).toContainText(/failed|error|unable|try again/i)
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.parjadm.ca/blog/test-article')
   available = true
   await expect(page.getByRole('heading', { name: 'Recovered article', exact: true })).toBeVisible({ timeout: 20000 })
 })

@@ -234,7 +234,7 @@
   },
   "blog": {
     "title": "Blog & Articles",
-    "subtitle": "Thoughts, tutorials, and insights about technology, development, and my journey in tech",
+    "subtitle": "Notes from building this portfolio, testing data structures, and practising algorithms in Python.",
     "englishOnly": "Blog articles are currently available in English only.",
     "categories": {
       "all": "All Posts",
@@ -259,7 +259,8 @@
     "notFound": "Post not found",
     "backToBlog": "← Back to Blog",
     "seoTitle": "Blog — Parjad Minooei",
-    "seoDesc": "Articles on web development and learning.",
+    "seoDesc": "Read Parjad Minooei’s articles on building this portfolio, testing data structures and practising algorithms in Python.",
+    "seoArchiveDesc": "Page {{page}} of Parjad Minooei’s blog archive. Browse earlier articles on portfolio development, data structures and coding practice.",
     "aiExplain": {
       "title": "Need a quicker read?",
       "subtitle": "AI summaries — pick the style that fits you.",

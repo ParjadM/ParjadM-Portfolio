@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { Router } from 'express'
-import { getPublicPost, getPublicPosts } from './blog.js'
-import { readBlogPage } from '../../../shared/blogPaging.js'
+import { getPublicPost, getPublicPosts, getPublicRelatedPosts } from './blog.js'
+import { BLOG_RELATED_LIMIT, readBlogPage } from '../../../shared/blogPaging.js'
 import { DEFAULT_LIMIT } from '../utils/pagination.js'
 
 const router = Router()
@@ -28,7 +28,14 @@ router.get(['/blog', '/fr/blog', '/blog/:id', '/fr/blog/:id'], async (req, res) 
     const url = id ? `/api/blog/${id}` : `/api/blog?${new URLSearchParams(query)}`
     const [template, { renderBlog }] = await loadRenderer()
     const missing = id ? !payload : page > payload.pagination.totalPages
-    const pageData = !missing ? { url, payload } : null
+    // A failed suggestions query must not hide an otherwise available article.
+    const related = payload?.post
+      ? await getPublicRelatedPosts(id, BLOG_RELATED_LIMIT, payload.post).catch(error => {
+        console.error('Related posts unavailable:', error.message)
+        return null
+      })
+      : null
+    const pageData = !missing ? { url, payload: related ? { ...payload, related } : payload } : null
     const html = renderBlog(template, req.path + search, pageData, Boolean(id), missing)
     res.set('Cache-Control', missing ? 'no-store' : 'public, max-age=0, s-maxage=30, must-revalidate')
     res.status(missing ? 404 : 200).type('html').send(html)
