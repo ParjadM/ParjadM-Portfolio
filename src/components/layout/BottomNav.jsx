@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { openMobileMenu } from '../../utils/mobileMenuEvents.js';
 import { LocalizedLink } from '../ui/LocalizedLink.jsx';
-import { Mail } from '../ui/Icons.jsx';
+import { Mail, Menu } from '../ui/Icons.jsx';
 import { stripLocalePrefix } from '../../utils/i18nRouting.js';
 import { haptic } from '../../utils/haptics.js';
 import { getAccent } from '../../utils/themeTokens.js';
@@ -27,7 +27,7 @@ export const BottomNav = React.memo(function BottomNav({ theme }) {
         { name: t('nav.Projects'), path: '/projects', icon: ProjectsIcon },
         { name: t('nav.Explore'), path: '/explore', icon: ExploreIcon },
         { name: t('nav.Contact'), path: '/contact', icon: Mail },
-        { name: t('nav.Menu'), action: 'menu', icon: MenuIcon },
+        { name: t('nav.Menu'), action: 'menu', icon: Menu },
     ];
 
     const activeColor = getAccent(theme).text;
@@ -47,7 +47,7 @@ export const BottomNav = React.memo(function BottomNav({ theme }) {
                                 className="flex flex-col items-center justify-center flex-1 h-full min-h-[44px] text-gray-400 hover:text-white transition-colors"
                                 aria-label={t('nav.Menu')}
                             >
-                                <item.icon className="w-6 h-6 mb-0.5" />
+                                <item.icon className="w-6 h-6 mb-0.5" aria-hidden="true" />
                                 <span className="text-[10px] font-semibold tracking-wide">{item.name}</span>
                             </button>
                         );
@@ -81,8 +81,4 @@ const ProjectsIcon = ({ className }) => (
 
 const ExploreIcon = ({ className }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-);
-
-const MenuIcon = ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
 );
