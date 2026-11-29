@@ -9,6 +9,8 @@ import { JobFitChecker } from '../components/JobFitChecker.jsx';
 import { fetchGitHubStats } from '../utils/githubStats.js';
 import { getAccent } from '../utils/themeTokens.js';
 import ParjadImage from '../Images/Parjad.webp';
+import './SecondaryPageControls.css';
+import './SecondaryPages.css';
 
 export const AboutSection = ({ theme }) => {
     const { t } = useTranslation();
@@ -116,14 +118,14 @@ export const AboutSection = ({ theme }) => {
     const glowTheme = accent.portraitGlow;
 
     return (
-        <PageTransition className="min-h-screen flex items-center justify-center py-20 px-4">
+        <PageTransition className="about-page min-h-screen flex items-center justify-center py-20 px-4">
             <SEO 
                 titleKey="seo.aboutTitle"
                 descriptionKey="seo.aboutDesc"
             />
             <div className="container mx-auto max-w-6xl">
                 {/* Header */}
-                <div className="text-center mb-10 md:mb-16">
+                <div className="secondary-page-intro text-center mb-10 md:mb-16">
                     <Reveal eager>
                     <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">{t('about.title')}</h1>
                     <p className="text-gray-300 max-w-2xl mx-auto text-lg">
@@ -132,12 +134,12 @@ export const AboutSection = ({ theme }) => {
                     </Reveal>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
+                <div className="about-layout grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
                     {/* Profile Section */}
                     <div className="lg:col-span-1">
                         <Reveal>
-                        <GlassCard className="p-6 md:p-8 text-center" theme={theme}>
-                            <div className="relative inline-block mx-auto mb-6">
+                        <GlassCard className="about-profile p-6 md:p-8 text-center" theme={theme}>
+                            <div className="about-profile-portrait relative inline-block mx-auto mb-6">
                                 <div aria-hidden="true" className={`portrait-border-glow ${glowTheme}`} />
                                 <div className={`portrait-border ${borderTheme}`}>
                                     <img 
@@ -156,7 +158,7 @@ export const AboutSection = ({ theme }) => {
                             </p>
                             
                             {/* Quick Stats */}
-                            <div className="grid grid-cols-2 gap-3 mb-6">
+                            <div className="about-profile-stats grid grid-cols-2 gap-3 mb-6">
                                 <div className="text-center p-3 rounded-xl bg-white/5 border border-white/10">
                                     <div className={`text-2xl font-bold ${iconColor}`}>4+</div>
                                     <div className="text-gray-400 text-xs mt-1">{t('about.yearsLearning')}</div>
@@ -186,9 +188,9 @@ export const AboutSection = ({ theme }) => {
                     {/* Content Section */}
                     <div className="lg:col-span-2">
                         <Reveal>
-                        <GlassCard className="p-6 md:p-8" theme={theme}>
+                        <GlassCard className="about-biography p-6 md:p-8" theme={theme}>
                             {/* Tab Navigation */}
-                            <div role="tablist" aria-label={t('about.title')} className="flex flex-wrap gap-2 mb-8">
+                            <div role="tablist" aria-label={t('about.title')} className="secondary-segmented flex flex-wrap gap-2 mb-8">
                                 {tabs.map((tab, index) => (
                                     <button
                                         key={tab.id}
@@ -231,7 +233,7 @@ export const AboutSection = ({ theme }) => {
                 </div>
 
                 <Reveal>
-                <div className={`mt-10 rounded-2xl p-[1.5px] bg-gradient-to-r ${accent.gradientPanel}`}>
+                <div className={`about-job-fit mt-10 rounded-2xl p-[1.5px] bg-gradient-to-r ${accent.gradientPanel}`}>
                     <JobFitChecker theme={theme} />
                 </div>
                 </Reveal>

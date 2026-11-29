@@ -87,14 +87,14 @@ export const QaLabPage = ({ theme }) => {
           backgroundSize: '56px 56px',
         }} />
 
-        <div className="relative z-10 container mx-auto max-w-5xl px-4 pt-10 pb-28 md:pb-16">
-          <LocalizedLink to="/projects" className="text-sm text-white/45 hover:text-white transition-colors">
+        <div className="relative z-10 container mx-auto max-w-5xl px-4 pt-10 pb-28 md:pb-16 max-lg:px-3 max-lg:pt-3 max-lg:pb-10">
+          <LocalizedLink to="/projects" className="text-sm text-white/45 hover:text-white transition-colors max-lg:inline-flex max-lg:min-h-11 max-lg:items-center">
             {t('qaLab.back')}
           </LocalizedLink>
 
-          <header className="qa-reveal mt-6 mb-12 md:mb-16 max-w-3xl">
+          <header className="qa-reveal mt-6 mb-12 md:mb-16 max-w-3xl max-lg:mt-3 max-lg:mb-9">
             <p className={`text-xs uppercase tracking-[0.28em] ${accentClass} mb-3`}>{t('qaLab.kicker')}</p>
-            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.05]">
+            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.05] max-lg:text-[clamp(2rem,6vw,3.5rem)]">
               {t('qaLab.title')}
             </h1>
             <p className="mt-4 text-base md:text-lg text-[var(--qa-muted)] max-w-2xl">
@@ -102,7 +102,7 @@ export const QaLabPage = ({ theme }) => {
             </p>
           </header>
 
-          <section className="qa-reveal qa-reveal-delay mb-16">
+          <section className="qa-reveal qa-reveal-delay mb-16 max-lg:mb-10">
             <h2 className="text-sm uppercase tracking-[0.22em] text-white/45 mb-4">{t('qaLab.pyramidTitle')}</h2>
             <p className="text-sm text-[var(--qa-muted)] mb-6 max-w-2xl">{t('qaLab.pyramidBody')}</p>
             <div className="space-y-3">
@@ -123,7 +123,7 @@ export const QaLabPage = ({ theme }) => {
             </div>
           </section>
 
-          <section className="qa-reveal qa-reveal-delay-2 mb-16 grid gap-8 md:grid-cols-2">
+          <section className="qa-reveal qa-reveal-delay-2 mb-16 grid gap-8 md:grid-cols-2 max-lg:mb-10 max-lg:gap-6">
             <div>
               <h2 className="text-sm uppercase tracking-[0.22em] text-white/45 mb-3">{t('qaLab.riskTitle')}</h2>
               <p className="text-sm text-[var(--qa-muted)] leading-relaxed">{t('qaLab.riskBody')}</p>
@@ -153,7 +153,7 @@ export const QaLabPage = ({ theme }) => {
             </div>
           </section>
 
-          <section className="mb-16">
+          <section className="mb-16 max-lg:mb-10">
             <h2 className="text-sm uppercase tracking-[0.22em] text-white/45 mb-3">{t('qaLab.improveTitle')}</h2>
             <ol className="space-y-4 text-sm md:text-base text-[var(--qa-muted)] max-w-3xl">
               {['one', 'two', 'three', 'four'].map((key, i) => (
@@ -165,7 +165,7 @@ export const QaLabPage = ({ theme }) => {
             </ol>
           </section>
 
-          <section className="mb-16 rounded-[1.75rem] border border-dashed border-[var(--qa-line)] bg-black/20 backdrop-blur-md p-5 md:p-7">
+          <section className="mb-16 rounded-[1.75rem] border border-dashed border-[var(--qa-line)] bg-black/20 backdrop-blur-md p-5 md:p-7 max-lg:mb-8 max-lg:rounded-2xl">
             <h2 className="text-sm uppercase tracking-[0.22em] text-white/45 mb-3">{t('qaLab.futureTitle')}</h2>
             <p className="text-sm text-[var(--qa-muted)] mb-5 max-w-2xl">{t('qaLab.futureBody')}</p>
             <ul className="space-y-3 text-sm md:text-base text-[var(--qa-muted)] max-w-3xl">
@@ -178,10 +178,10 @@ export const QaLabPage = ({ theme }) => {
             </ul>
           </section>
 
-          <section className="rounded-[1.75rem] border border-[var(--qa-line)] bg-[var(--qa-panel)] backdrop-blur-xl p-5 md:p-7">
+          <section className="rounded-[1.75rem] border border-[var(--qa-line)] bg-[var(--qa-panel)] backdrop-blur-xl p-5 md:p-7 max-lg:rounded-2xl">
             <h2 className="text-lg font-semibold mb-2">{t('qaLab.runTitle')}</h2>
             <p className="text-sm text-[var(--qa-muted)] mb-4">{t('qaLab.runBody')}</p>
-            <a className="inline-block mb-4 text-sm text-white underline underline-offset-4" href="https://github.com/ParjadM/ParjadM-Portfolio">{t('qaLab.source')}</a>
+            <a className="inline-block mb-4 text-sm text-white underline underline-offset-4 max-lg:inline-flex max-lg:min-h-11 max-lg:items-center" href="https://github.com/ParjadM/ParjadM-Portfolio">{t('qaLab.source')}</a>
             <pre className="overflow-x-auto rounded-xl bg-black/50 border border-white/10 p-4 text-xs md:text-sm text-teal-100/90 font-mono leading-relaxed">
 {`npm ci
 npm --prefix server ci

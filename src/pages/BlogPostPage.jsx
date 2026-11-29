@@ -16,6 +16,7 @@ import { EditorialAd } from '../components/EditorialAd.jsx';
 import { SITE_URL, SITE_NAME } from '../config/site.js';
 import { useFetchWithCache } from '../utils/useFetchWithCache.js';
 import { getAccent } from '../utils/themeTokens.js';
+import './SecondaryPages.css';
 
 export const BlogPostPage = ({ theme }) => {
     const { t, i18n } = useTranslation();
@@ -50,7 +51,7 @@ export const BlogPostPage = ({ theme }) => {
                 <div className="container mx-auto max-w-3xl text-center">
                     <GlassCard className="p-8">
                         <h1 className="text-2xl font-bold text-white mb-4">{t(errorStatus === 404 ? 'blog.notFound' : 'blog.error')}</h1>
-                        <LocalizedLink to="/blog" replace className="text-emerald-400 hover:underline">{t('blog.backToBlog')}</LocalizedLink>
+                        <LocalizedLink to="/blog" replace className="article-back text-emerald-400 hover:underline">{t('blog.backToBlog')}</LocalizedLink>
                     </GlassCard>
                 </div>
             </section>
@@ -88,7 +89,7 @@ export const BlogPostPage = ({ theme }) => {
     ];
 
     return (
-        <section className="article-page min-h-screen flex items-center justify-center py-20 px-4">
+        <section className="article-page article-page-content min-h-screen flex items-center justify-center py-20 px-4">
             <SEO
                 title={`${post.title} — Parjad Minooei`}
                 description={post.excerpt || post.content?.substring(0, 150)}
@@ -99,8 +100,8 @@ export const BlogPostPage = ({ theme }) => {
                 canonicalPath={`/blog/${post.id || id}`}
             />
             <div className="container mx-auto max-w-5xl">
-                <div className="mb-6">
-                    <LocalizedLink to="/blog" replace className="text-gray-300 hover:text-white">{t('blog.backToBlog')}</LocalizedLink>
+                <div className="article-breadcrumb mb-6">
+                    <LocalizedLink to="/blog" replace className="article-back text-gray-300 hover:text-white">{t('blog.backToBlog')}</LocalizedLink>
                 </div>
 
                 <div className="lg:grid lg:grid-cols-[minmax(0,200px)_1fr] lg:gap-10">
@@ -115,7 +116,7 @@ export const BlogPostPage = ({ theme }) => {
                                 <span className="text-gray-400 text-xs">{post.readTime || t('blog.minRead', { count: readMins })} • {formatDate(post.date, i18n.language)}</span>
                             </div>
                             {post.image && (
-                                <div className="w-full rounded mb-6 bg-black/20 overflow-hidden flex items-center justify-center">
+                                <div className="article-cover w-full rounded mb-6 bg-black/20 overflow-hidden flex items-center justify-center">
                                     <img
                                       src={post.image}
                                       alt=""
@@ -136,7 +137,7 @@ export const BlogPostPage = ({ theme }) => {
                         {related.length > 0 && (
                             <div className="mt-12">
                                 <h2 className="text-2xl font-bold text-white mb-6">{t('blog.related')}</h2>
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div className="article-related grid grid-cols-1 sm:grid-cols-3 gap-4">
                                     {related.map((p) => (
                                         <LocalizedLink key={p.id} to={`/blog/${p.id}`} className="block">
                                             <GlassCard className="p-5 h-full group cursor-pointer hover:scale-[1.02] transition-transform duration-300">

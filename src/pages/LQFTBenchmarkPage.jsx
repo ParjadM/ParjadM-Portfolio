@@ -453,13 +453,13 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                 descriptionKey="seo.lqftDesc"
             />
             <div className="container mx-auto max-w-6xl">
-                <div className="mb-6">
-                    <LocalizedLink to="/projects" className="text-gray-300 hover:text-white">{t('qaLab.back')}</LocalizedLink>
+                <div className="mb-6 max-lg:mb-3">
+                    <LocalizedLink to="/projects" className="text-gray-300 hover:text-white max-lg:inline-flex max-lg:min-h-11 max-lg:items-center">{t('qaLab.back')}</LocalizedLink>
                 </div>
-                <GlassCard className="p-8 md:p-10" theme={theme}>
+                <GlassCard className="p-4 sm:p-6 lg:p-10" theme={theme}>
                     <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">{t('lqftApp.title')}</h1>
                     <p className="text-gray-300 leading-relaxed">{t('explore.links.lqft.desc')}</p>
-                    <LocalizedLink to="/guides/browser-labs#lqft" className="inline-block mt-2 mb-6 text-sm underline underline-offset-4">{t('guide.tree.title')}</LocalizedLink>
+                    <LocalizedLink to="/guides/browser-labs#lqft" className="inline-block mt-2 mb-6 text-sm underline underline-offset-4 max-lg:inline-flex max-lg:min-h-11 max-lg:items-center max-lg:mb-4">{t('guide.tree.title')}</LocalizedLink>
 
                     <div className="flex flex-wrap gap-2 mb-6">
                         {['Mode switch', 'CRUD playground', 'Comparison', 'Memory density'].map(tag => (
@@ -467,7 +467,7 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                         ))}
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
                       <label className="space-y-2 md:col-span-1">
                         <span className="text-sm text-gray-300">Engine mode</span>
                         <select value={mode} onChange={(e) => setMode(e.target.value)} className="lqft-select w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white">
@@ -476,7 +476,7 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                           <option value="persistent">persistent</option>
                         </select>
                       </label>
-                      <div className="md:col-span-3 flex items-end gap-2">
+                      <div className="lg:col-span-3 flex items-end gap-2 max-lg:[&>button]:min-h-12 max-lg:[&>button]:flex-1 max-lg:[&>button]:rounded-xl">
                         <button onClick={() => resetEngine(mode)} className="px-3 py-2 rounded bg-white/10 hover:bg-white/20">Reset</button>
                         <button onClick={onLoadSamples} className="px-3 py-2 rounded bg-white/10 hover:bg-white/20">Load 10k</button>
                       </div>
@@ -492,17 +492,17 @@ export const LQFTBenchmarkPage = ({ theme }) => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
                       <div className="p-3 rounded border border-white/10 bg-white/5">
-                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <div className="flex flex-wrap items-center gap-2 mb-2 max-lg:grid max-lg:grid-cols-[1fr_auto] max-lg:mb-0">
                           <label htmlFor="compare-n" className="text-sm text-gray-300">Compare N</label>
                           <input id="compare-n" type="number" value={compareN} onChange={(e) => setCompareN(Number(e.target.value))} className="w-24 px-2 py-1 bg-white/5 border border-white/10 rounded text-white" />
-                          <button onClick={runComparison} disabled={runningCompare} className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 disabled:opacity-60">{runningCompare ? 'Running...' : 'Run Comparison'}</button>
+                          <button onClick={runComparison} disabled={runningCompare} className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 disabled:opacity-60 max-lg:col-span-full max-lg:min-h-11 max-lg:rounded-xl">{runningCompare ? 'Running...' : 'Run Comparison'}</button>
                         </div>
                       </div>
                       <div className="p-3 rounded border border-white/10 bg-white/5">
-                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <div className="flex flex-wrap items-center gap-2 mb-2 max-lg:grid max-lg:grid-cols-[1fr_auto] max-lg:mb-0">
                           <label htmlFor="memory-n" className="text-sm text-gray-300">Memory N</label>
                           <input id="memory-n" type="number" value={memoryN} onChange={(e) => setMemoryN(Number(e.target.value))} className="w-24 px-2 py-1 bg-white/5 border border-white/10 rounded text-white" />
-                          <button onClick={runMemoryDensity} disabled={runningMemory} className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 disabled:opacity-60">{runningMemory ? 'Running...' : 'Memory Density'}</button>
+                          <button onClick={runMemoryDensity} disabled={runningMemory} className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 disabled:opacity-60 max-lg:col-span-full max-lg:min-h-11 max-lg:rounded-xl">{runningMemory ? 'Running...' : 'Memory Density'}</button>
                         </div>
                       </div>
                     </div>
@@ -513,7 +513,7 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                         <div className="space-y-3">
                           <input aria-label={t('lqftApp.key')} value={keyInput} onChange={(e) => setKeyInput(e.target.value)} placeholder={t('lqftApp.key')} className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white" />
                           <input aria-label={t('lqftApp.value')} value={valueInput} onChange={(e) => setValueInput(e.target.value)} placeholder={t('lqftApp.value')} className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-white" />
-                          <div className="flex flex-wrap gap-2">
+                          <div className="flex flex-wrap gap-2 max-lg:[&>button]:min-w-[6rem] max-lg:[&>button]:flex-1 max-lg:[&>button]:rounded-xl">
                             <button onClick={onInsert} className="px-3 py-2.5 min-h-[44px] rounded bg-white/10 hover:bg-white/20">Insert</button>
                             <button onClick={onSearch} className="px-3 py-2.5 min-h-[44px] rounded bg-white/10 hover:bg-white/20">Search</button>
                             <button onClick={onDelete} className="px-3 py-2.5 min-h-[44px] rounded bg-white/10 hover:bg-white/20">Delete</button>
@@ -544,7 +544,7 @@ export const LQFTBenchmarkPage = ({ theme }) => {
                             <div className="text-gray-400">No sample entries yet.</div>
                           ) : (
                             snapshot.sample.map(([k, v]) => (
-                              <div key={k} className="text-gray-300"><span className="text-gray-400">{k}</span>: <span className="text-white">{String(v)}</span></div>
+                              <div key={k} className="text-gray-300 max-lg:[overflow-wrap:anywhere]"><span className="text-gray-400">{k}</span>: <span className="text-white">{String(v)}</span></div>
                             ))
                           )}
                         </div>

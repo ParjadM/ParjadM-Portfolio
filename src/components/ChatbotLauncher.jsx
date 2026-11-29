@@ -44,12 +44,12 @@ export function ChatbotLauncher({ theme = 'green' }) {
   }, [loadChatbot]);
 
   return (
-    <div className="fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 z-[9999] pointer-events-none">
-      {loadFailed && <p role="alert" className="absolute bottom-24 right-4 w-64 rounded-lg bg-gray-900 p-3 text-white sm:bottom-16 sm:right-0">{t('chatbot.loadFailed')}</p>}
+    <div className="site-chat-launcher fixed inset-0 sm:inset-auto sm:bottom-6 sm:right-6 z-[9999] pointer-events-none">
+      {loadFailed && <p role="alert" className="site-chat-error absolute bottom-24 right-4 w-64 rounded-lg bg-gray-900 p-3 text-white sm:bottom-16 sm:right-0">{t('chatbot.loadFailed')}</p>}
       <button
         type="button"
         onClick={() => loadChatbot({})}
-        className={`absolute bottom-safe-fab right-4 sm:bottom-0 sm:right-0 p-4 min-w-[56px] min-h-[56px] flex items-center justify-center rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 shadow-emerald-500/20 pointer-events-auto ${gradientClass}`}
+        className={`site-chat-trigger absolute bottom-safe-fab right-4 sm:bottom-0 sm:right-0 p-4 min-w-[56px] min-h-[56px] flex items-center justify-center rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 shadow-emerald-500/20 pointer-events-auto ${gradientClass}`}
         aria-label={t('chatbot.openLabel')}
         aria-haspopup="dialog"
       >

@@ -12,6 +12,8 @@ import { useFetchWithCache } from '../utils/useFetchWithCache.js';
 import { SEO } from '../components/SEO.jsx';
 import { getAccent } from '../utils/themeTokens.js';
 import { NotFoundPage } from './NotFoundPage.jsx';
+import './SecondaryPageControls.css';
+import './BlogSection.css';
 
 export const BlogSection = ({ theme }) => {
     const { t, i18n } = useTranslation();
@@ -61,7 +63,7 @@ export const BlogSection = ({ theme }) => {
             />
             <div className="container mx-auto max-w-7xl">
                 <Reveal>
-                <div className="text-center mb-10 md:mb-16">
+                <div className="secondary-page-intro text-center mb-10 md:mb-16">
                     <h1 ref={titleRef} tabIndex={-1} className="scroll-mt-28 text-4xl md:text-5xl font-bold text-white mb-4">{t('blog.title')}</h1>
                     <p className="text-gray-300 max-w-2xl mx-auto text-lg">
                         {t('blog.subtitle')}
@@ -78,7 +80,7 @@ export const BlogSection = ({ theme }) => {
                 )}
 
                 <Reveal>
-                <div className="flex flex-wrap justify-center gap-2.5 md:gap-3 mb-10 md:mb-12">
+                <div className="blog-filters secondary-segmented flex flex-wrap justify-center gap-2.5 md:gap-3 mb-10 md:mb-12">
                     {Object.entries(categories).map(([key, label]) => (
                         <button
                             key={key}
@@ -97,17 +99,17 @@ export const BlogSection = ({ theme }) => {
                 </Reveal>
 
                 {featuredPost && (
-                    <Reveal className="mb-12">
-                        <h2 className="text-2xl font-bold text-white mb-6 text-center">{t('blog.featured')}</h2>
+                    <Reveal className="blog-featured mb-12">
+                        <h2 className="blog-list-title text-2xl font-bold text-white mb-6 text-center">{t('blog.featured')}</h2>
                         <LocalizedLink to={`/blog/${featuredPost.id}`} className="block" aria-labelledby={`post-title-${featuredPost.id}`}>
                             <GlassCard theme={theme} className="p-0 md:p-0 group cursor-pointer hover:scale-[1.01] transition-transform duration-300 overflow-hidden">
                                 {featuredPost.image && (
-                                  <div className="w-full aspect-[21/9] overflow-hidden bg-black/20 flex items-center justify-center">
+                                  <div className="blog-card-cover w-full aspect-[21/9] overflow-hidden bg-black/20 flex items-center justify-center">
                                     <img src={featuredPost.image} alt="" className="w-full h-full object-contain" loading="lazy" decoding="async" />
                                   </div>
                                 )}
-                                <div className="p-6 md:p-8">
-                                <div className="flex items-center justify-between mb-3">
+                                <div className="blog-card-body p-6 md:p-8">
+                                <div className="blog-card-meta flex items-center justify-between mb-3">
                                     <span className={`px-3 py-1 rounded-full text-xs font-semibold ${tagColor}`}>
                                         {categories[featuredPost.category] || 'Post'}
                                     </span>
@@ -134,7 +136,7 @@ export const BlogSection = ({ theme }) => {
 
                 <div>
                     {(!featuredPost || gridPosts.length > 0) && <Reveal>
-                    <h2 className="text-2xl font-bold text-white mb-8 text-center">
+                    <h2 className="blog-list-title text-2xl font-bold text-white mb-8 text-center">
                         {selectedCategory === 'all' ? t('blog.blogLabel') : `${categories[selectedCategory]} ${t('blog.articlesLabel')}`}
                     </h2>
                     </Reveal>}
@@ -145,19 +147,19 @@ export const BlogSection = ({ theme }) => {
                     )}
                     {loading && <p role="status" className="sr-only">{t('blog.loading')}</p>}
                     {!loading && !error && posts.length === 0 && <p role="status" className="text-center text-gray-300">{t('blog.empty')}</p>}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="blog-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {loading && Array.from({ length: 6 }, (_, i) => <BlogCardSkeleton key={`skeleton-${i}`} />)}
                         {!loading && gridPosts.map(post => (
                             <Reveal key={post.id}>
                             <LocalizedLink to={`/blog/${post.id}`} className="block" aria-labelledby={`post-title-${post.id}`}>
                             <GlassCard theme={theme} className="p-0 group cursor-pointer hover:-translate-y-1 transition-transform duration-300 overflow-hidden">
                                 {post.image && (
-                                  <div className="w-full aspect-video overflow-hidden bg-black/20 flex items-center justify-center">
+                                  <div className="blog-card-cover w-full aspect-video overflow-hidden bg-black/20 flex items-center justify-center">
                                     <img src={post.image} alt="" className="w-full h-full object-contain" loading="lazy" decoding="async" />
                                   </div>
                                 )}
-                                <div className="p-6">
-                                <div className="flex items-center justify-between mb-3">
+                                <div className="blog-card-body p-6">
+                                <div className="blog-card-meta flex items-center justify-between mb-3">
                                     <span className={`px-2 py-1 rounded-full text-xs font-semibold ${tagColor}`}>
                                         {categories[post.category]}
                                     </span>
@@ -176,7 +178,7 @@ export const BlogSection = ({ theme }) => {
                                         </span>
                                     ))}
                                 </div>
-                                <div className="flex items-center justify-between">
+                                <div className="blog-card-footer flex items-center justify-between">
                                     <span className="text-gray-400 text-xs">{formatDate(post.date, i18n.language)}</span>
                                     <span className={`text-xs font-medium ${iconColor} group-hover:translate-x-1 transition-transform duration-300`}>
                                         {t('blog.read')}

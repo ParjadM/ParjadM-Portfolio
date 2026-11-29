@@ -48,7 +48,7 @@ export function PwaUpdatePrompt({ theme = 'green' }) {
   const accent = getAccent(theme).menuActiveBorder
 
   return (
-    <div className="fixed left-3 right-3 bottom-24 lg:bottom-6 pb-safe z-[9997] pointer-events-none">
+    <div className="site-pwa-prompt fixed left-3 right-3 lg:bottom-6 pb-safe z-[9997] pointer-events-none">
       <div className="theme-toast max-w-md mx-auto pointer-events-auto flex items-start gap-3 rounded-2xl backdrop-blur-xl border border-white/10 shadow-2xl p-3">
         <div className={`shrink-0 p-2.5 rounded-xl border ${accent}`}>
           <RefreshCw className="w-5 h-5" aria-hidden="true" />

@@ -133,7 +133,7 @@ export const Layout = ({ themeId, setThemeId, cursorThemeId, setCursorThemeId, t
             {!isFullscreenRoute && <Footer theme={themeConfig.accentPrefix} />}
             
             {/* Mobile Bottom Navigation */}
-            {!isFullscreenRoute && <BottomNav theme={themeConfig.accentPrefix} />}
+            {!isFullscreenRoute && <BottomNav />}
             
             {/* AI Chatbot */}
             {!isFullscreenRoute && <ChatbotLauncher theme={themeConfig.accentPrefix} />}

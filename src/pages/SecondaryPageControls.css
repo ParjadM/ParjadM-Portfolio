@@ -1,0 +1,50 @@
+@media (max-width: 1023px) {
+  :is(.about-page, .contact-page, .blog-page) .secondary-page-intro {
+    margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  .secondary-page-intro h1 {
+    margin-bottom: .65rem;
+    font-size: clamp(2.4rem, 7vw, 3rem);
+    line-height: 1.08;
+  }
+
+  .secondary-page-intro p {
+    max-width: 52ch;
+    font-size: clamp(1rem, 2.5vw, 1.125rem);
+  }
+
+  .site-shell .secondary-segmented {
+    display: grid;
+    gap: .25rem;
+    padding: .25rem;
+    border: 1px solid var(--surface-border);
+    border-radius: .875rem;
+    background-color: var(--contrast-surface);
+  }
+
+  .site-shell .responsive-content .secondary-segmented button {
+    min-height: 44px;
+    padding: .45rem .25rem;
+    border: 1px solid transparent;
+    border-radius: .625rem;
+    background-color: transparent;
+    color: var(--contrast-muted);
+    font-size: .875rem;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+
+  .site-shell .responsive-content .secondary-segmented button:is([aria-selected="true"], [aria-pressed="true"]) {
+    border-color: color-mix(in srgb, var(--contrast-accent) 28%, transparent);
+    background-color: color-mix(in srgb, var(--contrast-accent) 12%, var(--contrast-surface));
+    color: var(--contrast-accent);
+  }
+}
+
+@media (max-width: 1023px) and (hover: hover) {
+  .site-shell .responsive-content .secondary-segmented button:not([aria-selected="true"], [aria-pressed="true"]):hover {
+    background-color: var(--contrast-surface-elevated);
+    color: var(--contrast-text);
+  }
+}

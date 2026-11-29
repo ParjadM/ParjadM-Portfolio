@@ -7,7 +7,7 @@ import { getAdvertisingConsent, getServerAdvertisingConsent, openAdvertisingChoi
 function AdvertisingChoices({ label }) {
     const consent = useSyncExternalStore(subscribeToAdvertisingConsent, getAdvertisingConsent, getServerAdvertisingConsent);
     if (consent === 'unavailable') return null;
-    return <li><button type="button" onClick={openAdvertisingChoices} className="text-sm underline">{label}</button></li>;
+    return <li><button type="button" onClick={openAdvertisingChoices} className="site-footer-choice text-sm underline">{label}</button></li>;
 }
 
 export const Footer = React.memo(function Footer({ theme }) {
@@ -47,7 +47,7 @@ export const Footer = React.memo(function Footer({ theme }) {
                 {/* Main Content - Centered Layout */}
                 <div className="max-w-4xl mx-auto">
                     {/* Brand & Description */}
-                    <div className="text-center mb-12">
+                    <div className="site-footer-brand text-center mb-12">
                         <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
                             Parjad Minooei
                         </h2>
@@ -57,7 +57,7 @@ export const Footer = React.memo(function Footer({ theme }) {
                     </div>
 
                     {/* Navigation Links */}
-                    <nav className="mb-10" aria-label={t('footer.navigation')}>
+                    <nav className="site-footer-links mb-10" aria-label={t('footer.navigation')}>
                         <ul className="flex flex-wrap justify-center gap-x-8 gap-y-4">
                             {navLinks.map(link => (
                                 <li key={link.name}>
@@ -75,7 +75,7 @@ export const Footer = React.memo(function Footer({ theme }) {
                     </nav>
 
                     {/* Social Links */}
-                    <div className="flex flex-wrap justify-center gap-4 sm:gap-6 mb-10">
+                    <div className="site-footer-socials flex flex-wrap justify-center gap-4 sm:gap-6 mb-10">
                         {socialLinks.map(social => (
                             <a
                                 key={social.name}
@@ -85,7 +85,7 @@ export const Footer = React.memo(function Footer({ theme }) {
                                 className="group relative"
                                 aria-label={social.name}
                             >
-                                <div className="p-4 bg-white/5 rounded-xl hover:bg-emerald-500/10 transition-all duration-300 text-gray-300 hover:text-emerald-400 transform hover:scale-110 hover:-translate-y-1">
+                                <div className="site-footer-social-icon p-4 bg-white/5 rounded-xl hover:bg-emerald-500/10 transition-all duration-300 text-gray-300 hover:text-emerald-400 transform hover:scale-110 hover:-translate-y-1">
                                     {social.icon}
                                 </div>
                                 {/* Tooltip */}
@@ -97,7 +97,7 @@ export const Footer = React.memo(function Footer({ theme }) {
                     </div>
 
                     {/* Divider */}
-                    <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-8"></div>
+                    <div className="site-footer-divider w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-8"></div>
 
                     {/* Copyright */}
                     <div className="text-center">

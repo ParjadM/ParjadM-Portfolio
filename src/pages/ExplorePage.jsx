@@ -6,6 +6,7 @@ import { PageTransition } from '../components/ui/PageTransition.jsx';
 import { SEO } from '../components/SEO.jsx';
 import { LocalizedLink } from '../components/ui/LocalizedLink.jsx';
 import { getAccent } from '../utils/themeTokens.js';
+import './WorkPages.css';
 
 const EXPLORE_LINK_KEYS = [
   { path: '/guides/browser-labs', labelKey: 'guide.title', descKey: 'guide.seoDesc' },
@@ -28,14 +29,14 @@ export const ExplorePage = ({ theme }) => {
   const tagClass = accentTokens.tag200;
 
   return (
-    <PageTransition className="min-h-screen py-24 px-4">
+    <PageTransition className="explore-page min-h-screen py-24 px-4">
       <SEO
         titleKey="explore.seoTitle"
         descriptionKey="explore.seoDesc"
       />
       <div className="container mx-auto max-w-4xl">
         <Reveal>
-          <div className="text-center mb-12">
+          <div className="work-page-heading text-center mb-12">
             <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-4 ${tagClass}`}>
               {t('explore.badge')}
             </span>
@@ -44,14 +45,14 @@ export const ExplorePage = ({ theme }) => {
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="work-card-grid grid grid-cols-1 sm:grid-cols-2 lg:gap-4">
           {EXPLORE_LINK_KEYS.map((item) => (
             <Reveal key={item.path}>
-              <LocalizedLink to={item.path} className="block h-full">
-                <GlassCard className="p-5 h-full hover:scale-[1.02] transition-transform duration-300" theme={theme}>
+              <LocalizedLink to={item.path} className="explore-card-link block h-full">
+                <GlassCard className="p-5 h-full lg:hover:scale-[1.02] transition-transform duration-300" theme={theme}>
                   <h2 className={`font-bold text-lg text-white group-hover:text-white ${accentTokens.text}`}>{t(item.labelKey)}</h2>
                   <p className="text-gray-400 text-sm mt-1">{t(item.descKey)}</p>
-                  <span className={`text-xs font-medium mt-3 inline-block ${accentTokens.text}`}>{t('explore.open')}</span>
+                  <span className={`explore-card-action text-xs font-medium mt-3 inline-block ${accentTokens.text}`}>{t('explore.open')}</span>
                 </GlassCard>
               </LocalizedLink>
             </Reveal>

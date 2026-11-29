@@ -62,31 +62,33 @@ export const HomeSection = ({ theme }) => {
         {/* Left: Text content */}
         <div className="text-left">
           <Reveal eager>
-          <h1 className={`text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight leading-tight bg-gradient-to-r ${gradientText} bg-clip-text text-transparent`}>
+            <h1 className={`home-hero-title text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight leading-tight bg-gradient-to-r ${gradientText} bg-clip-text text-transparent`}>
             {t('home.title')}
           </h1>
-          <p className="mt-4 text-xl md:text-2xl text-gray-300 max-w-2xl">
+          <p className="home-hero-subtitle mt-4 text-xl md:text-2xl text-gray-300 max-w-2xl">
             {t('home.subtitle1')}<span className={accentText}>{t('home.subtitle2')}</span>{t('home.subtitle3')}
           </p>
-          <div className="mt-8 flex flex-wrap justify-start gap-4">
-            <a href="https://github.com/ParjadM" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-200 hover:text-white hover:bg-white/15 hover:border-white/25 transition-all duration-300 hover:-translate-y-0.5"><Github size={26} /></a>
-            <a href="https://www.linkedin.com/in/parjadminooei" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-200 hover:text-white hover:bg-white/15 hover:border-white/25 transition-all duration-300 hover:-translate-y-0.5"><Linkedin size={26} /></a>
-            <a href="https://www.instagram.com/parjad.m/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-200 hover:text-white hover:bg-white/15 hover:border-white/25 transition-all duration-300 hover:-translate-y-0.5"><Instagram size={26} /></a>
+          <div className="home-hero-actions contents">
+            <div className="home-hero-socials mt-8 flex flex-wrap justify-start gap-4">
+              <a href="https://github.com/ParjadM" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-200 hover:text-white hover:bg-white/15 hover:border-white/25 transition-all duration-300 hover:-translate-y-0.5"><Github size={26} /></a>
+              <a href="https://www.linkedin.com/in/parjadminooei" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-200 hover:text-white hover:bg-white/15 hover:border-white/25 transition-all duration-300 hover:-translate-y-0.5"><Linkedin size={26} /></a>
+              <a href="https://www.instagram.com/parjad.m/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-200 hover:text-white hover:bg-white/15 hover:border-white/25 transition-all duration-300 hover:-translate-y-0.5"><Instagram size={26} /></a>
+            </div>
+            <RippleButton
+              to="/contact"
+              className="home-hero-cta mt-10 w-full sm:w-auto px-8 py-3.5 rounded-full text-lg font-semibold shadow-lg"
+              theme={theme}
+            >
+              {t('home.cta')}
+            </RippleButton>
           </div>
-          <RippleButton
-            to="/contact"
-            className="mt-10 w-full sm:w-auto px-8 py-3.5 rounded-full text-lg font-semibold shadow-lg"
-            theme={theme}
-          >
-            {t('home.cta')}
-          </RippleButton>
           </Reveal>
         </div>
 
         {/* Right: Portrait image */}
-        <div className="flex justify-center md:justify-end mt-4 md:mt-0">
+        <div className="home-hero-portrait flex justify-center md:justify-end mt-4 md:mt-0">
           <Reveal eager>
-          <div className="relative inline-block">
+          <div className="home-portrait-frame relative inline-block">
             <div aria-hidden="true" className={`portrait-border-glow ${glowTheme}`} />
             <div className={`portrait-border ${borderTheme}`}>
               <img 
@@ -105,7 +107,7 @@ export const HomeSection = ({ theme }) => {
       </div>
 
       {/* Scroll cue */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center text-gray-400 pointer-events-none select-none">
+      <div className="home-scroll-cue absolute bottom-6 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center text-gray-400 pointer-events-none select-none">
         <span className="text-xs uppercase tracking-widest mb-1">{t('home.scroll')}</span>
         <ChevronDownIcon className="w-5 h-5 animate-bounce" />
       </div>
@@ -113,17 +115,17 @@ export const HomeSection = ({ theme }) => {
 
     {/* Featured projects */}
     {featuredProjects.length > 0 && (
-      <section className="relative py-12 md:py-20 px-6 section-glow">
+      <section className="home-band relative py-12 md:py-20 px-6 section-glow">
         <div className="container mx-auto max-w-6xl">
           <Reveal>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between mb-8 md:mb-10">
+          <div className="home-band-heading flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between mb-8 md:mb-10">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white">{t('home.featuredTitle')}</h2>
             <LocalizedLink to="/projects" className={`text-sm font-semibold ${accentText} hover:underline shrink-0`}>
               {t('home.viewAllProjects')}
             </LocalizedLink>
           </div>
           </Reveal>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className="home-featured-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
             {featuredProjects.map((project) => {
               const url = String(project.liveUrl || project.githubUrl || '').trim();
               const external = /^https?:\/\//i.test(url);
@@ -143,9 +145,9 @@ export const HomeSection = ({ theme }) => {
                         <div className="w-full h-full flex items-center justify-center text-gray-500 text-sm font-semibold">{project.title}</div>
                       )}
                     </div>
-                    <div className="p-6 flex flex-col flex-grow">
+                    <div className="home-card-copy p-6 flex flex-col flex-grow">
                       <h3 className="text-xl font-bold text-white mb-2">{project.title}</h3>
-                      <div className="flex flex-wrap gap-2 mb-3 min-h-[1.75rem]">
+                      <div className="home-project-tags flex flex-wrap gap-2 mb-3 min-h-[1.75rem]">
                         {(project.tags || []).slice(0, 3).map((tag) => (
                           <span key={tag} className={`${tagClasses} text-xs font-semibold px-2.5 py-1 rounded-full`}>{tag}</span>
                         ))}
@@ -163,7 +165,7 @@ export const HomeSection = ({ theme }) => {
     )}
 
     {/* Skills strip */}
-    <section className="relative py-10 md:py-14 px-6 bg-dots">
+    <section className="home-band relative py-10 md:py-14 px-6 bg-dots">
       <div className="container mx-auto max-w-5xl text-center">
         <Reveal>
         <h2 className="text-2xl md:text-3xl font-bold text-white mb-6 md:mb-8">{t('home.skillsTitle')}</h2>
@@ -180,22 +182,22 @@ export const HomeSection = ({ theme }) => {
 
     {/* Latest blog posts */}
     {latestPosts.length > 0 && (
-      <section className="relative py-12 md:py-20 px-6">
+      <section className="home-band relative py-12 md:py-20 px-6">
         <div className="container mx-auto max-w-5xl">
           <Reveal>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between mb-8 md:mb-10">
+          <div className="home-band-heading flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between mb-8 md:mb-10">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white">{t('home.latestPosts')}</h2>
             <LocalizedLink to="/blog" className={`text-sm font-semibold ${accentText} hover:underline shrink-0`}>
               {t('home.viewBlog')}
             </LocalizedLink>
           </div>
           </Reveal>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="home-post-grid grid grid-cols-1 md:grid-cols-2 gap-6">
             {latestPosts.map((post) => (
               <Reveal key={post.id}>
                 <LocalizedLink to={`/blog/${post.id}`} className="block h-full">
-                  <GlassCard className="p-6 h-full cursor-pointer">
-                    <div className="flex items-center justify-between mb-3">
+                  <GlassCard className="home-card-copy p-6 h-full cursor-pointer">
+                    <div className="home-post-meta flex items-center justify-between mb-3">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${tagClasses}`}>{post.category || 'personal'}</span>
                       <span className="text-gray-400 text-xs">{formatDate(post.date, i18n.language)}</span>
                     </div>
@@ -211,7 +213,7 @@ export const HomeSection = ({ theme }) => {
     )}
 
     {/* Closing CTA */}
-    <section className="relative py-12 md:py-20 px-6 section-glow">
+    <section className="home-band home-contact-band relative py-12 md:py-20 px-6 section-glow">
       <div className="container mx-auto max-w-4xl">
         <Reveal>
         <GlassCard className="p-7 md:p-14 text-center">

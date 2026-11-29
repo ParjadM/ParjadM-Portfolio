@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
+import React, { useCallback, useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Palette, Menu } from '../ui/Icons.jsx';
-import { Monitor, Newspaper, Film, Terminal, MessageSquare, Activity, ChevronDown } from 'lucide-react';
+import { Monitor, Newspaper, Film, Terminal, MessageSquare, Activity, ChevronDown, ChevronRight, X } from 'lucide-react';
 import { GlassCard } from '../ui/GlassCard.jsx';
 import Logo from '../../Images/Logo.webp';
 import {
@@ -24,6 +24,7 @@ import { useSwipeDown } from '../../utils/useSwipeDown.js';
 import { useFocusTrap } from '../../utils/useFocusTrap.js';
 import { useVisitorCount } from '../../utils/useVisitorCount.js';
 import { useMenuPopover } from '../../utils/useMenuPopover.js';
+import './ResponsiveNavigation.css';
 
 const THEME_SWATCHES = {
     'emerald-dark': ['#091014', '#34d399'],
@@ -62,6 +63,12 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
     const handleNavClick = () => {
         if (setIsMobileMenuOpen) setIsMobileMenuOpen(false);
     };
+
+    const showMobileMenu = useCallback(() => {
+        setIsPaletteOpen(false);
+        setIsMoreOpen(false);
+        setIsMobileMenuOpen?.(true);
+    }, [setIsMobileMenuOpen]);
 
     const menuScrollRef = useRef(null);
     const menuSwipeHandlers = useSwipeDown(() => setIsMobileMenuOpen?.(false), 80, menuScrollRef);
@@ -235,17 +242,24 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
     }, [location.pathname, t]);
 
     useEffect(() => {
-        const onOpenMenu = () => setIsMobileMenuOpen?.(true);
-        window.addEventListener(MOBILE_MENU_OPEN, onOpenMenu);
-        return () => window.removeEventListener(MOBILE_MENU_OPEN, onOpenMenu);
-    }, [setIsMobileMenuOpen]);
+        window.addEventListener(MOBILE_MENU_OPEN, showMobileMenu);
+        return () => window.removeEventListener(MOBILE_MENU_OPEN, showMobileMenu);
+    }, [showMobileMenu]);
 
     useEffect(() => {
         if (!isMobileMenuOpen) return undefined;
         const prev = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
-        return () => { document.body.style.overflow = prev; };
-    }, [isMobileMenuOpen]);
+        const desktop = window.matchMedia('(min-width: 1024px)');
+        const closeOnDesktop = (event) => {
+            if (event.matches) setIsMobileMenuOpen?.(false);
+        };
+        desktop.addEventListener('change', closeOnDesktop);
+        return () => {
+            document.body.style.overflow = prev;
+            desktop.removeEventListener('change', closeOnDesktop);
+        };
+    }, [isMobileMenuOpen, setIsMobileMenuOpen]);
 
     // Close popovers on route changes.
     useEffect(() => {
@@ -286,7 +300,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                             setThemeId(themeOption.id);
                             setIsPaletteOpen(false);
                         }}
-                        className={`w-full text-left px-4 py-2 text-sm transition-colors flex items-center justify-between gap-2 ${
+                        className={`compact-palette-option w-full text-left px-4 py-2 text-sm transition-colors flex items-center justify-between gap-2 ${
                             isSelected
                                 ? accent.menuActive
                                 : isNext
@@ -329,7 +343,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                             setCursorThemeId(cursorOption.id);
                             setIsPaletteOpen(false);
                         }}
-                        className={`w-full text-left px-4 py-2 text-sm transition-colors flex items-center gap-2 ${currentCursorThemeId === cursorOption.id ? accent.menuActive : 'text-gray-300 hover:bg-white/10'}`}
+                        className={`compact-palette-option w-full text-left px-4 py-2 text-sm transition-colors flex items-center gap-2 ${currentCursorThemeId === cursorOption.id ? accent.menuActive : 'text-gray-300 hover:bg-white/10'}`}
                     >
                         <span className={`cursor-glyph cursor-glyph--${cursorOption.id}`} aria-hidden="true" />
                         <span className="min-w-0 truncate">{t(cursorOption.nameKey)}</span>
@@ -380,7 +394,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex container mx-auto px-6 py-4 justify-between items-center" aria-label={t('a11y.primaryNavigation')}>
                 <LocalizedLink to="/" className="text-2xl font-bold text-white tracking-wider inline-flex items-center transition-transform hover:scale-105">
-                    <img src={Logo} width="400" height="400" alt={`Parjad Minooei — ${t('nav.Home')}`} className="h-[4.5rem] w-auto drop-shadow-lg" />
+                    <img src={Logo} width="216" height="216" alt={`Parjad Minooei — ${t('nav.Home')}`} className="h-[4.5rem] w-auto drop-shadow-lg" />
                 </LocalizedLink>
 
                 <GlassCard className="!rounded-full border border-white/10 shadow-lg backdrop-blur-md" theme={theme}>
@@ -460,34 +474,45 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
             </nav>
 
             {/* Mobile & Tablet Navigation (< lg) */}
-            <nav className="mobile-header lg:hidden px-4 md:px-6 pt-safe-or-4 pb-3" aria-label={t('a11y.primaryNavigation')}>
-                <GlassCard className="!rounded-2xl border border-white/10 shadow-lg backdrop-blur-md px-4 py-2" theme={theme}>
+            <nav className="mobile-header lg:hidden" aria-label={t('a11y.primaryNavigation')}>
+                <GlassCard className="mobile-header-panel !rounded-full" theme={theme}>
                     <div className="flex justify-between items-center gap-2">
-                        <LocalizedLink to="/" className="inline-flex items-center shrink-0">
-                            <img src={Logo} width="400" height="400" alt={`Parjad Minooei — ${t('nav.Home')}`} className="h-8 w-auto drop-shadow-md" />
+                        <LocalizedLink to="/" className="mobile-header-brand">
+                            <img src={Logo} width="216" height="216" alt={`Parjad Minooei — ${t('nav.Home')}`} />
                         </LocalizedLink>
 
-                        <div className="flex items-center gap-1.5 sm:gap-2">
+                        <ul className="mobile-header-links hidden md:flex items-center gap-1">
+                            {navItems.map((item) => (
+                                <li key={item.path}>
+                                    <LocalizedLink to={item.path} aria-current={isActive(item.path) ? 'page' : undefined}>
+                                        {item.name}
+                                    </LocalizedLink>
+                                </li>
+                            ))}
+                        </ul>
+
+                        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                             <LanguageSwitcher onLanguageChange={onLanguageChange} />
                             <button
                                 ref={mobilePaletteTriggerRef}
                                 type="button"
                                 onClick={() => openPalette(mobilePaletteTriggerRef)}
-                                className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:bg-white/20 transition-all"
+                                className="mobile-header-control"
                                 aria-label={t('a11y.themeMenu')}
                                 aria-haspopup="menu"
                                 aria-expanded={isPaletteOpen}
                                 aria-controls={isPaletteOpen ? paletteMenuId : undefined}
                             >
-                                <Palette className="w-4 h-4" aria-hidden="true" />
+                                <Palette className="size-5" aria-hidden="true" />
                             </button>
                             <button
                                 type="button"
-                                onClick={() => setIsMobileMenuOpen?.(true)}
-                                className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:bg-white/20 transition-all"
+                                onClick={showMobileMenu}
+                                className="mobile-header-control mobile-header-menu"
                                 aria-label={t('a11y.openMenu')}
                                 aria-expanded={isMobileMenuOpen}
                                 aria-haspopup="dialog"
+                                aria-controls={isMobileMenuOpen ? 'site-navigation-dialog' : undefined}
                             >
                                 <Menu className="w-5 h-5" aria-hidden="true" />
                             </button>
@@ -498,136 +523,126 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                 {isMobileMenuOpen && typeof document !== 'undefined' && createPortal(
                     <div
                         ref={menuTrapRef}
+                        id="site-navigation-dialog"
                         role="dialog"
                         aria-modal="true"
-                        aria-label={t('a11y.siteMenu')}
-                        data-theme={currentThemeId}
-                        className={`site-menu ${popoverThemeClass} fixed inset-0 z-[99999] flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden backdrop-blur-3xl transition-all duration-300`}
+                        aria-labelledby="site-navigation-title"
+                        className="site-menu-overlay"
+                        onClick={(event) => {
+                            if (event.target === event.currentTarget) handleNavClick();
+                        }}
                         {...menuSwipeHandlers}
                     >
-                        <button
-                            type="button"
-                            onClick={() => setIsMobileMenuOpen(false)}
-                            className="absolute top-safe-or-4 right-4 z-10 p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-all"
-                            aria-label={t('a11y.closeMenu')}
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                        </button>
-
-                        <div ref={menuScrollRef} className="mobile-menu-scroll flex-1 min-h-0 overflow-y-auto overscroll-y-contain px-4 md:px-8 pt-[calc(4.5rem+env(safe-area-inset-top))] pb-safe-or-6">
-                            <div className="flex flex-col items-center space-y-4 md:space-y-5 w-full max-w-sm md:max-w-2xl mx-auto">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 md:gap-y-4 w-full md:justify-items-center">
-                            {navItems.map(item => (
-                                <LocalizedLink
-                                    key={item.name}
-                                    to={item.path}
+                        <div className={`site-menu ${popoverThemeClass}`} data-theme={currentThemeId}>
+                            <div className="site-menu-toolbar">
+                                <h2 id="site-navigation-title">{t('a11y.siteMenu')}</h2>
+                                <button
+                                    type="button"
                                     onClick={handleNavClick}
-                                    aria-current={isActive(item.path) ? 'page' : undefined}
-                                    className={`menu-primary-link text-2xl md:text-2xl font-extrabold tracking-tight transition-all duration-300 text-center ${isActive(item.path) ? accent.text300 : 'text-gray-300 hover:text-white'}`}
+                                    className="mobile-header-control"
+                                    aria-label={t('a11y.closeMenu')}
                                 >
-                                    {item.name}
-                                </LocalizedLink>
-                            ))}
+                                    <X className="size-5" aria-hidden="true" />
+                                </button>
                             </div>
 
-                            <LocalizedLink
-                                to="/explore"
-                                onClick={handleNavClick}
-                                className={`text-xl font-bold tracking-tight ${isActive('/explore') ? accent.text : 'text-gray-300 hover:text-white'}`}
-                            >
-                                {t('nav.Explore')}
-                            </LocalizedLink>
-
-                            <div className="w-full h-px bg-white/10 my-1 md:my-2" />
-
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-2 w-full md:max-w-xl">
-                                {MORE_ITEMS.map((item) => (
-                                    <LocalizedLink key={item.path} to={item.path} onClick={handleNavClick} className="menu-secondary-link text-sm text-gray-400 hover:text-white font-medium text-center">
-                                        {item.name}
-                                    </LocalizedLink>
-                                ))}
-                            </div>
-
-                            {visitors !== null && (
-                                <div className="mt-1 md:mt-2 flex items-center justify-center space-x-2 px-4 py-2 rounded-full bg-white/5 border border-white/10">
-                                    <div className={`w-2.5 h-2.5 rounded-full animate-pulse ${accent.bgDot}`}></div>
-                                    <span className="text-gray-300 text-sm font-semibold tracking-wide">
-                                        {t('nav.Visitors', { count: visitors })}
-                                    </span>
+                            <div ref={menuScrollRef} className="mobile-menu-scroll">
+                                <div className="site-menu-grid">
+                                    {[...navItems, { name: t('nav.Explore'), path: '/explore' }].map((item) => (
+                                        <LocalizedLink
+                                            key={item.path}
+                                            to={item.path}
+                                            onClick={handleNavClick}
+                                            aria-current={isActive(item.path) ? 'page' : undefined}
+                                            className="menu-primary-link"
+                                        >
+                                            {item.name}
+                                            <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+                                        </LocalizedLink>
+                                    ))}
                                 </div>
-                            )}
 
-                            <div className="w-full mt-3 md:mt-4">
-                                <p className="mb-1 text-xs font-semibold text-gray-400 uppercase tracking-wider text-center">
-                                    {t('a11y.themes')}
-                                </p>
-                                <p className="mb-2 text-[11px] text-gray-400 tabular-nums text-center">
-                                    {t('a11y.themeDefaultCountdown', { time: themeCountdown, tz: THEME_TIME_ZONE_LABEL })}
-                                </p>
-                                <div className="grid grid-cols-2 md:grid-cols-3 gap-2 w-full">
-                                    {Object.values(THEMES).map((themeOption) => {
-                                        const isSelected = currentThemeId === themeOption.id;
-                                        const isToday = themeOption.id === dailyDefaultThemeId;
-                                        const isNext = themeOption.id === nextDailyThemeId;
-                                        const [bgColor, accentColor] = THEME_SWATCHES[themeOption.id] || ['#0f172a', '#34d399'];
-                                        return (
-                                            <button
-                                                key={themeOption.id}
-                                                type="button"
-                                                aria-pressed={isSelected}
-                                                onClick={() => {
-                                                    setThemeId(themeOption.id);
-                                                    handleNavClick();
-                                                }}
-                                                className={`relative flex items-center justify-center gap-1.5 text-center px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-                                                    isSelected
-                                                        ? accent.menuActiveBorder
-                                                        : isNext
-                                                          ? `bg-white/5 border ${accent.borderSolid} text-gray-100`
-                                                          : 'bg-white/5 border border-white/10 text-gray-300'
-                                                }`}
-                                            >
-                                                {isNext ? (
-                                                    <span className={`site-menu-badge absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${accent.borderSolid} ${accent.text}`}>
-                                                        {t('a11y.themeNextBadge')}
-                                                    </span>
-                                                ) : isToday ? (
-                                                    <span className="site-menu-badge absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border border-white/20 text-gray-300">
-                                                        {t('a11y.themeTodayBadge')}
-                                                    </span>
-                                                ) : null}
-                                                <span
-                                                    aria-hidden="true"
-                                                    className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/25"
-                                                    style={{ background: `linear-gradient(135deg, ${bgColor} 50%, ${accentColor} 50%)` }}
-                                                />
-                                                <span>{themeOption.name}</span>
-                                            </button>
-                                        );
-                                    })}
+                                <div className="site-menu-grid site-menu-more">
+                                    {MORE_ITEMS.map((item) => (
+                                        <LocalizedLink
+                                            key={item.path}
+                                            to={item.path}
+                                            onClick={handleNavClick}
+                                            aria-current={isActive(item.path) ? 'page' : undefined}
+                                            className="menu-secondary-link"
+                                        >
+                                            <span className="site-menu-link-icon" aria-hidden="true">{item.icon}</span>
+                                            <span>{item.name}</span>
+                                        </LocalizedLink>
+                                    ))}
                                 </div>
-                            </div>
 
-                            <p className="mt-3 md:mt-4 mb-1 text-xs font-semibold text-gray-400 uppercase tracking-wider w-full text-center">
-                                {t('a11y.cursorThemes')}
-                            </p>
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-2 w-full pb-4 md:pb-6">
-                                {Object.values(CURSOR_THEMES).map((cursorOption) => (
-                                    <button
-                                        key={cursorOption.id}
-                                        type="button"
-                                        aria-pressed={currentCursorThemeId === cursorOption.id}
-                                        onClick={() => {
-                                            setCursorThemeId(cursorOption.id);
-                                            handleNavClick();
-                                        }}
-                                        className={`flex items-center justify-center gap-2 text-center px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${currentCursorThemeId === cursorOption.id ? accent.menuActiveBorder : 'bg-white/5 border border-white/10 text-gray-300'}`}
-                                    >
-                                        <span className={`cursor-glyph cursor-glyph--${cursorOption.id}`} aria-hidden="true" />
-                                        <span>{t(cursorOption.nameKey)}</span>
-                                    </button>
-                                ))}
-                            </div>
+                                {visitors !== null && (
+                                    <div className="site-menu-visitors flex items-center gap-2">
+                                        <div className={`size-2 rounded-full ${accent.bgDot}`} aria-hidden="true" />
+                                        <span>{t('nav.Visitors', { count: visitors })}</span>
+                                    </div>
+                                )}
+
+                                <div className="site-menu-settings">
+                                    <div>
+                                        <h3>{t('a11y.themes')}</h3>
+                                        <p>{t('a11y.themeDefaultCountdown', { time: themeCountdown, tz: THEME_TIME_ZONE_LABEL })}</p>
+                                        <div className="site-menu-grid site-menu-options">
+                                            {Object.values(THEMES).map((themeOption) => {
+                                                const isSelected = currentThemeId === themeOption.id;
+                                                const isToday = themeOption.id === dailyDefaultThemeId;
+                                                const isNext = themeOption.id === nextDailyThemeId;
+                                                const [bgColor, accentColor] = THEME_SWATCHES[themeOption.id] || ['#0f172a', '#34d399'];
+                                                return (
+                                                    <button
+                                                        key={themeOption.id}
+                                                        type="button"
+                                                        aria-pressed={isSelected}
+                                                        onClick={() => {
+                                                            setThemeId(themeOption.id);
+                                                            handleNavClick();
+                                                        }}
+                                                        className="site-menu-option"
+                                                    >
+                                                        <span
+                                                            aria-hidden="true"
+                                                            className="size-2.5 shrink-0 rounded-full border border-current/25"
+                                                            style={{ background: `linear-gradient(135deg, ${bgColor} 50%, ${accentColor} 50%)` }}
+                                                        />
+                                                        <span>{themeOption.name}</span>
+                                                        {(isNext || isToday) && (
+                                                            <span className="site-menu-badge">
+                                                                {t(isNext ? 'a11y.themeNextBadge' : 'a11y.themeTodayBadge')}
+                                                            </span>
+                                                        )}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <h3>{t('a11y.cursorThemes')}</h3>
+                                        <div className="site-menu-grid site-menu-options">
+                                            {Object.values(CURSOR_THEMES).map((cursorOption) => (
+                                                <button
+                                                    key={cursorOption.id}
+                                                    type="button"
+                                                    aria-pressed={currentCursorThemeId === cursorOption.id}
+                                                    onClick={() => {
+                                                        setCursorThemeId(cursorOption.id);
+                                                        handleNavClick();
+                                                    }}
+                                                    className="site-menu-option"
+                                                >
+                                                    <span className={`cursor-glyph cursor-glyph--${cursorOption.id}`} aria-hidden="true" />
+                                                    <span>{t(cursorOption.nameKey)}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>,

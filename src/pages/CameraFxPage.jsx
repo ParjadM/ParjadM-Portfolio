@@ -162,22 +162,41 @@ export const CameraFxPage = ({ theme }) => {
         .camera-fx-live {
           animation: camera-fx-pulse 1.8s ease-in-out infinite;
         }
+        @media (max-width: 1023px) {
+          .camera-fx-btn {
+            min-height: 44px;
+          }
+        }
+        @media (max-width: 639px) {
+          .camera-fx-canvas:has(.camera-fx-idle) {
+            aspect-ratio: auto;
+          }
+          .camera-fx-idle {
+            position: relative;
+            min-height: 15rem;
+            gap: .625rem;
+            padding: 1rem .75rem;
+          }
+          .camera-fx-idle p {
+            line-height: 1.5;
+          }
+        }
       `}</style>
 
       <div className="camera-fx-shell camera-fx-grid relative min-h-[100dvh] bg-[var(--fx-bg)] text-white overflow-hidden">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_75%)]" />
 
-        <div className="relative z-10 container mx-auto px-4 pt-8 pb-28 md:pb-10 max-w-6xl">
+        <div className="relative z-10 container mx-auto px-4 pt-8 pb-28 md:pb-10 max-w-6xl max-lg:px-2 max-lg:pt-3 max-lg:pb-10">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
             <div>
               <LocalizedLink
                 to="/projects"
-                className="text-sm text-white/50 hover:text-white transition-colors"
+                className="text-sm text-white/50 hover:text-white transition-colors max-lg:inline-flex max-lg:min-h-11 max-lg:items-center"
               >
                 {t('cameraFx.back')}
               </LocalizedLink>
-              <div className="mt-3 flex items-center gap-3">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-[var(--fx-accent)]">
+              <div className="mt-3 flex items-center gap-3 max-lg:items-start">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-[var(--fx-accent)] max-lg:shrink-0">
                   <Hand className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -187,7 +206,7 @@ export const CameraFxPage = ({ theme }) => {
                   <p className="text-white/60 text-sm md:text-base max-w-xl mt-1">
                     {t('cameraFx.subtitle')}
                   </p>
-                  <LocalizedLink to="/guides/browser-labs#camera-fx" className="inline-block mt-2 text-sm underline underline-offset-4">{t('guide.camera.title')}</LocalizedLink>
+                  <LocalizedLink to="/guides/browser-labs#camera-fx" className="inline-block mt-2 text-sm underline underline-offset-4 max-lg:inline-flex max-lg:min-h-11 max-lg:items-center">{t('guide.camera.title')}</LocalizedLink>
                 </div>
               </div>
             </div>
@@ -218,9 +237,9 @@ export const CameraFxPage = ({ theme }) => {
                 <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
                 {!active && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
-                    <div className="rounded-full border border-white/10 bg-white/5 p-5 text-[var(--fx-accent)]">
-                      <Camera className="h-8 w-8" aria-hidden="true" />
+                  <div className="camera-fx-idle absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
+                    <div className="rounded-full border border-white/10 bg-white/5 p-5 text-[var(--fx-accent)] max-sm:p-3">
+                      <Camera className="h-8 w-8 max-sm:h-6 max-sm:w-6" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-lg font-semibold">{t('cameraFx.idleTitle')}</p>

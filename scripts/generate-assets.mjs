@@ -20,7 +20,7 @@ const serverAssetsDir = path.join(root, 'server', 'assets');
 const WEBP_SOURCES = [
   { file: 'Parjad.jpg', maxWidth: 800 },
   { file: 'ParjadM.png', maxWidth: 800 },
-  { file: 'Logo.png', maxWidth: 400 },
+  { file: 'Logo.png', maxWidth: 216 },
   { file: 'CodeQuest.jpg', maxWidth: 1280 },
   { file: 'Binary 1010 Generator.jpg', maxWidth: 1280 },
   { file: 'SpaceShooter.jpg', maxWidth: 1280 },

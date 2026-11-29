@@ -1,0 +1,104 @@
+@media (max-width: 1023px) {
+  .projects-page,
+  .explore-page {
+    min-height: auto;
+  }
+
+  .work-page-heading h1 {
+    font-size: clamp(2rem, 5.4vw, 2.75rem);
+    line-height: 1.1;
+  }
+
+  .work-card-grid {
+    gap: clamp(1rem, 2.2vw, 1.5rem);
+  }
+
+  .projects-page .work-page-heading p,
+  .explore-page .work-page-heading {
+    margin-bottom: clamp(1.5rem, 4vw, 2.25rem);
+  }
+
+  .projects-page .work-page-heading .project-guide-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 1rem;
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    background: var(--contrast-surface-elevated);
+    color: var(--contrast-accent);
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .project-card .project-card-copy {
+    padding: clamp(1rem, 2.4vw, 1.5rem);
+  }
+
+  .project-card .project-tags {
+    min-height: 0;
+    margin-bottom: .75rem;
+  }
+
+  .project-card .project-tags:empty {
+    display: none;
+  }
+
+  .project-card .project-description {
+    margin-bottom: 1rem;
+    font-size: .94rem;
+    overflow-wrap: anywhere;
+  }
+
+  .projects-page .project-card .project-actions {
+    justify-content: flex-start;
+    gap: .5rem;
+    padding-top: .75rem;
+  }
+
+  .project-actions .project-action-links {
+    display: contents;
+  }
+
+  .project-card .project-actions :is(button, .project-link) {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: .5rem .625rem;
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .projects-page .project-actions .project-live-action {
+    background-color: color-mix(in srgb, var(--contrast-accent) 9%, var(--contrast-surface));
+    border-color: color-mix(in srgb, var(--contrast-accent) 36%, var(--surface-border));
+    color: var(--contrast-accent);
+  }
+
+  .projects-pagination button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .explore-card-link {
+    border-radius: 18px;
+  }
+
+  .explore-card-link .glass-card {
+    padding: clamp(1rem, 2.4vw, 1.5rem);
+  }
+
+  .explore-card-link .glass-card > div:last-child {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .explore-card-link .explore-card-action {
+    align-self: flex-start;
+    margin-top: auto;
+    padding-top: .75rem;
+    font-size: .85rem;
+  }
+}

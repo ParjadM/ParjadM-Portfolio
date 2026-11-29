@@ -7,7 +7,8 @@ import { PageTransition } from '../components/ui/PageTransition.jsx';
 import { SEO } from '../components/SEO.jsx';
 import { LocalizedLink } from '../components/ui/LocalizedLink.jsx';
 import { getAccent } from '../utils/themeTokens.js';
-// Note: Images imports will be broken if not fixed, but we'll assume they are handled or fix them later.
+import './SecondaryPageControls.css';
+import './SecondaryPages.css';
 
 export const ContactSection = ({ theme }) => {
     const { t } = useTranslation();
@@ -81,7 +82,7 @@ export const ContactSection = ({ theme }) => {
     const gradientClass = accent.gradientBtn;
 
     return (
-        <PageTransition className="min-h-screen flex items-center justify-center py-20 px-4">
+        <PageTransition className="contact-page min-h-screen flex items-center justify-center py-20 px-4">
             <SEO 
                 titleKey="seo.contactTitle"
                 descriptionKey="seo.contactDesc"
@@ -89,7 +90,7 @@ export const ContactSection = ({ theme }) => {
             <div className="container mx-auto max-w-6xl">
                 {/* Header */}
                 <Reveal>
-                <div className="text-center mb-10 md:mb-16">
+                <div className="secondary-page-intro text-center mb-10 md:mb-16">
                     <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">{t('contact.title')}</h1>
                     <p className="text-gray-300 max-w-2xl mx-auto text-lg">
                         {t('contact.subtitle')}
@@ -97,10 +98,10 @@ export const ContactSection = ({ theme }) => {
                 </div>
                 </Reveal>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+                <div className="contact-layout grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
                     {/* Contact Form */}
                     <Reveal>
-                    <GlassCard className="p-6 md:p-8">
+                    <GlassCard className="contact-form-card p-6 md:p-8">
                         <h2 className="text-2xl font-bold text-white mb-6">{t('contact.form.title')}</h2>
                         <noscript><p className="mb-4">{t('contact.form.enable')}</p></noscript>
                         <form method="post" action="/api/contact" onSubmit={handleSubmit} className="mobile-input">
@@ -112,7 +113,7 @@ export const ContactSection = ({ theme }) => {
                                     <input name="company" tabIndex={-1} autoComplete="off" value={formData.company} onChange={handleInputChange} />
                                 </label>
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="contact-name-email grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
                                         {t('contact.form.nameLabel')}
@@ -189,7 +190,7 @@ export const ContactSection = ({ theme }) => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className={`w-full py-4 px-6 rounded-lg font-semibold text-white transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed ${gradientClass}`}
+                                className={`contact-submit w-full py-4 px-6 rounded-lg font-semibold text-white transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed ${gradientClass}`}
                             >
                                 {isSubmitting ? (
                                     <div className="flex items-center justify-center">
@@ -201,7 +202,7 @@ export const ContactSection = ({ theme }) => {
                                 )}
                             </button>
 
-                            <LocalizedLink to="/privacy" className="inline-block text-sm underline underline-offset-4">{t('footer.privacy')}</LocalizedLink>
+                            <LocalizedLink to="/privacy" className="contact-privacy inline-block text-sm underline underline-offset-4">{t('footer.privacy')}</LocalizedLink>
                             
                             <div role="status" className={submitStatus === 'success' ? 'p-4 bg-green-500/20 border border-green-500/30 rounded-lg text-green-300 text-center' : 'sr-only'}>
                                 {isSubmitting ? t('contact.form.sending') : submitStatus === 'success' && t('contact.form.success')}
@@ -217,11 +218,11 @@ export const ContactSection = ({ theme }) => {
                     </Reveal>
 
                     {/* Contact Methods */}
-                    <div className="space-y-6 md:space-y-8">
+                    <div className="contact-sidebar space-y-6 md:space-y-8">
                         <Reveal>
-                        <GlassCard className="p-6 md:p-8">
+                        <GlassCard className="contact-methods-card p-6 md:p-8">
                             <h2 className="text-2xl font-bold text-white mb-6">{t('contact.info.title')}</h2>
-                            <div className="space-y-6">
+                            <div className="contact-methods space-y-6">
                                 {contactMethods.map((method, index) => (
                                     <a
                                         key={index}
@@ -240,7 +241,7 @@ export const ContactSection = ({ theme }) => {
                                             <p className="text-sm text-gray-400 group-hover:text-gray-300 transition-colors duration-300">
                                                 {method.description}
                                             </p>
-                                            <p className={`text-xs mt-1 truncate font-medium ${accent.text300Soft}`}>
+                                            <p className={`contact-method-value text-xs mt-1 truncate font-medium ${accent.text300Soft}`}>
                                                 {method.value}
                                             </p>
                                         </div>
@@ -251,7 +252,7 @@ export const ContactSection = ({ theme }) => {
                         </Reveal>
                         
                         <Reveal>
-                        <GlassCard className="p-6 md:p-8 overflow-hidden relative">
+                        <GlassCard className="contact-availability p-6 md:p-8 overflow-hidden relative">
                             <div className="relative z-10">
                                 <h2 className="text-2xl font-bold text-white mb-4">{t('contact.info.availability')}</h2>
                                 <div className="flex items-center space-x-4">
@@ -261,11 +262,11 @@ export const ContactSection = ({ theme }) => {
                                     </div>
                                     <p className="text-gray-300">{t('contact.info.availabilityStatus')}</p>
                                 </div>
-                                <div className="mt-6 p-4 bg-white/5 rounded-lg border border-white/10 flex items-center justify-between">
+                                <div className="contact-availability-detail mt-6 p-4 bg-white/5 rounded-lg border border-white/10 flex items-center justify-between">
                                     <div className="text-gray-400 text-sm">{t('contact.info.responseTime')}</div>
                                     <div className="text-white font-medium">{t('contact.info.responseTimeValue')}</div>
                                 </div>
-                                <div className="mt-3 p-4 bg-white/5 rounded-lg border border-white/10 flex items-center justify-between">
+                                <div className="contact-availability-detail mt-3 p-4 bg-white/5 rounded-lg border border-white/10 flex items-center justify-between">
                                     <div className="text-gray-400 text-sm">{t('contact.info.location')}</div>
                                     <div className="text-white font-medium">{t('contact.info.locationValue')}</div>
                                 </div>
