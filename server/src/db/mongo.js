@@ -43,17 +43,36 @@ ProjectSchema.index({ featured: -1, order: 1, _id: 1 })
 
 export const Project = mongoose.models.Project || mongoose.model('Project', ProjectSchema, 'projects')
 
-export async function connectMongo(uri) {
-  if (!uri) throw new Error('Missing MONGODB_URI')
+const mongoPoolOptions = {
+  maxPoolSize: 5,
+  minPoolSize: 0,
+  maxIdleTimeMS: 60_000,
+  maxConnecting: 2,
+  waitQueueTimeoutMS: 2_000,
+  serverSelectionTimeoutMS: 5_000,
+}
 
-  // Avoid re-connecting if already connected
-  if (mongoose.connection.readyState === 1) return mongoose.connection
+const connection = mongoose.connection
+let establishedClient
+connection.on('close', () => { establishedClient = undefined })
 
+export function isMongoConnected() {
+  return connection.readyState === mongoose.STATES.connected
+}
+
+export async function connectMongo(uri, appName) {
+  if (establishedClient) {
+    // Mongoose can report a warm client's topology as disconnected after suspension.
+    // Let that client select a server again before using it for application requests.
+    await establishedClient.db().command({ ping: 1 }, { timeoutMS: mongoPoolOptions.serverSelectionTimeoutMS })
+    return
+  }
   await mongoose.connect(uri, {
+    ...mongoPoolOptions,
     dbName: process.env.MONGO_DB_NAME || 'ParjadM',
-    serverSelectionTimeoutMS: 5000,
+    appName,
   })
-  return mongoose.connection
+  establishedClient = connection.getClient()
 }
 
 // --- Analytics ---

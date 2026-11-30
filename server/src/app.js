@@ -5,7 +5,7 @@ import adminRouter from './routes/admin.js'
 import authRouter, { requireAuth } from './auth.js'
 import blogRouter from './routes/blog.js'
 import blogPages from './routes/blogPages.js'
-import { currentEngine, initDatabase } from './db/index.js'
+import { databaseRetryAfter, getDatabaseStatus, initDatabase } from './db/index.js'
 import projectsRouter from './routes/projects.js'
 import contactRouter from './routes/contact.js'
 import metricsRouter from './routes/metrics.js'
@@ -28,29 +28,25 @@ export async function createApp() {
   app.use(morgan('dev'))
 
   // Public health check and external stat proxies do not require MongoDB availability.
-  app.get('/api/health', async (_req, res) => {
-    await initDatabase().catch(() => {})
+  app.get('/api/health', (_req, res) => {
     res.json({
       status: 'ok',
       service: 'parjad-portfolio-server',
-      dbEngine: currentEngine,
-      dbConfigured: Boolean(process.env.MONGODB_URI),
+      ...getDatabaseStatus(),
       timestamp: new Date().toISOString(),
     })
   })
   app.use('/api/github-stats', githubRouter)
   app.use('/api/leetcode-stats', leetcodeRouter)
 
-  // Check connectivity on each request, including warm serverless instances.
-  // connectMongo is a no-op while connected; failures must never activate empty storage.
+  // Wait for the shared database client before any database-backed handler runs.
   app.use(async (_req, res, next) => {
     try {
       await initDatabase()
       next()
-    } catch (err) {
-      console.error('Database unavailable:', err.message)
+    } catch {
       res.setHeader('Cache-Control', 'no-store')
-      res.setHeader('Retry-After', '10')
+      res.setHeader('Retry-After', String(databaseRetryAfter()))
       res.status(503).json({ code: 'DATABASE_UNAVAILABLE', error: 'Data temporarily unavailable. Please retry.' })
     }
   })

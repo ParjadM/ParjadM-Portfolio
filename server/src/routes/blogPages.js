@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { Router } from 'express'
 import { getPublicPost, getPublicPosts, getPublicRelatedPosts } from './blog.js'
+import { databaseErrorCategory } from '../db/index.js'
 import { BLOG_RELATED_LIMIT, readBlogPage } from '../../../shared/blogPaging.js'
 import { DEFAULT_LIMIT } from '../utils/pagination.js'
 
@@ -31,7 +32,7 @@ router.get(['/blog', '/fr/blog', '/blog/:id', '/fr/blog/:id'], async (req, res) 
     // A failed suggestions query must not hide an otherwise available article.
     const related = payload?.post
       ? await getPublicRelatedPosts(id, BLOG_RELATED_LIMIT, payload.post).catch(error => {
-        console.error('Related posts unavailable:', error.message)
+        console.warn('Related posts unavailable:', databaseErrorCategory(error))
         return null
       })
       : null
@@ -44,7 +45,7 @@ router.get(['/blog', '/fr/blog', '/blog/:id', '/fr/blog/:id'], async (req, res) 
     }
     res.status(missing ? 404 : 200).type('html').send(html)
   } catch (error) {
-    console.error('Blog page unavailable:', error.message)
+    console.warn('Blog page unavailable:', databaseErrorCategory(error))
     res.set({ 'Cache-Control': 'no-store', 'Retry-After': '10' }).status(503)
       .type('text').send('Blog temporarily unavailable. Please retry.')
   }
