@@ -3,6 +3,7 @@ import { Github, Linkedin, Instagram } from '../ui/Icons.jsx';
 import { useTranslation } from 'react-i18next';
 import { LocalizedLink } from '../ui/LocalizedLink.jsx';
 import { getAdvertisingConsent, getServerAdvertisingConsent, openAdvertisingChoices, subscribeToAdvertisingConsent } from '../../utils/advertisingConsent.js';
+import { openPreferences } from '../../utils/consentManager.js';
 
 function AdvertisingChoices({ label }) {
     const consent = useSyncExternalStore(subscribeToAdvertisingConsent, getAdvertisingConsent, getServerAdvertisingConsent);
@@ -71,6 +72,16 @@ export const Footer = React.memo(function Footer({ theme }) {
                                     </LocalizedLink>
                                 </li>
                             ))}
+                            <li>
+                                <button
+                                    type="button"
+                                    data-testid="footer-cookie-settings"
+                                    onClick={openPreferences}
+                                    className="site-footer-choice text-sm underline"
+                                >
+                                    {t('footer.cookieSettings')}
+                                </button>
+                            </li>
                             {import.meta.env.VITE_ADSENSE_ENABLED === 'true' && <AdvertisingChoices label={t('footer.adChoices')} />}
                         </ul>
                     </nav>

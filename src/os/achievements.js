@@ -1,4 +1,8 @@
+import { hasConsent } from '../utils/consentManager.js';
+import { readPreferenceStorage, writePreferenceStorage } from '../utils/consentStorage.js';
+
 const KEY = 'parjadm_os_achievements';
+let memoryAchievements = [];
 
 const DEFINITIONS = [
   { id: 'first_boot', label: 'First Boot', desc: 'Boot ParjadOS for the first time' },
@@ -11,7 +15,9 @@ const DEFINITIONS = [
 
 export function getAchievements() {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+    const saved = hasConsent('preferences')
+      ? JSON.parse(readPreferenceStorage(KEY) || '[]')
+      : memoryAchievements;
     return DEFINITIONS.map(d => ({ ...d, unlocked: saved.includes(d.id) }));
   } catch {
     return DEFINITIONS.map(d => ({ ...d, unlocked: false }));
@@ -20,10 +26,13 @@ export function getAchievements() {
 
 export function unlockAchievement(id) {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+    const saved = hasConsent('preferences')
+      ? JSON.parse(readPreferenceStorage(KEY) || '[]')
+      : [...memoryAchievements];
     if (saved.includes(id)) return false;
     saved.push(id);
-    localStorage.setItem(KEY, JSON.stringify(saved));
+    memoryAchievements = saved;
+    writePreferenceStorage(KEY, JSON.stringify(saved));
     const def = DEFINITIONS.find(d => d.id === id);
     return def;
   } catch {

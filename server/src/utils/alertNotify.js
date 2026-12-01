@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer';
+import { checkRateLimit } from './rateLimit.js';
 
-let lastAlertAt = 0;
 const COOLDOWN_MS = 60 * 60 * 1000; // at most one alert per hour
 
 function createTransporter() {
@@ -11,6 +11,8 @@ function createTransporter() {
     host: process.env.SMTP_HOST || 'smtp.gmail.com',
     port: Number(process.env.SMTP_PORT || 465),
     secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : true,
+    connectionTimeout: 5000,
+    socketTimeout: 8000,
     auth: { user, pass },
   });
 }
@@ -22,6 +24,7 @@ async function sendSlack(text) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text }),
+    signal: AbortSignal.timeout(5000),
   });
   return res.ok;
 }
@@ -40,25 +43,15 @@ async function sendEmail(subject, text) {
 }
 
 /** Fire a single alert when client errors spike (rate-limited). */
-export async function notifyErrorSpike({ count, windowMinutes, samples }) {
+export async function notifyErrorSpike({ count, windowMinutes }) {
   const threshold = Number(process.env.ERROR_ALERT_THRESHOLD || 5);
   if (count < threshold) return;
-  if (Date.now() - lastAlertAt < COOLDOWN_MS) return;
-
-  const lines = samples.slice(0, 5).map((e) => `• ${e.message} (${e.url || 'unknown'})`).join('\n');
+  if (!await checkRateLimit('clienterr:notification', 1, COOLDOWN_MS)) return;
   const body = [
     `Client error spike on parjadm.ca`,
     `${count} errors in the last ${windowMinutes} minutes (threshold: ${threshold}).`,
-    '',
-    'Recent samples:',
-    lines,
   ].join('\n');
 
-  try {
-    const viaSlack = await sendSlack(body);
-    const viaEmail = await sendEmail('[parjadm.ca] Client error spike', body);
-    if (viaSlack || viaEmail) lastAlertAt = Date.now();
-  } catch (err) {
-    console.error('Error alert failed:', err.message);
-  }
+  const results = await Promise.allSettled([sendSlack(body), sendEmail('[parjadm.ca] Client error spike', body)]);
+  if (results.some(result => result.status === 'rejected')) console.warn('Client error notification delivery failed');
 }

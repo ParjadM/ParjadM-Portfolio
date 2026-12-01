@@ -13,7 +13,9 @@ import { ErrorBoundary } from './components/ErrorBoundary.jsx'
 import { installErrorReporter } from './utils/errorReporter.js'
 import { installWebVitalsReporter } from './utils/webVitals.js'
 import { installChunkLoadRecovery } from './utils/lazyWithRetry.js'
+import { installConsentRuntime } from './utils/consentManager.js'
 
+installConsentRuntime()
 installChunkLoadRecovery()
 installErrorReporter()
 installWebVitalsReporter()

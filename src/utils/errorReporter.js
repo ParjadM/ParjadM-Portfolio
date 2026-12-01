@@ -9,17 +9,17 @@ let reportCount = 0;
 
 export function reportError(payload) {
     try {
-        const key = `${payload.message}`.slice(0, 200);
+        const message = scrubDiagnostic(payload.message || 'Unknown error', 500);
+        const key = message.slice(0, 200);
         if (seen.has(key) || reportCount >= MAX_REPORTS_PER_SESSION) return;
         seen.add(key);
         reportCount++;
 
         const body = JSON.stringify({
-            message: String(payload.message || 'Unknown error').slice(0, 500),
-            stack: String(payload.stack || '').slice(0, 2000),
-            source: String(payload.source || '').slice(0, 300),
-            url: window.location.href.slice(0, 300),
-            userAgent: navigator.userAgent.slice(0, 300),
+            message,
+            stack: scrubDiagnostic(payload.stack, 2000),
+            source: scrubDiagnostic(payload.source, 300),
+            url: scrubDiagnostic(window.location.pathname, 300),
         });
 
         // sendBeacon survives page unloads; fall back to fetch
@@ -36,6 +36,14 @@ export function reportError(payload) {
     } catch {
         // Reporting must never throw
     }
+}
+
+function scrubDiagnostic(value, maxLength) {
+    return String(value ?? '').slice(0, maxLength * 2)
+        .replace(/((?:https?:\/\/|\/)[^\s?#<>"']*)[?#][^\s<>"']*/gi, '$1')
+        .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email]')
+        .replace(/\b(?:bearer\s+\S+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\b/gi, '[token]')
+        .slice(0, maxLength);
 }
 
 export function installErrorReporter() {

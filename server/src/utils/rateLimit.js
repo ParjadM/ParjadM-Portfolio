@@ -37,6 +37,7 @@ export async function consumeRateLimit(key, limit, windowMs) {
       $set: {
         windowStart: { $cond: [isExpired, now, '$windowStart'] },
         count: { $cond: [isExpired, 1, { $add: [{ $ifNull: ['$count', 0] }, 1] }] },
+        expiresAt: new Date(now.getTime() + 2 * windowMs),
       },
     }],
     { new: true, upsert: true }

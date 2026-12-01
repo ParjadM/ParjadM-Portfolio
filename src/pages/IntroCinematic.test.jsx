@@ -5,6 +5,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import { I18nextProvider } from 'react-i18next';
 import i18n, { ensureLocale } from '../i18n.js';
+import { __resetConsentForTests, savePreferences } from '../utils/consentManager.js';
 import { IntroCinematic } from './IntroCinematic.jsx';
 
 const mockNavigate = vi.fn();
@@ -39,11 +40,13 @@ describe('IntroCinematic', () => {
     vi.useFakeTimers();
     mockNavigate.mockReset();
     localStorage.clear();
+    __resetConsentForTests();
   });
 
   afterEach(async () => {
     vi.useRealTimers();
     window.matchMedia = originalMatchMedia;
+    __resetConsentForTests();
     await i18n.changeLanguage('en');
   });
 
@@ -79,9 +82,9 @@ describe('IntroCinematic', () => {
     fireEvent.keyDown(window, { key: ' ' });
     expect(subtitle.className).toContain('is-visible');
 
-    // Enter navigates to projects after marking intro seen
+    // Enter navigates to projects without writing parjadm_intro_seen before preferences consent
     fireEvent.keyDown(window, { key: 'Enter' });
-    expect(localStorage.getItem('parjadm_intro_seen')).toBe('1');
+    expect(localStorage.getItem('parjadm_intro_seen')).toBeNull();
     act(() => {
       vi.advanceTimersByTime(500);
     });
@@ -91,9 +94,12 @@ describe('IntroCinematic', () => {
     fireEvent.click(screen.getByRole('button', { name: /Replay/i }));
     expect(subtitle.className).not.toContain('is-visible');
 
+    // Persists parjadm_intro_seen when preferences consent is granted
+    savePreferences({ preferences: true });
     await ensureLocale('fr');
     await i18n.changeLanguage('fr');
     fireEvent.click(screen.getByRole('button', { name: /Passer/i }));
+    expect(localStorage.getItem('parjadm_intro_seen')).toBe('1');
     expect(mockNavigate).toHaveBeenCalledWith('/fr');
   });
 });

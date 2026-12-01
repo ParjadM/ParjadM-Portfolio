@@ -246,6 +246,12 @@
   .portrait-border-glow { animation: none; }
   ::view-transition-old(root),
   ::view-transition-new(root) { animation: none !important; }
+  .animate-blob { animation: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body {
@@ -288,6 +294,7 @@ html, #root {
 }
 
 /* Custom scrollbar styling */
+.lqft-select option { color: #0f172a; background: #f8fafc; }
 .overflow-x-auto::-webkit-scrollbar {
   height: 8px;
 }

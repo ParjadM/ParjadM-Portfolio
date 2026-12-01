@@ -5,7 +5,7 @@ const inputClass = "w-full bg-white/5 border border-white/10 rounded-lg px-3 py-
 
 const AppIcon = ({ app, size = 'w-12 h-12' }) => (
     app.iconUrl ? (
-        <img src={app.iconUrl} alt="" className={`${size} rounded-xl object-cover bg-white/10`} loading="lazy" />
+        <img src={app.iconUrl} alt="" className={`${size} rounded-xl object-cover bg-white/10`} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
     ) : (
         <div className={`${size} rounded-xl bg-gradient-to-br from-emerald-500/30 to-cyan-500/30 flex items-center justify-center text-emerald-300 font-bold text-lg uppercase`}>
             {app.name?.charAt(0) || '?'}

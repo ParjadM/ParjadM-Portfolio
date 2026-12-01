@@ -1,21 +1,41 @@
 /* CodeMirror & Python syntax tokens scoped to AlgorithmMemorizer lazy chunk. */
-.site-shell .cm-editor { color: var(--contrast-text); }
-.site-shell .cm-content { caret-color: var(--contrast-accent); }
-.site-shell.light-mode .cm-content { color: #172033; }
-.site-shell .cm-placeholder,
-.site-shell .cm-gutters { color: var(--contrast-muted); }
-.site-shell.light-mode .cm-gutters { background: #dbe3ec; }
-.site-shell .cm-editor.cm-focused { outline: 2px solid var(--contrast-accent); }
+.site-shell {
+  --algo-editor-color: var(--contrast-text);
+  --algo-content-color: var(--contrast-text);
+  --algo-caret-color: var(--contrast-accent);
+  --algo-muted-color: var(--contrast-muted);
+  --algo-gutter-bg: rgba(0, 0, 0, 0.2);
+  --algo-focus-outline: var(--contrast-accent);
+  --algo-keyword: #d8b4fe;
+  --algo-name: var(--contrast-text);
+  --algo-string: #86efac;
+  --algo-literal: #93c5fd;
+  --algo-comment: var(--contrast-muted);
+  --algo-invalid: #fda4af;
+  --algo-ghost: var(--contrast-muted);
+}
 
-.site-shell .syntax-keyword { color: #d8b4fe; }
-.site-shell .syntax-name { color: var(--contrast-text); }
-.site-shell .syntax-string { color: #86efac; }
-.site-shell .syntax-literal { color: #93c5fd; }
-.site-shell .syntax-comment { color: var(--contrast-muted); }
-.site-shell .syntax-invalid { color: #fda4af; text-decoration: underline wavy; }
-.site-shell .algo-mem-ghost { color: var(--contrast-muted) !important; }
-.site-shell.light-mode .syntax-keyword { color: #6b21a8; }
-.site-shell.light-mode .syntax-string { color: #166534; }
-.site-shell.light-mode .syntax-literal { color: #1e40af; }
-.site-shell.light-mode .syntax-invalid { color: #9f1239; }
-.site-shell.light-mode .algo-mem-ghost { color: #526078 !important; background: transparent; }
+.site-shell.light-mode {
+  --algo-content-color: #172033;
+  --algo-gutter-bg: #dbe3ec;
+  --algo-keyword: #6b21a8;
+  --algo-string: #166534;
+  --algo-literal: #1e40af;
+  --algo-invalid: #9f1239;
+  --algo-ghost: #526078;
+}
+
+.site-shell .cm-editor { color: var(--algo-editor-color); }
+.site-shell .cm-content { caret-color: var(--algo-caret-color); color: var(--algo-content-color); }
+.site-shell .cm-placeholder,
+.site-shell .cm-gutters { color: var(--algo-muted-color); }
+.site-shell .cm-gutters { background: var(--algo-gutter-bg); }
+.site-shell .cm-editor.cm-focused { outline: 2px solid var(--algo-focus-outline); }
+
+.site-shell .syntax-keyword { color: var(--algo-keyword); }
+.site-shell .syntax-name { color: var(--algo-name); }
+.site-shell .syntax-string { color: var(--algo-string); }
+.site-shell .syntax-literal { color: var(--algo-literal); }
+.site-shell .syntax-comment { color: var(--algo-comment); }
+.site-shell .syntax-invalid { color: var(--algo-invalid); text-decoration: underline wavy; }
+.site-shell .algo-mem-ghost { color: var(--algo-ghost) !important; background: transparent; }

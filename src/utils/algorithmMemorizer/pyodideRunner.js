@@ -4,16 +4,88 @@ function makeRequestId() {
   return `r-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
 }
 
-/**
- * Create a dedicated Pyodide worker from the static public asset.
- * Using /algo-pyodide-worker.js avoids Vite turning it into a module worker
- * (which breaks CDN importScripts under CSP).
- * @param {typeof Worker} [WorkerImpl]
- */
-export function spawnPyodideWorker(WorkerImpl = Worker) {
-  return new WorkerImpl('/algo-pyodide-worker.js', {
-    name: 'algo-memorizer-pyodide',
-  })
+const PYODIDE_ASSETS = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'
+const RUNNER_STATUSES = new Set(['ok', 'limit', 'runtime'])
+
+function runnerResult(payload, maxResults) {
+  return {
+    passed: payload?.passed === true,
+    results: Array.isArray(payload?.results) ? payload.results.slice(0, maxResults).map(row => ({
+      id: truncateOutput(row?.id, 128),
+      name: truncateOutput(row?.name, 128),
+      visible: row?.visible !== false,
+      passed: row?.passed === true,
+      error: truncateOutput(row?.error),
+      output: truncateOutput(row?.output),
+    })) : [],
+    error: truncateOutput(payload?.error),
+    status: RUNNER_STATUSES.has(payload?.status) ? payload.status : 'runtime',
+  }
+}
+
+/** Create a classic blob worker in an opaque frame so it cannot access site storage or APIs. */
+function spawnPyodideWorker() {
+  const frame = document.createElement('iframe')
+  const channel = new MessageChannel()
+  const abort = new AbortController()
+  const queued = []
+  let connected = false
+  const worker = {
+    onmessage: null,
+    onerror: null,
+    postMessage(message) {
+      if (connected) channel.port1.postMessage(message)
+      else queued.push(message)
+    },
+    terminate() {
+      abort.abort()
+      window.removeEventListener('message', connect)
+      channel.port1.close()
+      if (!connected) channel.port2.close()
+      queued.length = 0
+      frame.remove()
+    },
+  }
+
+  async function connect(event) {
+    if (event.source !== frame.contentWindow || event.origin !== 'null'
+      || event.data?.type !== 'python-runner-ready') return
+    window.removeEventListener('message', connect)
+    try {
+      const response = await fetch('/algo-pyodide-worker.js', { signal: abort.signal, credentials: 'omit' })
+      if (!response.ok) throw new Error('Python worker could not be loaded')
+      const source = await response.text()
+      if (abort.signal.aborted) return
+
+      // Opaque origins cannot be named as a target. The validated frame transfers
+      // a dedicated port, so Python code never communicates in the window bus.
+      frame.contentWindow.postMessage({ type: 'python-runner-connect', source }, '*', [channel.port2])
+      connected = true
+      for (const message of queued) channel.port1.postMessage(message)
+      queued.length = 0
+    } catch {
+      if (!abort.signal.aborted) worker.onerror?.(new Error('Python worker could not be loaded'))
+    }
+  }
+
+  channel.port1.onmessage = (event) => {
+    if (event.data?.type === 'bridge-error') worker.onerror?.(new Error('Python worker failed'))
+    else worker.onmessage?.(event)
+  }
+  channel.port1.onmessageerror = () => worker.onerror?.(new Error('Python runner response was invalid'))
+
+  // The only executable scripts and network resources in the sandbox are the
+  // same-origin bridge and the pinned Pyodide runtime. Blob workers inherit CSP.
+  const bridge = new URL('/algo-pyodide-frame.js', window.location.origin).href
+  const policy = `default-src 'none'; script-src ${bridge} ${PYODIDE_ASSETS} 'wasm-unsafe-eval'; connect-src ${PYODIDE_ASSETS}; worker-src blob:; base-uri 'none'; form-action 'none'`
+  frame.hidden = true
+  frame.title = 'Python execution runtime'
+  frame.setAttribute('sandbox', 'allow-scripts')
+  frame.referrerPolicy = 'no-referrer'
+  frame.srcdoc = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><script src="${bridge}"></script>`
+  window.addEventListener('message', connect)
+  document.body.append(frame)
+  return worker
 }
 
 /**
@@ -67,6 +139,7 @@ export function createPyodidePythonRunner(options = {}) {
     }
     w.onerror = (err) => {
       clearPending(err?.message || 'Worker crashed')
+      terminateWorker()
     }
   }
 
@@ -172,22 +245,16 @@ export function createPyodidePythonRunner(options = {}) {
         if (!worker) {
           await this.init()
         }
+        const cases = Array.isArray(testCases) ? testCases : []
         const payload = await callWorker(
           'run',
           {
             code: String(code || ''),
-            testCases: Array.isArray(testCases) ? testCases : [],
-            maxCodeLength: RUNNER_LIMITS.maxCodeLength,
-            maxOutputLength: RUNNER_LIMITS.maxOutputLength,
+            testCases: cases,
           },
           timeoutMs,
         )
-        return {
-          passed: !!payload?.passed,
-          results: Array.isArray(payload?.results) ? payload.results : [],
-          error: truncateOutput(payload?.error || ''),
-          status: payload?.status || 'ok',
-        }
+        return runnerResult(payload, cases.length)
       } catch (err) {
         const timedOut = err?.code === 'TIMEOUT' || /timed out/i.test(String(err?.message || ''))
         return {

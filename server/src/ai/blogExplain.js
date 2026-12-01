@@ -43,7 +43,6 @@ export async function explainBlogPost({ postId, mode, req }, { generate = askGem
     recordAiEvent({
       feature: 'blog-explain',
       source: 'stored',
-      userMessage: `${mode}:${postId}`,
       pathname: `/blog/${postId}`,
     })
     return { ok: true, source: 'stored', reply: cached, mode }
@@ -65,7 +64,7 @@ export async function explainBlogPost({ postId, mode, req }, { generate = askGem
     skipKnowledge: true,
     responseFormat: 'text',
     req,
-    cacheTtl: aiConfig.cacheTtlChat,
+    publicCacheTtl: aiConfig.publicSummaryCacheTtl,
     maxOutputTokensOverride: aiConfig.maxOutputTokensDetailed,
   })
 

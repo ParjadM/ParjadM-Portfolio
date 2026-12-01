@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Gamepad2, RotateCcw } from 'lucide-react';
 import { getAccent } from '../../utils/themeTokens.js';
+import { readPreferenceStorage, writePreferenceStorage } from '../../utils/consentStorage.js';
 
 const GRID_SIZE = 20;
 const CELL_SIZE = 20;
@@ -22,9 +23,9 @@ export const SnakeGameApp = ({ theme }) => {
     const directionRef = useRef(gameState.direction);
     directionRef.current = gameState.direction;
 
-    // Initialize high score from localStorage
+    // Initialize high score from localStorage when preferences consent is granted
     useEffect(() => {
-        const saved = localStorage.getItem('os_snake_highscore');
+        const saved = readPreferenceStorage('os_snake_highscore');
         if (saved) setHighScore(parseInt(saved, 10));
     }, []);
 
@@ -158,7 +159,7 @@ export const SnakeGameApp = ({ theme }) => {
     const handleGameOver = (finalScore) => {
         if (finalScore > highScore) {
             setHighScore(finalScore);
-            localStorage.setItem('os_snake_highscore', finalScore.toString());
+            writePreferenceStorage('os_snake_highscore', finalScore.toString());
         }
     };
 

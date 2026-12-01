@@ -11,12 +11,14 @@ export const BrowserApp = ({ theme }) => {
     const handleNavigate = (e) => {
         e.preventDefault();
         let finalUrl = urlInput.trim();
-        if (!finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
+        if (!/^https?:\/\//i.test(finalUrl)) {
             finalUrl = 'https://' + finalUrl;
         }
         
         try {
             const urlObj = new URL(finalUrl);
+            if (urlObj.username || urlObj.password) throw new Error('URL contains credentials');
+            finalUrl = urlObj.href;
             const domain = urlObj.hostname.replace('www.', '');
             
             if (BLOCKED_DOMAINS.some(d => domain === d || domain.endsWith('.' + d))) {
@@ -25,7 +27,10 @@ export const BrowserApp = ({ theme }) => {
                 setIframeError(true);
                 return;
             }
-        } catch (err) {}
+        } catch {
+            setIframeError(true);
+            return;
+        }
 
         setUrlInput(finalUrl);
         setCurrentUrl(finalUrl);
@@ -89,12 +94,9 @@ export const BrowserApp = ({ theme }) => {
                         src={currentUrl}
                         className="w-full h-full border-0"
                         title="Web Browser"
-                        sandbox="allow-same-origin allow-scripts allow-forms"
+                        sandbox="allow-scripts allow-forms"
+                        referrerPolicy="no-referrer"
                         onError={() => setIframeError(true)}
-                        onLoad={(e) => {
-                            // Some basic error checking if possible, though iframe onload fires even on 404/X-Frame-Options.
-                            // We can't reliably catch X-Frame-Options due to CORS, but we can set the UI up to look nice.
-                        }}
                     />
                 )}
             </div>

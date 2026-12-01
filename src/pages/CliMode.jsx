@@ -8,6 +8,7 @@ import { SEO } from '../components/SEO.jsx';
 import { useTerminalEngine } from '../os/useTerminalEngine.js';
 import { loadFileSystem, saveFileSystem } from '../os/filesystem.js';
 import { setPendingLaunch } from '../os/events.js';
+import './CliMode.css';
 
 const TypewriterText = ({ text, speed = 10 }) => {
     const [displayed, setDisplayed] = useState('');
@@ -106,16 +107,6 @@ export const CliMode = ({ theme }) => {
     return (
         <section className={`min-h-screen flex items-center justify-center py-24 px-4 bg-black relative ${isExiting ? 'animate-crt-off' : 'animate-fade-in'}`}>
             <SEO titleKey="seo.cliTitle" descriptionKey="seo.cliDesc" />
-            <style>{`
-                .animate-fade-in { animation: fadeIn 1s ease-out forwards; }
-                @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-                @keyframes crtTurnOff {
-                    0% { transform: scale(1, 1.3); filter: brightness(1); }
-                    60% { transform: scale(1, 0.001); filter: brightness(10); }
-                    100% { transform: scale(0, 0.0001); filter: brightness(30); }
-                }
-                .animate-crt-off { animation: crtTurnOff 0.65s cubic-bezier(0.23, 1, 0.32, 1) forwards; pointer-events: none; }
-            `}</style>
             <BackgroundBlobs theme="terminal" darkMode customBlobClasses={{ blob1: 'bg-green-500/10', blob2: 'bg-emerald-400/10', blob3: 'bg-lime-500/10' }} />
             <div className="container mx-auto max-w-4xl z-10 flex flex-col h-full">
                 <div className="mb-6 flex justify-between items-center">

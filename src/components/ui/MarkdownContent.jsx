@@ -14,6 +14,7 @@ const components = {
   pre: ({ node, ...props }) => <pre className="markdown-pre mb-4 rounded-lg border border-white/10 bg-black/50" {...props} />,
   code: ({ node, className, ...props }) => <code className={`markdown-code ${className || ''}`} {...props} />,
   table: ({ children }) => <div className="markdown-table"><table>{children}</table></div>,
+  img: ({ node, ...props }) => <img alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" {...props} />,
   blockquote: ({ node, ...props }) => <blockquote className="border-l-4 border-emerald-500 pl-4 italic text-gray-400 mb-4" {...props} />,
 };
 

@@ -130,6 +130,7 @@ const RateLimitSchema = new mongoose.Schema(
     key: { type: String, unique: true },
     windowStart: { type: Date, default: () => new Date() },
     count: { type: Number, default: 0 },
+    expiresAt: { type: Date, expires: 0 },
   },
   { timestamps: true }
 )
@@ -190,10 +191,14 @@ const AiCacheSchema = new mongoose.Schema(
   {
     key: { type: String, unique: true, required: true },
     value: { type: String, required: true },
-    expiresAt: { type: Date, required: true, index: true },
+    expiresAt: { type: Date, index: true },
+    // Only new public reply cache records opt into TTL cleanup. Legacy entries
+    // are retained until the operator approves a bounded data migration.
+    removeAt: Date,
   },
   { timestamps: true }
 )
+AiCacheSchema.index({ removeAt: 1 }, { expireAfterSeconds: 0 })
 export const AiCache = mongoose.models.AiCache || mongoose.model('AiCache', AiCacheSchema, 'ai_cache')
 
 const AiUsageSchema = new mongoose.Schema(
@@ -201,6 +206,9 @@ const AiUsageSchema = new mongoose.Schema(
     key: { type: String, required: true },
     windowKey: { type: String, required: true },
     count: { type: Number, default: 0 },
+    day: String,
+    clients: { type: Map, of: Number },
+    active: { type: [{ _id: false, id: String, expiresAt: Date }], default: undefined },
   },
   { timestamps: true }
 )
@@ -338,6 +346,8 @@ const ContactMessageSchema = new mongoose.Schema(
     message: { type: String, required: true },
     read: { type: Boolean, default: false },
     ip: { type: String, default: '' },
+    // Historical messages do not have this field and are preserved for owner review.
+    expiresAt: { type: Date, expires: 0 },
   },
   { timestamps: true }
 )

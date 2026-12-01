@@ -31,7 +31,7 @@ i18n
     nonExplicitSupportedLngs: true,
     detection: {
       order: ['localStorage', 'navigator'],
-      caches: ['localStorage'],
+      caches: [],
       lookupLocalStorage: 'i18nextLng',
     },
     interpolation: {

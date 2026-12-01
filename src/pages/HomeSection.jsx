@@ -140,7 +140,7 @@ export const HomeSection = ({ theme }) => {
                   <GlassCard className="p-0 flex flex-col overflow-hidden h-full cursor-pointer">
                     <div className="w-full aspect-video bg-gradient-to-br from-white/5 to-white/10 overflow-hidden">
                       {project.image ? (
-                        <img src={project.image} alt={project.title} loading="lazy" decoding="async" className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+                        <img src={project.image} alt={project.title} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-gray-500 text-sm font-semibold">{project.title}</div>
                       )}

@@ -2,14 +2,15 @@ import { Router } from 'express'
 import { CommunityApp } from '../db/mongo.js'
 import { currentEngine } from '../db/index.js'
 import { checkRateLimit } from '../utils/rateLimit.js'
+import { getClientIp, hashClientValue } from '../utils/clientIp.js'
 
 const router = Router()
 
-function isValidHttpsUrl(value, { allowHttp = false } = {}) {
+function isValidHttpsUrl(value) {
+  if (typeof value !== 'string' || value.length > 2048) return false
   try {
     const u = new URL(value)
-    if (u.protocol === 'https:') return true
-    return allowHttp && u.protocol === 'http:'
+    return u.protocol === 'https:' && !u.username && !u.password
   } catch {
     return false
   }
@@ -44,21 +45,22 @@ router.post('/submit', async (req, res) => {
     // Honeypot: real users never fill the hidden 'company' field
     if (company) return res.json({ ok: true })
 
-    if (!name || !description || !url || !author) {
+    if (![name, description, url, author].every(value => typeof value === 'string' && value.trim())) {
       return res.status(400).json({ error: 'Missing required fields' })
     }
-    if (String(name).length > 60 || String(description).length > 300 || String(author).length > 60) {
+    if (name.length > 60 || description.length > 300 || author.length > 60 ||
+      (authorEmail && (typeof authorEmail !== 'string' || authorEmail.length > 254))) {
       return res.status(400).json({ error: 'Field too long' })
     }
-    if (!isValidHttpsUrl(String(url))) {
+    if (!isValidHttpsUrl(url)) {
       return res.status(400).json({ error: 'App URL must be a valid https:// link' })
     }
-    if (iconUrl && !isValidHttpsUrl(String(iconUrl))) {
+    if (iconUrl && !isValidHttpsUrl(iconUrl)) {
       return res.status(400).json({ error: 'Icon URL must be a valid https:// link' })
     }
 
-    const ip = (req.headers['x-forwarded-for'] || '').toString().split(',')[0].trim() || req.ip || 'unknown'
-    const allowed = await checkRateLimit(`appsubmit:${ip}`, 3, 60 * 60 * 1000)
+    const ip = getClientIp(req)
+    const allowed = await checkRateLimit(`appsubmit:${hashClientValue(ip)}`, 3, 60 * 60 * 1000)
     if (!allowed) return res.status(429).json({ error: 'Too many submissions. Try again later.' })
 
     // Avoid duplicate pending/approved entries for the same URL
@@ -76,8 +78,8 @@ router.post('/submit', async (req, res) => {
       submittedIp: ip,
     })
     res.status(201).json({ ok: true, id: doc._id.toString(), status: 'pending' })
-  } catch (err) {
-    res.status(500).json({ error: err.message })
+  } catch {
+    res.status(500).json({ error: 'App submission failed' })
   }
 })
 

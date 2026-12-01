@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Download, FileText, LayoutTemplate } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { readPreferenceStorage, writePreferenceStorage } from '../../utils/consentStorage.js';
 
 export const Notepad = ({ theme, osState }) => {
     const { notepadFile } = osState || {};
@@ -9,7 +10,7 @@ export const Notepad = ({ theme, osState }) => {
     const [showPreview, setShowPreview] = useState(true);
 
     useEffect(() => {
-        const saved = localStorage.getItem('os_notepad_content');
+        const saved = readPreferenceStorage('os_notepad_content');
         if (saved && !notepadFile) setText(saved);
     }, [notepadFile]);
 
@@ -19,7 +20,7 @@ export const Notepad = ({ theme, osState }) => {
 
     const handleChange = (e) => {
         setText(e.target.value);
-        localStorage.setItem('os_notepad_content', e.target.value);
+        writePreferenceStorage('os_notepad_content', e.target.value);
     };
 
     const handleDownload = () => {

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Monitor, Image as ImageIcon, Settings as SettingsIcon, Shield, Cpu, HardDrive, Terminal } from 'lucide-react';
 import { getAchievements } from '../../os/achievements.js';
+import { openPreferences } from '../../utils/consentManager.js';
+import { clearNonConsentBrowserStorage } from '../../utils/consentStorage.js';
 
 export const SettingsApp = ({ theme, osState }) => {
     const { wallpaper, setWallpaper, osTheme, setOsTheme, navigate } = osState || {};
@@ -61,7 +63,7 @@ export const SettingsApp = ({ theme, osState }) => {
                                     className={`cursor-pointer group relative rounded-xl overflow-hidden aspect-video border-2 transition-all ${wallpaper === wp.id ? 'border-blue-500 ring-4 ring-blue-500/20' : 'border-white/10 hover:border-white/30'}`}
                                 >
                                     {wp.type === 'image' ? (
-                                        <img src={wp.id} alt={wp.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                        <img src={wp.id} alt={wp.name} referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                                     ) : (
                                         <div className={`absolute inset-0 ${wp.preview} opacity-80 group-hover:scale-105 transition-transform duration-500`} />
                                     )}
@@ -146,7 +148,7 @@ export const SettingsApp = ({ theme, osState }) => {
                                 <button 
                                     onClick={() => {
                                         if (window.confirm("Clear all local storage (Notes, Settings, etc.)?")) {
-                                            localStorage.clear();
+                                            clearNonConsentBrowserStorage();
                                             window.location.reload();
                                         }
                                     }}
@@ -183,9 +185,18 @@ export const SettingsApp = ({ theme, osState }) => {
                             </div>
                             <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-4 rounded-lg flex items-start space-x-3">
                                 <Shield className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                                <div>
-                                    <h4 className="font-medium text-emerald-300 mb-1">Secure Environment</h4>
-                                    <p className="text-sm opacity-80">This WebOS runs entirely in your browser sandbox. No personal files or data are uploaded to any external servers.</p>
+                                <div className="space-y-3">
+                                    <div>
+                                        <h4 className="font-medium text-emerald-300 mb-1">Consent & Storage Controls</h4>
+                                        <p className="text-sm opacity-80">OS files, notes, wallpapers, and window state are saved to your browser only when Preferences consent is enabled.</p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={openPreferences}
+                                        className="rounded-lg border border-emerald-400/40 bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30"
+                                    >
+                                        Manage Cookie & Privacy Preferences
+                                    </button>
                                 </div>
                             </div>
                         </>

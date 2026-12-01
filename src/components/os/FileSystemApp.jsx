@@ -173,7 +173,7 @@ export const FileSystemApp = ({ theme, osState }) => {
                                 )}
                                 {selectedFile.type === 'image' && (
                                     <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded border border-dashed border-gray-300">
-                                        <img src={selectedFile.url} alt={selectedFile.name} className="max-w-full max-h-full object-contain shadow-md" />
+                                        <img src={selectedFile.url} alt={selectedFile.name} referrerPolicy="no-referrer" className="max-w-full max-h-full object-contain shadow-md" />
                                     </div>
                                 )}
                             </div>
@@ -195,7 +195,7 @@ export const FileSystemApp = ({ theme, osState }) => {
                                     {item.type === 'file' && <FileText className="w-12 h-12 text-white drop-shadow-md mb-2 group-hover:scale-105 transition-transform" />}
                                     {item.type === 'image' && (
                                         <div className="w-12 h-12 mb-2 relative rounded overflow-hidden shadow-md group-hover:scale-105 transition-transform border border-white/20 bg-black">
-                                            <img src={item.url} alt="" className="w-full h-full object-cover" />
+                                            <img src={item.url} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                                         </div>
                                     )}
                                     <span className="text-xs text-center break-all w-full line-clamp-2">{item.name}</span>

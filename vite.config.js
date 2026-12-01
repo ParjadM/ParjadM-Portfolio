@@ -140,7 +140,7 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://localhost:5175',
-        changeOrigin: true,
+        changeOrigin: false,
         secure: false,
       },
       '/sitemap.xml': {

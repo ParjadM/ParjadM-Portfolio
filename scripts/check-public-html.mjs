@@ -79,17 +79,15 @@ function checkPage(html, { pathname, canonical = pathname, indexable = true, lan
   }
   assert.equal(Boolean(doc.querySelector('link[rel="preload"][as="image"]')), ['/', '/fr'].includes(pathname), pathname)
   assert.ok(doc.querySelector('main h1')?.textContent.trim(), pathname)
-  const adsenseSrc = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5089808267007371'
-  const headAdScripts = doc.head.querySelectorAll(`script[src="${adsenseSrc}"]`)
-  assert.equal(headAdScripts.length, 1, `${pathname} must include the global AdSense verification script once in <head>`)
-  assert.equal(doc.querySelectorAll('script[src*="pagead/js/adsbygoogle.js"]').length, 1, `${pathname} must not load adsbygoogle.js more than once`)
-  assert.equal(headAdScripts[0].hasAttribute('async'), true, `${pathname} AdSense script must be async`)
-  assert.equal(headAdScripts[0].getAttribute('crossorigin'), 'anonymous', `${pathname} AdSense script must have crossorigin="anonymous"`)
+  const adsenseMeta = doc.head.querySelector('meta[name="google-adsense-account"]')
+  assert.equal(adsenseMeta?.getAttribute('content'), 'ca-pub-5089808267007371', `${pathname} must include the AdSense meta verification tag in <head>`)
+  assert.equal(doc.querySelectorAll('script[src*="pagead/js/adsbygoogle.js"]').length, 0, `${pathname} must not load adsbygoogle.js before Marketing consent`)
   assert.equal(doc.querySelectorAll('ins.adsbygoogle').length, 0, `${pathname} must not activate manual ad placements`)
   assert.ok(!html.includes('enable_page_level_ads'), `${pathname} must keep Auto ads disabled`)
   const consentScript = [...doc.head.querySelectorAll('script:not([src])')].find((el) => el.textContent.includes("consent','default'"))
   assert.ok(consentScript, `${pathname} must initialize default advertising consent in <head>`)
-  assert.ok(Boolean(consentScript.compareDocumentPosition(headAdScripts[0]) & 4), `${pathname} must set consent defaults before loading adsbygoogle.js`)
+  assert.ok(consentScript.textContent.includes("functionality_storage:'denied'"), `${pathname} must default functionality_storage to denied`)
+  assert.ok(consentScript.textContent.includes("personalization_storage:'denied'"), `${pathname} must default personalization_storage to denied`)
   for (const el of doc.querySelectorAll('[src^="/assets/"],[href^="/assets/"]')) {
     const asset = el.getAttribute('src') || el.getAttribute('href')
     assert.ok(existsSync(new URL(asset.slice(1), dist)), `${pathname} refers to missing ${asset}`)

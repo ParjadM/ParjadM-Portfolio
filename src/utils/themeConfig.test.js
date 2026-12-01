@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { __resetConsentForTests, savePreferences } from './consentManager.js';
 import {
   DEFAULT_THEME_ID,
   THEME_IDS,
@@ -24,6 +25,8 @@ import {
 describe('themeConfig', () => {
   beforeEach(() => {
     localStorage.clear();
+    __resetConsentForTests();
+    clearManualThemePreference();
   });
 
   it('falls back to the default theme for unknown ids', () => {
@@ -62,11 +65,18 @@ describe('themeConfig', () => {
     expect(resolveThemeId('not-a-theme', now)).toBe(getDailyDefaultThemeId(now));
   });
 
-  it('ignores leftover theme ids unless the visitor explicitly picked one today', () => {
+  it('keeps manual choice in memory without localStorage writes before preferences consent, and persists when consented', () => {
+    const now = new Date('2026-08-28T12:00:00.000Z');
+    saveManualThemeId('ocean-dark', now);
+    expect(localStorage.getItem(USER_THEME_STORAGE_KEY)).toBeNull();
+    expect(localStorage.getItem(USER_THEME_MANUAL_STORAGE_KEY)).toBeNull();
+    expect(readManualThemeIdForToday(now)).toBe('ocean-dark');
+    clearManualThemePreference();
+
+    savePreferences({ preferences: true });
     localStorage.setItem(USER_THEME_STORAGE_KEY, 'emerald-dark');
     expect(readManualThemeIdForToday()).toBeNull();
 
-    const now = new Date('2026-08-28T12:00:00.000Z');
     saveManualThemeId('ocean-dark', now);
     expect(localStorage.getItem(USER_THEME_MANUAL_STORAGE_KEY)).toBe('1');
     expect(localStorage.getItem(USER_THEME_MANUAL_DAY_KEY)).toBeTruthy();
@@ -78,6 +88,7 @@ describe('themeConfig', () => {
   });
 
   it('expires manual picks from a previous EST day and applies the new default', () => {
+    savePreferences({ preferences: true });
     const yesterday = new Date('2026-08-27T16:00:00.000Z');
     const today = new Date('2026-08-28T12:00:00.000Z');
     saveManualThemeId('ocean-dark', yesterday);
@@ -87,6 +98,7 @@ describe('themeConfig', () => {
   });
 
   it('clears legacy manual flags that have no EST day stamp', () => {
+    savePreferences({ preferences: true });
     localStorage.setItem(USER_THEME_STORAGE_KEY, 'crimson-dark');
     localStorage.setItem(USER_THEME_MANUAL_STORAGE_KEY, '1');
     expect(readManualThemeIdForToday()).toBeNull();

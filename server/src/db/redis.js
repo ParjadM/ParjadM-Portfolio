@@ -10,8 +10,8 @@ if (config.upstashRedisRestUrl && config.upstashRedisRestToken) {
       token: config.upstashRedisRestToken,
     })
     console.log('Upstash Redis client initialized successfully.')
-  } catch (error) {
-    console.error('Failed to initialize Upstash Redis client:', error)
+  } catch {
+    console.warn('Upstash Redis initialization failed')
   }
 } else {
   console.warn('Upstash Redis credentials not provided, bypassing Redis caching.')

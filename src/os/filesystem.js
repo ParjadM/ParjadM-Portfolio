@@ -1,3 +1,5 @@
+import { readPreferenceStorage, writePreferenceStorage } from '../utils/consentStorage.js';
+
 export const GUEST_PATH = ['C:', 'Users', 'Guest'];
 
 export function createDefaultFileSystem() {
@@ -103,12 +105,12 @@ export function resolvePath(pathStr, currentPath) {
 
 export function loadFileSystem() {
   try {
-    const saved = localStorage.getItem('os_file_system');
+    const saved = readPreferenceStorage('os_file_system');
     if (saved) return JSON.parse(saved);
   } catch {}
   return createDefaultFileSystem();
 }
 
 export function saveFileSystem(fs) {
-  try { localStorage.setItem('os_file_system', JSON.stringify(fs)); } catch {}
+  writePreferenceStorage('os_file_system', JSON.stringify(fs));
 }

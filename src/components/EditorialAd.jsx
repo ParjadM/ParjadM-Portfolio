@@ -16,17 +16,33 @@ function ConsentedUnit({ client, slot, pathname }) {
       script = document.createElement('script');
       script.async = true;
       script.crossOrigin = 'anonymous';
+      script.referrerPolicy = 'strict-origin-when-cross-origin';
       const nonce = document.querySelector('script[nonce]')?.nonce;
       if (nonce) script.nonce = nonce;
       script.dataset.editorialAdsense = '';
       script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`;
       document.head.appendChild(script);
     }
+    let meta = document.querySelector('meta[name="referrer"]');
+    const hadMeta = Boolean(meta);
+    const prevReferrer = meta?.getAttribute('content') ?? null;
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'referrer';
+      meta.dataset.editorialReferrer = '';
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', 'strict-origin-when-cross-origin');
     if (!element.current.dataset.requested) {
       element.current.dataset.requested = 'true';
       (window.adsbygoogle ||= []).push({});
     }
     return () => {
+      if (hadMeta && prevReferrer !== null) {
+        meta.setAttribute('content', prevReferrer);
+      } else if (!hadMeta && meta.parentNode) {
+        meta.remove();
+      }
       // Removing a script element cannot unload the third-party runtime.
       // End this document when leaving the placement or withdrawing consent.
       if (window.location.pathname !== pathname || window.location.search || getAdvertisingConsent() !== 'granted') {

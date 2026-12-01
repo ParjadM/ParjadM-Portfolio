@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Camera, Image as ImageIcon, Video, Trash2, Download } from 'lucide-react';
+import { readPreferenceStorage, writePreferenceStorage } from '../../utils/consentStorage.js';
 
 export const CameraApp = ({ theme }) => {
     const videoRef = useRef(null);
@@ -10,9 +11,9 @@ export const CameraApp = ({ theme }) => {
     const [error, setError] = useState('');
     const [view, setView] = useState('camera'); // 'camera' or 'gallery'
 
-    // Load saved photos on mount
+    // Load saved photos on mount (only if preferences consent is granted)
     useEffect(() => {
-        const saved = localStorage.getItem('os_camera_photos');
+        const saved = readPreferenceStorage('os_camera_photos');
         if (saved) {
             try {
                 setPhotos(JSON.parse(saved));
@@ -22,9 +23,10 @@ export const CameraApp = ({ theme }) => {
         }
     }, []);
 
-    // Save photos whenever they change
+    // Save photos whenever they change (skip empty initial mount unless replacing saved photos)
     useEffect(() => {
-        localStorage.setItem('os_camera_photos', JSON.stringify(photos));
+        if (photos.length === 0 && !readPreferenceStorage('os_camera_photos')) return;
+        writePreferenceStorage('os_camera_photos', JSON.stringify(photos));
     }, [photos]);
 
     useEffect(() => {

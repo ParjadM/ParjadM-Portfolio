@@ -1,6 +1,9 @@
 import { Router } from 'express'
-import { createHash } from 'crypto'
+import { randomBytes } from 'node:crypto'
+import mongoose from 'mongoose'
 import { checkRateLimit } from '../utils/rateLimit.js'
+import { getClientIp, hashClientValue } from '../utils/clientIp.js'
+import { getRequestOrigin, isFirstPartyOrigin } from '../utils/requestOrigin.js'
 import { currentEngine } from '../db/index.js'
 import {
   listAlgorithms,
@@ -8,27 +11,30 @@ import {
   getAlgorithmBySlug,
   saveAttempt,
   getProgress,
-  ensureAlgorithmSeed,
 } from '../services/algorithmMemorizerStore.js'
 
 const router = Router()
 const memoryRate = new Map()
+const memorySessions = new Map()
+const progressSchema = new mongoose.Schema({
+  _id: String,
+  expiresAt: { type: Date, required: true, expires: 0 },
+}, { versionKey: false })
+const ProgressSession = mongoose.models.AlgorithmProgressSession ||
+  mongoose.model('AlgorithmProgressSession', progressSchema, 'algorithm_progress_sessions')
 
 const MAX_CODE_LENGTH = 20_000
 const MAX_OUTPUT_LENGTH = 8_000
+const PROGRESS_SESSION_MS = 180 * 24 * 60 * 60 * 1_000
+const validId = /^[a-z0-9_-]{1,64}$/i
 
-function clientIp(req) {
-  return (req.headers['x-forwarded-for'] || '').toString().split(',')[0].trim() || req.ip || 'unknown'
+function allowPrivateOrigin(req) {
+  const site = req.get('sec-fetch-site')
+  return isFirstPartyOrigin(req) && (!site || site === 'same-origin')
 }
 
 async function allowRate(key, limit, windowMs) {
-  if (currentEngine === 'mongo') {
-    try {
-      return await checkRateLimit(key, limit, windowMs)
-    } catch {
-      // fall through
-    }
-  }
+  if (currentEngine === 'mongo') return checkRateLimit(key, limit, windowMs)
   const now = Date.now()
   const entry = memoryRate.get(key)
   if (!entry || now - entry.start > windowMs) {
@@ -39,15 +45,46 @@ async function allowRate(key, limit, windowMs) {
   return entry.count <= limit
 }
 
-function hashVisitor(raw) {
-  const s = String(raw || '').slice(0, 128)
-  if (!s) return ''
-  return createHash('sha256').update(`algo:${s}`).digest('hex').slice(0, 32)
+function progressCookie(origin) {
+  const secure = origin.startsWith('https:')
+  return { name: secure ? '__Host-parjadm-progress' : 'parjadm-progress', options: { secure, httpOnly: true, sameSite: 'strict', path: '/' } }
 }
+
+function progressId(origin, token) {
+  return hashClientValue(`algorithm-progress:${origin}:${token}`)
+}
+
+async function readProgressSession(req) {
+  const origin = getRequestOrigin(req)
+  if (!origin) return null
+  const prefix = `${progressCookie(origin).name}=`
+  const cookies = (req.get('cookie') || '').split(';').map(value => value.trim()).filter(value => value.startsWith(prefix))
+  if (cookies.length !== 1) return null
+  const token = cookies[0].slice(prefix.length)
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null
+  const id = progressId(origin, token)
+  const now = Date.now()
+  if (currentEngine === 'mongo') {
+    return await ProgressSession.exists({ _id: id, expiresAt: { $gt: new Date(now) } }) ? id : null
+  }
+  if (memorySessions.get(id) > now) return id
+  memorySessions.delete(id)
+  return null
+}
+
+function publicAttempt(attempt) {
+  if (!attempt) return null
+  const { visitorId: _privateId, ...visible } = attempt
+  return visible
+}
+
+router.use(['/progress', '/session', '/attempts'], (_req, res, next) => {
+  res.set('Cache-Control', 'private, no-store')
+  next()
+})
 
 router.get('/', async (_req, res) => {
   try {
-    await ensureAlgorithmSeed()
     const algorithms = await listAlgorithms({ admin: false })
     res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120')
     res.json({
@@ -66,25 +103,77 @@ router.get('/', async (_req, res) => {
       })),
       limits: { maxCodeLength: MAX_CODE_LENGTH, maxOutputLength: MAX_OUTPUT_LENGTH },
     })
-  } catch (err) {
-    res.status(500).json({ error: err.message || 'Failed to list algorithms' })
+  } catch {
+    res.status(503).json({ error: 'Could not load algorithms' })
+  }
+})
+
+router.post('/session', async (req, res) => {
+  if (!allowPrivateOrigin(req)) return res.status(403).json({ error: 'Request origin denied' })
+  try {
+    if (await readProgressSession(req)) return res.sendStatus(204)
+    if (!await allowRate(`algo:session:${hashClientValue(getClientIp(req))}`, 20, 60 * 60_000)) {
+      return res.status(429).json({ error: 'Too many progress sessions. Try again later.' })
+    }
+    const origin = getRequestOrigin(req)
+    const cookie = progressCookie(origin)
+    const token = randomBytes(32).toString('base64url')
+    const id = progressId(origin, token)
+    const expiresAt = Date.now() + PROGRESS_SESSION_MS
+    if (currentEngine === 'mongo') {
+      await ProgressSession.create({ _id: id, expiresAt: new Date(expiresAt) })
+    } else {
+      if (memorySessions.size >= 1_024) {
+        for (const [key, expires] of memorySessions) {
+          if (expires <= Date.now()) memorySessions.delete(key)
+        }
+        if (memorySessions.size >= 1_024) return res.status(503).json({ error: 'Could not start a progress session' })
+      }
+      memorySessions.set(id, expiresAt)
+    }
+    res.cookie(cookie.name, token, { ...cookie.options, maxAge: PROGRESS_SESSION_MS })
+    return res.sendStatus(204)
+  } catch {
+    return res.status(503).json({ error: 'Could not start a progress session' })
+  }
+})
+
+router.delete('/session', async (req, res) => {
+  if (!allowPrivateOrigin(req)) return res.status(403).json({ error: 'Request origin denied' })
+  try {
+    const origin = getRequestOrigin(req)
+    const cookie = progressCookie(origin)
+    const id = await readProgressSession(req)
+    if (id) {
+      if (currentEngine === 'mongo') {
+        await ProgressSession.deleteOne({ _id: id })
+      } else {
+        memorySessions.delete(id)
+      }
+    }
+    res.clearCookie(cookie.name, cookie.options)
+    return res.sendStatus(204)
+  } catch {
+    return res.status(503).json({ error: 'Could not clear progress session' })
   }
 })
 
 router.get('/progress', async (req, res) => {
+  const { algorithmId } = req.query
+  if (algorithmId !== undefined && (typeof algorithmId !== 'string' || !validId.test(algorithmId))) {
+    return res.status(400).json({ error: 'Invalid algorithm ID' })
+  }
   try {
-    const rawVisitor = String(req.query.visitorId || '').slice(0, 128)
-    if (!rawVisitor) return res.status(400).json({ error: 'visitorId query required' })
-    const visitorId = hashVisitor(rawVisitor)
-    const algorithmId = req.query.algorithmId ? String(req.query.algorithmId) : ''
-    const progress = await getProgress(visitorId, algorithmId || undefined)
-    res.setHeader('Cache-Control', 'private, no-store')
-    res.json({
-      ...progress,
-      notice: 'Progress is tied to this browser visitor ID and may be lost if site data is cleared.',
+    const visitorId = await readProgressSession(req)
+    const progress = visitorId ? await getProgress(visitorId, algorithmId) : { attempts: [], personalBest: null, attemptCount: 0 }
+    return res.json({
+      attempts: progress.attempts.map(publicAttempt),
+      personalBest: publicAttempt(progress.personalBest),
+      attemptCount: progress.attemptCount,
+      notice: 'Progress is tied to this browser’s progress session.',
     })
-  } catch (err) {
-    res.status(500).json({ error: err.message || 'Failed to load progress' })
+  } catch {
+    return res.status(503).json({ error: 'Could not load progress' })
   }
 })
 
@@ -92,7 +181,8 @@ router.get('/:idOrSlug', async (req, res) => {
   try {
     const key = req.params.idOrSlug
     const forRunner = req.query.runner === '1'
-    let algo = await getAlgorithmById(key, { forRunner })
+    let algo = currentEngine !== 'mongo' || mongoose.isObjectIdOrHexString(key)
+      ? await getAlgorithmById(key, { forRunner }) : null
     if (!algo) algo = await getAlgorithmBySlug(key, { forRunner })
     if (!algo) return res.status(404).json({ error: 'Algorithm not found' })
 
@@ -104,8 +194,8 @@ router.get('/:idOrSlug', async (req, res) => {
       limits: { maxCodeLength: MAX_CODE_LENGTH, maxOutputLength: MAX_OUTPUT_LENGTH },
       notice: 'Hidden tests are evaluated in your browser worker and are not cryptographically secret.',
     })
-  } catch (err) {
-    res.status(500).json({ error: err.message || 'Failed to load algorithm' })
+  } catch {
+    res.status(503).json({ error: 'Could not load the algorithm' })
   }
 })
 
@@ -114,35 +204,32 @@ router.get('/:idOrSlug', async (req, res) => {
  * Server does not execute Python.
  */
 router.post('/attempts', async (req, res) => {
+  if (!allowPrivateOrigin(req)) return res.status(403).json({ error: 'Request origin denied' })
   try {
-    const ip = clientIp(req)
-    const allowed = await allowRate(`algo:attempt:${ip}`, 40, 60 * 60 * 1000)
-    if (!allowed) return res.status(429).json({ error: 'Too many attempts. Try again later.' })
-
     const body = req.body || {}
-    const rawVisitor = String(body.visitorId || '').slice(0, 128)
-    if (!rawVisitor) return res.status(400).json({ error: 'visitorId is required' })
-
-    const visitorId = hashVisitor(rawVisitor)
-    const passed = !!body.passed
-    const elapsedMilliseconds = Number(body.elapsedMilliseconds)
+    const { algorithmId, difficultyMode, elapsedMilliseconds, passed } = body
+    if (typeof algorithmId !== 'string' || !validId.test(algorithmId)) return res.status(400).json({ error: 'Invalid algorithm ID' })
+    if (!['easy', 'hard'].includes(difficultyMode) || typeof passed !== 'boolean') return res.status(400).json({ error: 'Invalid attempt result' })
 
     if (!Number.isFinite(elapsedMilliseconds) || elapsedMilliseconds < 0) {
       return res.status(400).json({ error: 'Invalid elapsedMilliseconds' })
     }
-    if (String(body.code || '').length > MAX_CODE_LENGTH) {
+    if ((typeof body.code === 'string' && body.code.length > MAX_CODE_LENGTH) || body.codeLength > MAX_CODE_LENGTH) {
       return res.status(400).json({ error: 'Code exceeds maximum length' })
     }
+    const visitorId = await readProgressSession(req)
+    if (!visitorId) return res.status(401).json({ code: 'PROGRESS_SESSION_REQUIRED', error: 'Start a browser progress session first.' })
+    const allowed = await allowRate(`algo:attempt:${hashClientValue(getClientIp(req))}`, 40, 60 * 60_000)
+    if (!allowed) return res.status(429).json({ error: 'Too many attempts. Try again later.' })
 
     // Do not persist submitted source code — only results metadata
     const saved = await saveAttempt({
       visitorId,
-      algorithmId: body.algorithmId,
-      difficultyMode: body.difficultyMode,
+      algorithmId,
+      difficultyMode,
       elapsedMilliseconds,
       passed,
       testResults: sanitizeTestResults(body.testResults),
-      attemptedAt: body.attemptedAt,
     })
 
     const progress = await getProgress(visitorId, saved.algorithmId)
@@ -153,14 +240,14 @@ router.post('/attempts', async (req, res) => {
 
     res.status(201).json({
       ok: true,
-      attempt: saved,
-      personalBest: progress.personalBest,
+      attempt: publicAttempt(saved),
+      personalBest: publicAttempt(progress.personalBest),
       isPersonalBest,
       attemptCount: progress.attemptCount,
       notice: 'Progress is tied to this browser and may be lost if storage is cleared.',
     })
-  } catch (err) {
-    res.status(err.status || 500).json({ error: err.message || 'Failed to save attempt' })
+  } catch {
+    res.status(503).json({ error: 'Could not save the attempt' })
   }
 })
 

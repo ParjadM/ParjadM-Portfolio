@@ -1,12 +1,13 @@
 import { act, renderHook, cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { useVisitorCount } from './useVisitorCount.js'
+import { __resetVisitorCountMemory, useVisitorCount } from './useVisitorCount.js'
 import { useFetchWithCache, __resetApiClient } from './useFetchWithCache.js'
+import { __resetConsentForTests, savePreferences } from './consentManager.js'
 const response = data => ({ ok: true, json: async () => data })
-beforeEach(() => { vi.useFakeTimers(); localStorage.clear(); __resetApiClient() })
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
+beforeEach(() => { vi.useFakeTimers(); localStorage.clear(); __resetApiClient(); __resetConsentForTests(); __resetVisitorCountMemory() })
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); __resetConsentForTests(); __resetVisitorCountMemory() })
 
-it('ignores the old cached fallback zero and recovers without a reload', async () => {
+it('ignores the old cached fallback zero, recovers in memory without storage pre-consent, and persists when preferences consent is granted', async () => {
   localStorage.setItem('cachedVisitors', '0')
   const fetch = vi.fn().mockResolvedValueOnce({ ok: false }).mockResolvedValue(response({ available: true, uniqueVisitors: 2034 }))
   vi.stubGlobal('fetch', fetch)
@@ -15,10 +16,18 @@ it('ignores the old cached fallback zero and recovers without a reload', async (
   expect(hook.result.current).toBe(null)
   await act(async () => { await vi.advanceTimersByTimeAsync(10000) })
   expect(hook.result.current).toBe(2034)
+  expect(localStorage.getItem('verifiedVisitors')).toBeNull()
+
+  savePreferences({ preferences: true })
+  __resetVisitorCountMemory()
+  const consentedHook = renderHook(() => useVisitorCount())
+  await act(async () => {})
+  expect(consentedHook.result.current).toBe(2034)
   expect(localStorage.getItem('verifiedVisitors')).toBe('2034')
 })
 
-it('retains verified count when a server returns an unverified zero', async () => {
+it('retains verified count when a server returns an unverified zero and preferences consent is granted', async () => {
+  savePreferences({ preferences: true })
   localStorage.setItem('verifiedVisitors', '2034')
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ uniqueVisitors: 0 })))
   const hook = renderHook(() => useVisitorCount())

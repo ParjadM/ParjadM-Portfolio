@@ -1,7 +1,7 @@
 import { AiAnalyticsDaily, AiTopicDaily } from '../db/mongo.js'
 import { currentEngine } from '../db/index.js'
 import { peekGlobalBudget } from './limits.js'
-import { normalizeText } from './normalize.js'
+import { publicAiPath } from './pageContext.js'
 
 const FREE_SOURCES = new Set(['faq', 'static', 'cache', 'stored'])
 
@@ -20,16 +20,11 @@ function dateRange(days) {
   return dates
 }
 
-export function buildTopicSlug(userMessage) {
-  return normalizeText(userMessage).slice(0, 60)
-}
-
-export function recordAiEvent({ feature, source, userMessage, pathname }) {
+export function recordAiEvent({ feature, source, pathname }) {
   if (!feature || !source) return Promise.resolve()
 
   const date = todayKey()
-  const topicSlug = buildTopicSlug(userMessage)
-  const pageSlug = pathname ? String(pathname).slice(0, 80) : ''
+  const pageSlug = publicAiPath(pathname)
 
   const tasks = []
 
@@ -42,20 +37,10 @@ export function recordAiEvent({ feature, source, userMessage, pathname }) {
       )
     )
 
-    if (topicSlug.length >= 3) {
-      tasks.push(
-        AiTopicDaily.findOneAndUpdate(
-          { date, feature, topicSlug },
-          { $inc: { count: 1 } },
-          { upsert: true }
-        )
-      )
-    }
-
     if (pageSlug && source === 'gemini') {
       tasks.push(
-        AiAnalyticsDaily.findOneAndUpdate(
-          { date, feature: `${feature}:page`, source: pageSlug },
+        AiTopicDaily.findOneAndUpdate(
+          { date, feature, topicSlug: `page:${pageSlug}` },
           { $inc: { count: 1 } },
           { upsert: true }
         )
@@ -63,8 +48,8 @@ export function recordAiEvent({ feature, source, userMessage, pathname }) {
     }
   }
 
-  return Promise.all(tasks).catch((err) => {
-    console.error('AI analytics log error:', err)
+  return Promise.all(tasks).catch(() => {
+    console.warn('AI aggregate analytics write unavailable')
   })
 }
 
@@ -84,7 +69,9 @@ export async function getAdminAiStats(rangeDays = 7) {
   }
 
   const docs = await AiAnalyticsDaily.find({ date: { $in: dates } }).lean()
-  const topicDocs = await AiTopicDaily.find({ date: { $in: dates } })
+  // The owner must approve a legacy-data purge separately. New analytics only
+  // expose public route categories and never store prompt excerpts.
+  const topicDocs = await AiTopicDaily.find({ date: { $in: dates }, topicSlug: /^page:/ })
     .sort({ count: -1 })
     .limit(20)
     .lean()
@@ -134,7 +121,7 @@ export async function getAdminAiStats(rangeDays = 7) {
   const topTopics = [...topicMap.entries()]
     .map(([key, count]) => {
       const [feature, topicSlug] = key.split('|')
-      return { feature, topicSlug, count }
+      return { feature, topicSlug: topicSlug.slice('page:'.length), count }
     })
     .sort((a, b) => b.count - a.count)
     .slice(0, 12)

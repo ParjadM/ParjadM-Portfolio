@@ -105,7 +105,7 @@ export const BlogSection = ({ theme }) => {
                             <GlassCard theme={theme} className="p-0 md:p-0 group cursor-pointer hover:scale-[1.01] transition-transform duration-300 overflow-hidden">
                                 {featuredPost.image && (
                                   <div className="blog-card-cover w-full aspect-[21/9] overflow-hidden bg-black/20 flex items-center justify-center">
-                                    <img src={featuredPost.image} alt="" className="w-full h-full object-contain" loading="lazy" decoding="async" />
+                                    <img src={featuredPost.image} alt="" className="w-full h-full object-contain" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
                                   </div>
                                 )}
                                 <div className="blog-card-body p-6 md:p-8">
@@ -155,7 +155,7 @@ export const BlogSection = ({ theme }) => {
                             <GlassCard theme={theme} className="p-0 group cursor-pointer hover:-translate-y-1 transition-transform duration-300 overflow-hidden">
                                 {post.image && (
                                   <div className="blog-card-cover w-full aspect-video overflow-hidden bg-black/20 flex items-center justify-center">
-                                    <img src={post.image} alt="" className="w-full h-full object-contain" loading="lazy" decoding="async" />
+                                    <img src={post.image} alt="" className="w-full h-full object-contain" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
                                   </div>
                                 )}
                                 <div className="blog-card-body p-6">

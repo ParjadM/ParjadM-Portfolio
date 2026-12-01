@@ -1,15 +1,26 @@
 import { useEffect, useState } from 'react'
+import { hasConsent } from './consentManager.js'
 
 const CACHE_KEY = 'verifiedVisitors'
+let memoryVerifiedVisitors = null
+
+export function __resetVisitorCountMemory() {
+  memoryVerifiedVisitors = null
+}
+
+function readCachedCount() {
+  if (memoryVerifiedVisitors !== null) return memoryVerifiedVisitors
+  if (!hasConsent('preferences')) return null
+  try {
+    const cached = localStorage.getItem(CACHE_KEY)
+    if (cached === null) return null
+    const value = Number(cached)
+    return Number.isSafeInteger(value) && value >= 0 ? value : null
+  } catch { return null }
+}
+
 export function useVisitorCount() {
-  const [count, setCount] = useState(() => {
-    try {
-      const cached = localStorage.getItem(CACHE_KEY)
-      if (cached === null) return null
-      const value = Number(cached)
-      return Number.isSafeInteger(value) && value >= 0 ? value : null
-    } catch { return null }
-  })
+  const [count, setCount] = useState(readCachedCount)
   useEffect(() => {
     const controller = new AbortController()
     let timer
@@ -28,8 +39,11 @@ export function useVisitorCount() {
           throw new Error('Unverified metrics')
         }
         if (controller.signal.aborted) return
+        memoryVerifiedVisitors = data.uniqueVisitors
         setCount(data.uniqueVisitors)
-        try { localStorage.setItem(CACHE_KEY, String(data.uniqueVisitors)) } catch { /* Storage may be disabled. */ }
+        if (hasConsent('preferences')) {
+          try { localStorage.setItem(CACHE_KEY, String(data.uniqueVisitors)) } catch { /* Storage may be disabled. */ }
+        }
       } catch {
         // Keep verified data; never turn an outage into a zero.
         delay = 10_000

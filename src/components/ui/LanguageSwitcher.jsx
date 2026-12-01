@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { getLocaleFromPath, localizePath } from '../../utils/i18nRouting.js';
+import { hasConsent } from '../../utils/consentManager.js';
 
 export const LanguageSwitcher = ({ onLanguageChange }) => {
   const { t } = useTranslation();
@@ -27,6 +28,9 @@ export const LanguageSwitcher = ({ onLanguageChange }) => {
             if (current === language) {
               event.preventDefault();
               return;
+            }
+            if (hasConsent('preferences')) {
+              try { localStorage.setItem('i18nextLng', language); } catch {}
             }
             onLanguageChange?.(t(language === 'fr' ? 'language.toastFr' : 'language.toastEn'));
           }}

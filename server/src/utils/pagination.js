@@ -5,6 +5,7 @@
 export const DEFAULT_PAGE = 1
 export const DEFAULT_LIMIT = 12
 export const MAX_LIMIT = 50
+const MAX_PAGE = 1_000
 
 /**
  * Parse page/limit from query. When neither page nor limit is present and
@@ -19,11 +20,8 @@ export function parsePaginationQuery(query = {}, { legacyUnpaginated = true } = 
     return { paginate: false }
   }
 
-  let page = Number.parseInt(String(query.page ?? DEFAULT_PAGE), 10)
-  let limit = Number.parseInt(String(query.limit ?? DEFAULT_LIMIT), 10)
-  if (!Number.isFinite(page) || page < 1) page = DEFAULT_PAGE
-  if (!Number.isFinite(limit) || limit < 1) limit = DEFAULT_LIMIT
-  if (limit > MAX_LIMIT) limit = MAX_LIMIT
+  const page = parsePositiveInteger(query.page, DEFAULT_PAGE, MAX_PAGE)
+  const limit = parsePositiveInteger(query.limit, DEFAULT_LIMIT, MAX_LIMIT)
 
   return {
     paginate: true,
@@ -31,6 +29,12 @@ export function parsePaginationQuery(query = {}, { legacyUnpaginated = true } = 
     limit,
     skip: (page - 1) * limit,
   }
+}
+
+function parsePositiveInteger(value, fallback, max) {
+  if (!(typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value)))) return fallback
+  const number = Number(value)
+  return number < 1 || !Number.isInteger(number) ? fallback : Math.min(max, number)
 }
 
 export function buildPaginationMeta({ page, limit, totalItems }) {
@@ -51,7 +55,7 @@ export function buildPaginationMeta({ page, limit, totalItems }) {
 export function cacheKeyFromQuery(prefix, params = {}) {
   const parts = Object.keys(params)
     .sort()
-    .map((k) => `${k}=${params[k] ?? ''}`)
+    .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k] ?? '')}`)
     .join('&')
   return parts ? `${prefix}:${parts}` : prefix
 }

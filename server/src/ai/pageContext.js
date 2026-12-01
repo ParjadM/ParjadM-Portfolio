@@ -1,10 +1,15 @@
 import { slugContext } from './normalize.js'
+import { currentEngine } from '../db/index.js'
+import { BlogPost, Project } from '../db/mongo.js'
+import { publicProjectDetails } from '../data/projectDescriptions.js'
 
 const PAGE_HINTS = {
   '/': 'The user is on the portfolio home page.',
   '/about': 'The user is reading the About page (background, experience, education).',
   '/projects': 'The user is browsing the Projects gallery.',
   '/projects/lqftBenchmark': 'The user is on the LQFT Benchmark interactive demo page.',
+  '/projects/cameraFx': 'The user is on the Camera FX browser demo.',
+  '/projects/qaLab': 'The user is on the QA Engineering Lab page.',
   '/algorithm-memorizer': 'The user is on the Algorithm Memorizer — timed Python algorithm practice with Pyodide tests.',
   '/stats': 'The user is on the Stats page (GitHub, LeetCode, complexity analyzer).',
   '/blog': 'The user is browsing the blog index.',
@@ -14,6 +19,43 @@ const PAGE_HINTS = {
   '/os': 'The user is in the ParjadOS desktop environment.',
   '/tech-news': 'The user is reading curated tech news.',
   '/explore': 'The user is on the Explore page.',
+}
+
+export function publicAiPath(value) {
+  if (typeof value !== 'string' || value.length > 128) return ''
+  const path = value.replace(/^\/fr(?=\/|$)/, '') || '/'
+  if (Object.hasOwn(PAGE_HINTS, path)) return path
+  if (/^\/blog\/[0-9a-f]{24}$/i.test(path)) return '/blog/:id'
+  return ''
+}
+
+export async function loadPublicPageContext(requested, locale) {
+  const path = publicAiPath(requested?.pathname)
+  const fallback = { type: 'page', pathname: path === '/blog/:id' ? '/blog' : path }
+  const id = typeof requested?.id === 'string' && /^[0-9a-f]{24}$/i.test(requested.id) ? requested.id : ''
+  if (currentEngine !== 'mongo' || !id) return fallback
+
+  try {
+    if (requested.type === 'project' && path === '/projects') {
+      const doc = await Project.findById(id, { title: 1, description: 1, tags: 1, githubUrl: 1, liveUrl: 1 }).maxTimeMS(1500).lean()
+      if (doc) {
+        const details = publicProjectDetails(doc)
+        return {
+          ...fallback, type: 'project', title: doc.title?.slice(0, 120),
+          description: (locale === 'fr' ? details.descriptionFr || details.description : details.description)?.slice(0, 500),
+          tags: (doc.tags || []).slice(0, 8).map(tag => tag.slice(0, 36)),
+          githubUrl: doc.githubUrl?.slice(0, 200), liveUrl: details.liveUrl?.slice(0, 200),
+        }
+      }
+    }
+    if (requested.type === 'blog' && path === '/blog/:id' && requested.pathname.toLowerCase().endsWith(`/${id.toLowerCase()}`)) {
+      const doc = await BlogPost.findOne({ _id: id, status: 'published', publishAt: { $lte: new Date() } }, { title: 1, excerpt: 1, category: 1 }).maxTimeMS(1500).lean()
+      if (doc) return { ...fallback, type: 'blog', title: doc.title?.slice(0, 120), excerpt: doc.excerpt?.slice(0, 500), category: doc.category?.slice(0, 60) }
+    }
+  } catch {
+    console.warn('AI page context unavailable')
+  }
+  return fallback
 }
 
 function formatProjectContext(project) {
@@ -59,12 +101,13 @@ export function buildContextSlug(pageContext, legacyContext) {
   return slugContext(legacyContext)
 }
 
-export function resolveChatContext({ context, pageContext }) {
+export function resolveChatContext({ pageContext }) {
   const ctx = normalizePageContext(pageContext)
   const parts = []
 
   if (ctx?.pathname) {
-    parts.push(PAGE_HINTS[ctx.pathname] || `The user is browsing: ${ctx.pathname}`)
+    const path = publicAiPath(ctx.pathname)
+    if (Object.hasOwn(PAGE_HINTS, path)) parts.push(PAGE_HINTS[path])
   }
 
   if (ctx?.type === 'project') {
@@ -73,10 +116,6 @@ export function resolveChatContext({ context, pageContext }) {
     parts.push(formatBlogContext(ctx))
   } else if (ctx?.title && ctx?.description) {
     parts.push(`${ctx.title}: ${ctx.description}`)
-  }
-
-  if (typeof context === 'string' && context.trim()) {
-    parts.push(context.trim())
   }
 
   return parts.join('\n\n') || 'The user is browsing the portfolio site.'

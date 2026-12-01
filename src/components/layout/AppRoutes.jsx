@@ -48,11 +48,9 @@ function lazyNamed(factory, name) {
 
 // Eager-load the homepage so the LCP portrait is discoverable without a route-chunk waterfall.
 import { HomeSection } from '../../pages/HomeSection.jsx';
-// Keep core content routes in the entry graph so they do not depend on a
-// separate dynamic import surviving a deployment or a cached module failure.
-import { ProjectsSection } from '../../pages/ProjectsSection.jsx';
-import { BlogSection } from '../../pages/BlogSection.jsx';
 import { PUBLIC_STATIC_ROUTES } from '../../config/publicRoutes.js';
+const ProjectsSection = lazyNamed(() => import('../../pages/ProjectsSection.jsx'), 'ProjectsSection');
+const BlogSection = lazyNamed(() => import('../../pages/BlogSection.jsx'), 'BlogSection');
 const AboutSection = lazyNamed(() => import('../../pages/AboutSection.jsx'), 'AboutSection');
 const LQFTBenchmarkPage = lazyNamed(() => import('../../pages/LQFTBenchmarkPage.jsx'), 'LQFTBenchmarkPage');
 const CameraFxPage = lazyNamed(() => import('../../pages/CameraFxPage.jsx'), 'CameraFxPage');

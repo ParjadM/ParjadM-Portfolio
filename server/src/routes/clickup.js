@@ -3,6 +3,7 @@ import { currentEngine } from '../db/index.js'
 import { ClickUp } from '../db/mongo.js'
 import { consumeRateLimit, peekRateLimit } from '../utils/rateLimit.js'
 import { SITE_URL } from '../config/site.js'
+import { getClientIp, hashClientValue } from '../utils/clientIp.js'
 
 const router = Router()
 export const CLICKUP_DAILY_LIMIT = 5
@@ -45,13 +46,9 @@ function ensureClickUpDoc() {
 }
 
 function getClientKey(req) {
-  const visitorId =
-    (req.body && String(req.body.visitorId || '').trim()) ||
-    (req.query && String(req.query.visitorId || '').trim()) ||
-    ''
-  if (visitorId) return `clickup:${visitorId}`
-  const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown'
-  return `clickup:ip:${ip}`
+  const visitorId = req.body?.visitorId || req.query?.visitorId
+  if (typeof visitorId === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(visitorId)) return `clickup:${hashClientValue(visitorId)}`
+  return `clickup:ip:${hashClientValue(getClientIp(req))}`
 }
 
 // GET /api/clickup - current count + Postman usage docs
@@ -71,8 +68,8 @@ router.get('/', async (req, res) => {
       setRateLimitHeaders(res, { ...meta, allowed: true })
     } catch {}
     res.json({ count: doc?.count ?? 0, available: true, remaining, ...docs })
-  } catch (err) {
-    res.status(500).json({ error: err.message, available: false, ...docs })
+  } catch {
+    res.status(500).json({ error: 'Counter unavailable', available: false, ...docs })
   }
 })
 
@@ -85,6 +82,11 @@ router.post('/', async (req, res) => {
     }
 
     const key = getClientKey(req)
+    const ipLimit = await consumeRateLimit(`clickup:admission:${hashClientValue(getClientIp(req))}`, 25, 60_000)
+    if (!ipLimit.allowed) {
+      res.set('Retry-After', String(ipLimit.retryAfterSeconds))
+      return res.status(429).json({ error: 'Too many requests', rateLimited: true, ...docs })
+    }
     const meta = await consumeRateLimit(key, CLICKUP_DAILY_LIMIT, CLICKUP_WINDOW_MS)
     setRateLimitHeaders(res, meta)
     if (!meta.allowed) {
@@ -111,8 +113,8 @@ router.post('/', async (req, res) => {
       resetAt: meta.resetAt,
       ...docs,
     })
-  } catch (err) {
-    res.status(500).json({ error: err.message, available: false, ...docs })
+  } catch {
+    res.status(500).json({ error: 'Counter unavailable', available: false, ...docs })
   }
 })
 

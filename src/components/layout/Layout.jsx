@@ -1,18 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react';
 import { useLocation, Routes } from 'react-router-dom';
 import { BackgroundBlobs } from '../ui/BackgroundBlobs.jsx';
-import { CustomCursor } from '../CustomCursor.jsx';
 import { Header } from './Header.jsx';
 import { Footer } from './Footer.jsx';
 import { BottomNav } from './BottomNav.jsx';
 import { buildAppRouteElements } from './AppRoutes.jsx';
 import { LocaleSync } from '../LocaleSync.jsx';
-import { ChatbotLauncher } from '../ChatbotLauncher.jsx';
 import { Toast } from '../ui/Toast.jsx';
 import { OfflineBanner } from '../OfflineBanner.jsx';
-import { PwaInstallPrompt } from '../PwaInstallPrompt.jsx';
-import { PwaUpdatePrompt } from '../PwaUpdatePrompt.jsx';
 import { NavigationEffects } from './NavigationEffects.jsx';
+import { getOrCreateVisitorId } from '../../utils/algorithmMemorizer/visitorId.js';
+import { getConsentState, getServerConsentState, subscribeConsent } from '../../utils/consentManager.js';
+
+const CustomCursor = lazy(() => import('../CustomCursor.jsx').then((m) => ({ default: m.CustomCursor })));
+const ChatbotLauncher = lazy(() => import('../ChatbotLauncher.jsx').then((m) => ({ default: m.ChatbotLauncher })));
+const PwaInstallPrompt = lazy(() => import('../PwaInstallPrompt.jsx').then((m) => ({ default: m.PwaInstallPrompt })));
+const PwaUpdatePrompt = lazy(() => import('../PwaUpdatePrompt.jsx').then((m) => ({ default: m.PwaUpdatePrompt })));
+const ConsentBanner = lazy(() => import('../ConsentBanner.jsx'));
 
 import { getAccent } from '../../utils/themeTokens.js';
 import { getThemeConfig } from '../../utils/themeConfig.js';
@@ -21,7 +25,8 @@ import { isFullscreenPath, stripLocalePrefix } from '../../utils/i18nRouting.js'
 
 export const Layout = ({ themeId, setThemeId, cursorThemeId, setCursorThemeId, toast, setToast }) => {
     const location = useLocation();
-    const [visitorId, setVisitorId] = useState(null);
+    const consentState = useSyncExternalStore(subscribeConsent, getConsentState, getServerConsentState);
+    const analyticsAllowed = Boolean(consentState.categories?.analytics);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const themeConfig = getThemeConfig(themeId);
     const reducedMotion = useReducedMotion();
@@ -43,34 +48,19 @@ export const Layout = ({ themeId, setThemeId, cursorThemeId, setCursorThemeId, t
     }, []);
 
     useEffect(() => {
-        // Ensure stable visitorId
-        try {
-            let vid = null
-            try { vid = localStorage.getItem('visitorId') } catch {}
-            if (!vid && typeof window !== 'undefined' && window.crypto?.randomUUID) {
-                vid = window.crypto.randomUUID()
-                try { localStorage.setItem('visitorId', vid) } catch {}
-            } else if (!vid && typeof window !== 'undefined' && window.crypto?.getRandomValues) {
-                const arr = new Uint8Array(16)
-                window.crypto.getRandomValues(arr)
-                vid = Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('')
-                try { localStorage.setItem('visitorId', vid) } catch {}
-            }
-            setVisitorId(vid)
-        } catch {}
-    }, [])
-
-    useEffect(() => {
+        if (!analyticsAllowed) return
         try {
             const path = stripLocalePrefix(location?.pathname || '/')
             if (path.startsWith('/admin') || path === '/os' || path === '/cli') return
+            const vid = getOrCreateVisitorId()
+            if (!vid) return
             fetch('/api/metrics/visit', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ visitorId: visitorId || '', path })
+                body: JSON.stringify({ visitorId: vid, path })
             }).catch(() => {})
         } catch {}
-    }, [location?.pathname, visitorId])
+    }, [location?.pathname, analyticsAllowed])
 
     // Manual SEO moved to SEO.jsx component on individual pages
 
@@ -79,35 +69,16 @@ export const Layout = ({ themeId, setThemeId, cursorThemeId, setCursorThemeId, t
             themeConfig.backgroundClass
         } ${!themeConfig.isDark ? 'light-mode text-gray-900' : 'text-white'} ${themeConfig.isTerminal ? 'terminal-mode' : ''}`}>
             <LocaleSync />
-            <style>{`
-                body { font-family: 'Outfit Variable', 'Outfit', sans-serif; }
-                .lqft-select option { color: #0f172a; background: #f8fafc; }
-                .animate-blob { animation: blob 7s infinite; }
-                .animation-delay-2000 { animation-delay: 2s; }
-                .animation-delay-4000 { animation-delay: 4s; }
-                @keyframes blob {
-                    0% { transform: translate(0px, 0px) scale(1); }
-                    33% { transform: translate(30px, -50px) scale(1.1); }
-                    66% { transform: translate(-20px, 20px) scale(0.9); }
-                    100% { transform: translate(0px, 0px) scale(1); }
-                }
-                @media (prefers-reduced-motion: reduce) {
-                    .animate-blob { animation: none !important; }
-                    *, *::before, *::after {
-                        animation-duration: 0.01ms !important;
-                        animation-iteration-count: 1 !important;
-                        transition-duration: 0.01ms !important;
-                    }
-                }
-            `}</style>
 
             <BackgroundBlobs theme={themeConfig.accentPrefix} darkMode={themeConfig.isDark} customBlobClasses={themeConfig.blobClasses} reducedMotion={reducedMotion} staticOnMobile={staticBlobs} />
-            <CustomCursor
-                theme={themeConfig.accentPrefix}
-                darkMode={themeConfig.isDark}
-                reducedMotion={reducedMotion}
-                cursorStyle={cursorThemeId}
-            />
+            <Suspense fallback={null}>
+                <CustomCursor
+                    theme={themeConfig.accentPrefix}
+                    darkMode={themeConfig.isDark}
+                    reducedMotion={reducedMotion}
+                    cursorStyle={cursorThemeId}
+                />
+            </Suspense>
             
             {!isFullscreenRoute && (
                 <Header 
@@ -136,12 +107,19 @@ export const Layout = ({ themeId, setThemeId, cursorThemeId, setCursorThemeId, t
             {!isFullscreenRoute && <BottomNav />}
             
             {/* AI Chatbot */}
-            {!isFullscreenRoute && <ChatbotLauncher theme={themeConfig.accentPrefix} />}
+            {!isFullscreenRoute && (
+                <Suspense fallback={null}>
+                    <ChatbotLauncher theme={themeConfig.accentPrefix} />
+                </Suspense>
+            )}
             
             <NavigationEffects />
             <OfflineBanner />
-            <PwaInstallPrompt theme={themeConfig.accentPrefix} />
-            <PwaUpdatePrompt theme={themeConfig.accentPrefix} />
+            <Suspense fallback={null}>
+                <PwaInstallPrompt theme={themeConfig.accentPrefix} />
+                <PwaUpdatePrompt theme={themeConfig.accentPrefix} />
+                <ConsentBanner theme={themeId} />
+            </Suspense>
 
             {/* Toast Notifications */}
             <Toast 

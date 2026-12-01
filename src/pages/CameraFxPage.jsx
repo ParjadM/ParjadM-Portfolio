@@ -7,6 +7,7 @@ import { LocalizedLink } from '../components/ui/LocalizedLink.jsx'
 import { setActivePageContext, clearActivePageContext } from '../utils/chatbotEvents.js'
 import { CAMERA_FX_MODES, createCameraFxEngine } from '../utils/cameraFx/engine.js'
 import { getAccent } from '../utils/themeTokens.js'
+import './CameraFxPage.css'
 
 export const CameraFxPage = ({ theme }) => {
   const { t } = useTranslation()
@@ -126,64 +127,14 @@ export const CameraFxPage = ({ theme }) => {
     <PageTransition className="relative min-h-[100dvh]">
       <SEO titleKey="seo.cameraFxTitle" descriptionKey="seo.cameraFxDesc" />
 
-      <style>{`
-        .camera-fx-shell {
-          --fx-bg: #05070d;
-          --fx-panel: rgba(8, 14, 24, 0.72);
-          --fx-line: rgba(140, 220, 255, 0.22);
-          --fx-glow: ${accent.glowFx};
-          --fx-accent: ${accent.fxAccent};
-          --fx-accent-2: ${accent.fxAccent2};
-        }
-        .camera-fx-grid {
-          background-image:
-            radial-gradient(circle at 20% 20%, rgba(34, 211, 238, 0.08), transparent 40%),
-            radial-gradient(circle at 80% 10%, rgba(244, 114, 182, 0.08), transparent 35%),
-            linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-          background-size: auto, auto, 48px 48px, 48px 48px;
-        }
-        .camera-fx-canvas {
-          box-shadow: 0 0 0 1px var(--fx-line), 0 20px 80px rgba(0,0,0,0.55), 0 0 60px var(--fx-glow);
-        }
-        .camera-fx-btn {
-          transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
-        }
-        .camera-fx-btn:hover { transform: translateY(-1px); }
-        .camera-fx-mode[aria-pressed="true"] {
-          background: linear-gradient(120deg, color-mix(in srgb, var(--fx-accent) 35%, transparent), color-mix(in srgb, var(--fx-accent-2) 25%, transparent));
-          border-color: color-mix(in srgb, var(--fx-accent) 60%, white 10%);
-          color: white;
-        }
-        @keyframes camera-fx-pulse {
-          0%, 100% { opacity: 0.45; transform: scale(1); }
-          50% { opacity: 1; transform: scale(1.05); }
-        }
-        .camera-fx-live {
-          animation: camera-fx-pulse 1.8s ease-in-out infinite;
-        }
-        @media (max-width: 1023px) {
-          .camera-fx-btn {
-            min-height: 44px;
-          }
-        }
-        @media (max-width: 639px) {
-          .camera-fx-canvas:has(.camera-fx-idle) {
-            aspect-ratio: auto;
-          }
-          .camera-fx-idle {
-            position: relative;
-            min-height: 15rem;
-            gap: .625rem;
-            padding: 1rem .75rem;
-          }
-          .camera-fx-idle p {
-            line-height: 1.5;
-          }
-        }
-      `}</style>
-
-      <div className="camera-fx-shell camera-fx-grid relative min-h-[100dvh] bg-[var(--fx-bg)] text-white overflow-hidden">
+      <div
+        className="camera-fx-shell camera-fx-grid relative min-h-[100dvh] bg-[var(--fx-bg)] text-white overflow-hidden"
+        style={{
+          '--fx-glow': accent.glowFx,
+          '--fx-accent': accent.fxAccent,
+          '--fx-accent-2': accent.fxAccent2,
+        }}
+      >
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.55)_75%)]" />
 
         <div className="relative z-10 container mx-auto px-4 pt-8 pb-28 md:pb-10 max-w-6xl max-lg:px-2 max-lg:pt-3 max-lg:pb-10">

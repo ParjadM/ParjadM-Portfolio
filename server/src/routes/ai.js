@@ -10,6 +10,12 @@ import { getUsageSnapshot } from '../ai/limits.js'
 import { normalizeLocale } from '../ai/locale.js'
 
 const router = Router()
+const unavailable = 'The AI assistant is temporarily unavailable. Please try again shortly.'
+
+router.use((_req, res, next) => {
+  res.set('Cache-Control', 'no-store')
+  next()
+})
 
 const CHAT_PROMPT = `You are a helpful AI assistant for Parjad's portfolio website.
 You answer questions about Parjad based on the following information:`
@@ -42,7 +48,7 @@ Respond EXCLUSIVELY in valid JSON:
 
 router.post('/chat', async (req, res) => {
   try {
-    const { messages, context, pageContext, locale: reqLocale } = req.body
+    const { messages, pageContext, locale: reqLocale } = req.body || {}
     const locale = normalizeLocale(reqLocale)
 
     if (!messages || !Array.isArray(messages)) {
@@ -54,14 +60,12 @@ router.post('/chat', async (req, res) => {
       feature: 'chat',
       userMessage,
       messages,
-      context,
       pageContext,
       systemPromptBase: CHAT_PROMPT,
       knowledgeKey: 'global',
       knowledgeFallback: 'No specific knowledge provided yet. Please direct them to the contact page.',
       req,
       locale,
-      cacheTtl: aiConfig.cacheTtlChat,
     })
 
     if (!result.ok) {
@@ -69,15 +73,15 @@ router.post('/chat', async (req, res) => {
     }
 
     res.json({ reply: result.reply, source: result.source })
-  } catch (err) {
-    console.error('AI Chat Error:', err)
-    res.status(500).json({ error: err.message || 'Failed to generate AI response' })
+  } catch {
+    console.warn('AI chat request unavailable')
+    res.status(503).json({ error: unavailable })
   }
 })
 
 router.post('/chat/stream', async (req, res) => {
   try {
-    const { messages, context, pageContext, locale: reqLocale } = req.body
+    const { messages, pageContext, locale: reqLocale } = req.body || {}
     const locale = normalizeLocale(reqLocale)
 
     if (!messages || !Array.isArray(messages)) {
@@ -90,14 +94,12 @@ router.post('/chat/stream', async (req, res) => {
         feature: 'chat',
         userMessage,
         messages,
-        context,
         pageContext,
         systemPromptBase: CHAT_PROMPT,
         knowledgeKey: 'global',
         knowledgeFallback: 'No specific knowledge provided yet. Please direct them to the contact page.',
         req,
         locale,
-        cacheTtl: aiConfig.cacheTtlChat,
       })
       if (!result.ok) {
         return res.status(result.status || 500).json({ error: result.error })
@@ -106,7 +108,7 @@ router.post('/chat/stream', async (req, res) => {
     }
 
     res.setHeader('Content-Type', 'text/event-stream')
-    res.setHeader('Cache-Control', 'no-cache, no-transform')
+    res.setHeader('Cache-Control', 'no-store, no-transform')
     res.setHeader('Connection', 'keep-alive')
     res.flushHeaders?.()
 
@@ -115,21 +117,19 @@ router.post('/chat/stream', async (req, res) => {
       feature: 'chat',
       userMessage,
       messages,
-      context,
       pageContext,
       systemPromptBase: CHAT_PROMPT,
       knowledgeKey: 'global',
       knowledgeFallback: 'No specific knowledge provided yet. Please direct them to the contact page.',
       req,
       locale,
-      cacheTtl: aiConfig.cacheTtlChat,
     }, res)
-  } catch (err) {
-    console.error('AI Chat Stream Error:', err)
+  } catch {
+    console.warn('AI chat stream unavailable')
     if (!res.headersSent) {
-      res.status(500).json({ error: err.message || 'Failed to stream AI response' })
-    } else {
-      res.write(`event: error\ndata: ${JSON.stringify({ error: err.message })}\n\n`)
+      res.status(503).json({ error: unavailable })
+    } else if (!res.destroyed && !res.writableEnded) {
+      res.write(`event: error\ndata: ${JSON.stringify({ error: unavailable, status: 503 })}\n\n`)
       res.end()
     }
   }
@@ -137,7 +137,7 @@ router.post('/chat/stream', async (req, res) => {
 
 router.post('/interview', async (req, res) => {
   try {
-    const { messages, isRecruiter, locale: reqLocale } = req.body
+    const { messages, isRecruiter, locale: reqLocale } = req.body || {}
     const locale = normalizeLocale(reqLocale)
 
     if (!messages || !Array.isArray(messages)) {
@@ -156,8 +156,7 @@ router.post('/interview', async (req, res) => {
       locale,
       skipFaq: true,
       skipStatic: true,
-      cacheTtl: aiConfig.cacheTtlInterview,
-      customDailyLimit: isRecruiter
+      customDailyLimit: isRecruiter === true
         ? aiConfig.interviewRecruiterDailyPerIp
         : aiConfig.interviewDailyPerIp,
     })
@@ -167,15 +166,15 @@ router.post('/interview', async (req, res) => {
     }
 
     res.json({ reply: result.reply, source: result.source })
-  } catch (err) {
-    console.error('AI Interview Error:', err)
-    res.status(500).json({ error: err.message || 'Failed to generate AI response' })
+  } catch {
+    console.warn('AI interview request unavailable')
+    res.status(503).json({ error: unavailable })
   }
 })
 
 router.post('/interview/debrief', async (req, res) => {
   try {
-    const { messages, locale: reqLocale } = req.body
+    const { messages, locale: reqLocale } = req.body || {}
     const locale = normalizeLocale(reqLocale)
     if (!messages || !Array.isArray(messages)) {
       return res.status(400).json({ error: 'Messages array is required' })
@@ -201,7 +200,6 @@ router.post('/interview/debrief', async (req, res) => {
       locale,
       skipFaq: true,
       skipStatic: true,
-      cacheTtl: aiConfig.cacheTtlDebrief,
       maxOutputTokensOverride: aiConfig.maxOutputTokensDetailed,
     })
 
@@ -210,15 +208,15 @@ router.post('/interview/debrief', async (req, res) => {
     }
 
     res.json({ ...result.reply, source: result.source })
-  } catch (err) {
-    console.error('AI Debrief Error:', err)
-    res.status(500).json({ error: err.message || 'Failed to generate debrief' })
+  } catch {
+    console.warn('AI debrief request unavailable')
+    res.status(503).json({ error: unavailable })
   }
 })
 
 router.post('/job-fit', async (req, res) => {
   try {
-    const { jobDescription, locale: reqLocale } = req.body
+    const { jobDescription, locale: reqLocale } = req.body || {}
     const locale = normalizeLocale(reqLocale)
     if (!jobDescription || typeof jobDescription !== 'string') {
       return res.status(400).json({ error: 'jobDescription string is required' })
@@ -242,7 +240,6 @@ router.post('/job-fit', async (req, res) => {
       locale,
       skipFaq: true,
       skipStatic: true,
-      cacheTtl: aiConfig.cacheTtlJobFit,
       maxOutputTokensOverride: aiConfig.maxOutputTokensDetailed,
     })
 
@@ -251,15 +248,15 @@ router.post('/job-fit', async (req, res) => {
     }
 
     res.json({ ...result.reply, source: result.source })
-  } catch (err) {
-    console.error('AI Job Fit Error:', err)
-    res.status(500).json({ error: err.message || 'Failed to analyze job fit' })
+  } catch {
+    console.warn('AI job fit request unavailable')
+    res.status(503).json({ error: unavailable })
   }
 })
 
 router.post('/blog/explain', async (req, res) => {
   try {
-    const { postId, mode } = req.body
+    const { postId, mode } = req.body || {}
     const result = await explainBlogPost({ postId, mode, req })
 
     if (!result.ok) {
@@ -267,16 +264,16 @@ router.post('/blog/explain', async (req, res) => {
     }
 
     res.json({ reply: result.reply, mode: result.mode, source: result.source })
-  } catch (err) {
-    console.error('AI Blog Explain Error:', err)
-    res.status(500).json({ error: err.message || 'Failed to explain blog post' })
+  } catch {
+    console.warn('AI blog explanation unavailable')
+    res.status(503).json({ error: unavailable })
   }
 })
 
 router.get('/static', (req, res) => {
   const { q, path } = req.query
-  const query = typeof q === 'string' ? q : ''
-  const pathname = typeof path === 'string' ? path : ''
+  const query = typeof q === 'string' ? q.slice(0, 1000) : ''
+  const pathname = typeof path === 'string' ? path.slice(0, 128) : ''
 
   const pageContext = pathname ? { pathname, type: 'page' } : null
   const answer = matchStaticAnswer(query, pageContext) || matchFaq(query) || getStaticPageSummary(pathname)

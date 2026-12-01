@@ -6,6 +6,7 @@ import { SEO } from '../components/SEO.jsx'
 import { LocalizedLink } from '../components/ui/LocalizedLink.jsx'
 import { setActivePageContext, clearActivePageContext } from '../utils/chatbotEvents.js'
 import { getAccent } from '../utils/themeTokens.js'
+import './QaLabPage.css'
 
 const PYRAMID = [
   { id: 'unit', weight: '60%', cmd: 'npm run test:unit' },
@@ -48,40 +49,10 @@ export const QaLabPage = ({ theme }) => {
     <PageTransition className="relative min-h-[100dvh]">
       <SEO titleKey="seo.qaLabTitle" descriptionKey="seo.qaLabDesc" />
 
-      <style>{`
-        .qa-lab {
-          --qa-ink: #e8f6f3;
-          --qa-muted: rgba(232, 246, 243, 0.62);
-          --qa-line: rgba(94, 234, 212, 0.22);
-          --qa-panel: rgba(6, 18, 20, 0.72);
-          --qa-glow: ${accent.glowQa};
-        }
-        .qa-lab-bg {
-          background:
-            radial-gradient(ellipse 80% 55% at 15% 10%, var(--qa-glow), transparent 55%),
-            radial-gradient(ellipse 60% 45% at 90% 20%, rgba(56,189,248,0.12), transparent 50%),
-            linear-gradient(160deg, #041014 0%, #071a1c 45%, #0a1218 100%);
-        }
-        .qa-reveal {
-          animation: qa-rise 700ms ease both;
-        }
-        .qa-reveal-delay { animation-delay: 120ms; }
-        .qa-reveal-delay-2 { animation-delay: 220ms; }
-        @keyframes qa-rise {
-          from { opacity: 0; transform: translateY(14px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .qa-bar {
-          transform-origin: left center;
-          animation: qa-grow 900ms ease both;
-        }
-        @keyframes qa-grow {
-          from { transform: scaleX(0.2); opacity: 0.4; }
-          to { transform: scaleX(1); opacity: 1; }
-        }
-      `}</style>
-
-      <div className="qa-lab qa-lab-bg relative min-h-[100dvh] text-[var(--qa-ink)] overflow-hidden">
+      <div
+        className="qa-lab qa-lab-bg relative min-h-[100dvh] text-[var(--qa-ink)] overflow-hidden"
+        style={{ '--qa-glow': accent.glowQa }}
+      >
         <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{
           backgroundImage: 'linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px)',
           backgroundSize: '56px 56px',

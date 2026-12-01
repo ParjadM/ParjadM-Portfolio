@@ -5,6 +5,8 @@ import { currentEngine } from '../db/index.js'
 import { normalizeText } from './normalize.js'
 import { normalizeLocale } from './locale.js'
 
+const cacheEpochKey = 'public-reply-cache-epoch-v2'
+
 export function buildCacheKey(feature, userMessage, requestContext, knowledgeVersion, locale) {
   const normalized = normalizeText(userMessage)
   const raw = JSON.stringify([feature, normalizeLocale(locale), normalized, requestContext, knowledgeVersion || '0'])
@@ -12,17 +14,29 @@ export function buildCacheKey(feature, userMessage, requestContext, knowledgeVer
 }
 
 function redisKey(cacheKey) {
-  return `ai_cache:${cacheKey}`
+  return `ai_public_reply:${cacheKey}`
+}
+
+export async function getReplyCacheEpoch() {
+  if (currentEngine !== 'mongo') return null
+  try {
+    const record = await AiCache.findOne({ key: cacheEpochKey }, { value: 1 }).maxTimeMS(1500).lean()
+    return record?.value || 'initial'
+  } catch {
+    console.warn('AI reply cache version unavailable')
+    return null
+  }
+}
+
+export async function invalidatePublicReplyCache() {
+  if (currentEngine !== 'mongo') return
+  await AiCache.updateOne({ key: cacheEpochKey }, { $set: { value: crypto.randomUUID() } }, { upsert: true, maxTimeMS: 2500 })
 }
 
 async function getMongoCache(cacheKey) {
   if (currentEngine !== 'mongo') return null
   const doc = await AiCache.findOne({ key: cacheKey }).lean()
-  if (!doc) return null
-  if (doc.expiresAt && new Date(doc.expiresAt) < new Date()) {
-    await AiCache.deleteOne({ key: cacheKey })
-    return null
-  }
+  if (!doc || !(doc.expiresAt > new Date())) return null
   return doc.value
 }
 
@@ -31,7 +45,7 @@ async function setMongoCache(cacheKey, value, ttlSeconds) {
   const expiresAt = new Date(Date.now() + ttlSeconds * 1000)
   await AiCache.findOneAndUpdate(
     { key: cacheKey },
-    { value, expiresAt },
+    { value, expiresAt, removeAt: expiresAt },
     { upsert: true, new: true }
   )
 }
@@ -46,8 +60,8 @@ export async function getCached(cacheKey, asJson = false) {
         }
         return typeof cached === 'string' ? cached : JSON.stringify(cached)
       }
-    } catch (err) {
-      console.error('Redis cache retrieval error:', err)
+    } catch {
+      console.warn('Redis reply cache read unavailable')
     }
   }
 
@@ -55,8 +69,8 @@ export async function getCached(cacheKey, asJson = false) {
     const mongoValue = await getMongoCache(cacheKey)
     if (mongoValue == null) return null
     return asJson ? JSON.parse(mongoValue) : mongoValue
-  } catch (err) {
-    console.error('Mongo cache retrieval error:', err)
+  } catch {
+    console.warn('Mongo reply cache read unavailable')
     return null
   }
 }
@@ -67,14 +81,15 @@ export async function setCached(cacheKey, value, ttlSeconds, asJson = false) {
   if (redisClient) {
     try {
       await redisClient.set(redisKey(cacheKey), serialized, { ex: ttlSeconds })
-    } catch (err) {
-      console.error('Redis cache save error:', err)
+      return
+    } catch {
+      console.warn('Redis reply cache write unavailable')
     }
   }
 
   try {
     await setMongoCache(cacheKey, serialized, ttlSeconds)
-  } catch (err) {
-    console.error('Mongo cache save error:', err)
+  } catch {
+    console.warn('Mongo reply cache write unavailable')
   }
 }

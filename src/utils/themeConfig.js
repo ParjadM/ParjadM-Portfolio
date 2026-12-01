@@ -1,3 +1,5 @@
+import { hasConsent } from './consentManager.js';
+
 export const THEMES = {
     'emerald-dark': {
         id: 'emerald-dark',
@@ -146,7 +148,11 @@ export function formatDurationHoursMinutes(ms) {
     return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
+let memoryManualTheme = null;
+
 export function hasManualThemePreference() {
+    if (memoryManualTheme) return true;
+    if (!hasConsent('preferences')) return false;
     try {
         return localStorage.getItem(USER_THEME_MANUAL_STORAGE_KEY) === '1';
     } catch {
@@ -160,10 +166,17 @@ export function getEstCalendarDayNumber(now = new Date()) {
 }
 
 export function readManualThemeIdForToday(now = new Date()) {
+    const today = String(estCalendarDayNumber(now));
+    if (memoryManualTheme) {
+        if (memoryManualTheme.day === today && THEMES[memoryManualTheme.themeId]) {
+            return memoryManualTheme.themeId;
+        }
+        memoryManualTheme = null;
+    }
+    if (!hasConsent('preferences')) return null;
     try {
-        if (!hasManualThemePreference()) return null;
+        if (localStorage.getItem(USER_THEME_MANUAL_STORAGE_KEY) !== '1') return null;
         const savedDay = localStorage.getItem(USER_THEME_MANUAL_DAY_KEY);
-        const today = String(estCalendarDayNumber(now));
         if (!savedDay || savedDay !== today) {
             clearManualThemePreference();
             return null;
@@ -177,16 +190,20 @@ export function readManualThemeIdForToday(now = new Date()) {
 
 export function saveManualThemeId(themeId, now = new Date()) {
     if (!THEMES[themeId]) return;
+    const today = String(estCalendarDayNumber(now));
+    memoryManualTheme = { themeId, day: today };
+    if (!hasConsent('preferences')) return;
     try {
         localStorage.setItem(USER_THEME_STORAGE_KEY, themeId);
         localStorage.setItem(USER_THEME_MANUAL_STORAGE_KEY, '1');
-        localStorage.setItem(USER_THEME_MANUAL_DAY_KEY, String(estCalendarDayNumber(now)));
+        localStorage.setItem(USER_THEME_MANUAL_DAY_KEY, today);
     } catch {
         // Ignore quota / private-mode failures; in-memory choice still applies.
     }
 }
 
 export function clearManualThemePreference() {
+    memoryManualTheme = null;
     try {
         localStorage.removeItem(USER_THEME_STORAGE_KEY);
         localStorage.removeItem(USER_THEME_MANUAL_STORAGE_KEY);

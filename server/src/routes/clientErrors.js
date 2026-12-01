@@ -3,41 +3,51 @@ import { ClientError } from '../db/mongo.js'
 import { currentEngine } from '../db/index.js'
 import { notifyErrorSpike } from '../utils/alertNotify.js'
 import { checkRateLimit } from '../utils/rateLimit.js'
+import { getClientIp, hashClientValue } from '../utils/clientIp.js'
 
 const router = Router()
+
+function scrub(value, max) {
+  if (typeof value !== 'string') return ''
+  return value.slice(0, max * 2)
+    .replace(/([\w/@.%-]+)[?#][^\s)]+/g, '$1')
+    .replace(/\bBearer\s+\S+/gi, '[redacted]')
+    .replace(/\b[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{16,}\b/g, '[redacted]')
+    .replace(/\b[^\s@]+@[^\s@]+\.[A-Za-z]{2,}\b/g, '[redacted]')
+    .slice(0, max)
+}
+
+function diagnosticPath(raw) {
+  if (typeof raw !== 'string' || !raw.startsWith('/') || raw.startsWith('//')) return ''
+  return raw.split(/[?#]/, 1)[0].slice(0, 200)
+}
 
 // POST /api/client-errors - browser error reports
 router.post('/', async (req, res) => {
   try {
     if (currentEngine !== 'mongo') return res.json({ ok: true })
 
-    const { message, stack, source, url, userAgent } = req.body || {}
-    if (!message) return res.status(400).json({ error: 'Missing message' })
+    const { message, stack, source, url } = req.body || {}
+    if (typeof message !== 'string' || !message.trim()) return res.status(400).json({ error: 'Missing message' })
 
-    const ip = (req.headers['x-forwarded-for'] || '').toString().split(',')[0].trim() || req.ip || 'unknown'
+    const ip = hashClientValue(getClientIp(req))
     const allowed = await checkRateLimit(`clienterr:${ip}`, 20, 60 * 60 * 1000)
     if (!allowed) return res.json({ ok: true })
 
     await ClientError.create({
-      message: String(message).slice(0, 500),
-      stack: String(stack || '').slice(0, 2000),
-      source: String(source || '').slice(0, 300),
-      url: String(url || '').slice(0, 300),
-      userAgent: String(userAgent || '').slice(0, 300),
+      message: scrub(message, 500),
+      stack: scrub(stack, 2_000),
+      source: scrub(source, 200),
+      url: diagnosticPath(url),
+      userAgent: (req.get('user-agent') || '').slice(0, 300),
     })
 
-    // Alert if errors are spiking (async, non-blocking)
-    const windowMinutes = Number(process.env.ERROR_ALERT_WINDOW_MINUTES || 15);
-    const since = new Date(Date.now() - windowMinutes * 60 * 1000);
-    Promise.all([
-      ClientError.countDocuments({ createdAt: { $gte: since } }),
-      ClientError.find({ createdAt: { $gte: since } }).sort({ createdAt: -1 }).limit(5).lean(),
-    ])
-      .then(([count, samples]) => {
-        if (count === 0) return;
-        notifyErrorSpike({ count, windowMinutes, samples });
-      })
-      .catch(() => {});
+    if (await checkRateLimit('clienterr:check-spike', 1, 60_000)) {
+      const windowMinutes = Math.max(1, Math.min(60, Number(process.env.ERROR_ALERT_WINDOW_MINUTES) || 15))
+      const since = new Date(Date.now() - windowMinutes * 60_000)
+      const count = await ClientError.countDocuments({ createdAt: { $gte: since } })
+      await notifyErrorSpike({ count, windowMinutes })
+    }
 
     res.json({ ok: true })
   } catch {

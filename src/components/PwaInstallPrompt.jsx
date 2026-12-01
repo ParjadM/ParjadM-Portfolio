@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Download, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getAccent } from '../utils/themeTokens.js';
+import { hasConsent } from '../utils/consentManager.js';
 
 const DISMISS_KEY = 'pwa_install_dismissed';
+let memoryDismissed = false;
 
 export const PwaInstallPrompt = ({ theme = 'green' }) => {
     const { t } = useTranslation();
@@ -14,9 +16,12 @@ export const PwaInstallPrompt = ({ theme = 'green' }) => {
         let timer;
         const onBeforeInstall = (e) => {
             e.preventDefault();
-            try {
-                if (localStorage.getItem(DISMISS_KEY)) return;
-            } catch {}
+            if (memoryDismissed) return;
+            if (hasConsent('preferences')) {
+                try {
+                    if (localStorage.getItem(DISMISS_KEY)) return;
+                } catch {}
+            }
             setDeferredPrompt(e);
             // Give the visitor a moment with the site before offering the install
             timer = setTimeout(() => setVisible(true), 15000);
@@ -45,8 +50,11 @@ export const PwaInstallPrompt = ({ theme = 'green' }) => {
     };
 
     const dismiss = () => {
+        memoryDismissed = true;
         setVisible(false);
-        try { localStorage.setItem(DISMISS_KEY, '1'); } catch {}
+        if (hasConsent('preferences')) {
+            try { localStorage.setItem(DISMISS_KEY, '1'); } catch {}
+        }
     };
 
     if (!visible || !deferredPrompt) return null;

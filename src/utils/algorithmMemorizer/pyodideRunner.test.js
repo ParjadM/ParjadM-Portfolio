@@ -88,6 +88,33 @@ describe('createPyodidePythonRunner', () => {
     runner.dispose()
   })
 
+  it('bounds worker diagnostics and only uses the expected result fields', async () => {
+    const { MockWorker } = createMockWorker((worker, msg) => {
+      if (msg.type === 'init') worker.emit({ type: 'ready', requestId: msg.requestId })
+      if (msg.type === 'run') worker.emit({
+        type: 'result',
+        requestId: msg.requestId,
+        payload: {
+          passed: 'true',
+          status: 'not-a-runner-status',
+          results: [{ id: 't1', output: 'a'.repeat(9000), passed: 'true', hidden: 'unrecognized' }, { id: 'extra' }],
+        },
+      })
+    })
+    const runner = createPyodidePythonRunner({ createWorker: () => new MockWorker() })
+    try {
+      const result = await runner.runTests({ code: '2 + 2', testCases: [{ id: 't1', expression: '2 + 2', expected: '4' }] })
+      expect(result.status).toBe('runtime')
+      expect(result.passed).toBe(false)
+      expect(result.results).toHaveLength(1)
+      expect(result.results[0].passed).toBe(false)
+      expect(result.results[0].hidden).toBeUndefined()
+      expect(result.results[0].output.length).toBe(RUNNER_LIMITS.maxOutputLength + 1)
+    } finally {
+      runner.dispose()
+    }
+  })
+
   it('terminates and recreates the worker on timeout', async () => {
     const { MockWorker, workers } = createMockWorker((worker, msg) => {
       if (msg.type === 'init') {

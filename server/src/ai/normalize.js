@@ -16,8 +16,8 @@ export function extractLastUserMessage(messages) {
   for (let i = messages.length - 1; i >= 0; i--) {
     const message = messages[i]
     const text = message?.parts?.[0]?.text ?? message?.content ?? message?.text
-    if (text && (message.role === 'user' || !message.role)) {
-      return String(text)
+    if (typeof text === 'string' && text.trim() && (message.role === 'user' || !message.role)) {
+      return text
     }
   }
   return ''
@@ -25,14 +25,18 @@ export function extractLastUserMessage(messages) {
 
 export function trimMessages(messages, maxTurns) {
   if (!Array.isArray(messages) || messages.length === 0) return []
-  const limit = Math.max(2, maxTurns * 2)
-  return messages.slice(-limit)
+  const limit = Number.isFinite(maxTurns) ? Math.min(40, Math.max(2, maxTurns * 2)) : 8
+  return messages.slice(-limit).flatMap(message => {
+    const role = message?.role ?? 'user'
+    const text = message?.parts?.[0]?.text ?? message?.content ?? message?.text
+    if (!['user', 'model'].includes(role) || typeof text !== 'string' || !text.trim()) return []
+    return [{ role, parts: [{ text: text.slice(0, 6000) }] }]
+  })
 }
 
 export function formatInterviewTranscript(messages, maxChars = 6000) {
-  if (!Array.isArray(messages)) return ''
-  const lines = messages.map((message) => {
-    const text = message?.parts?.[0]?.text ?? message?.content ?? message?.text ?? ''
+  const lines = trimMessages(messages, 20).map((message) => {
+    const text = message.parts[0].text
     const role = message.role === 'user' ? 'Interviewer' : 'Parjad'
     return `${role}: ${String(text).trim()}`
   }).filter((line) => line.length > 12)
@@ -45,9 +49,5 @@ export function formatInterviewTranscript(messages, maxChars = 6000) {
 }
 
 export function countUserTurns(messages) {
-  if (!Array.isArray(messages)) return 0
-  return messages.filter((message) => {
-    const text = message?.parts?.[0]?.text ?? message?.content ?? message?.text
-    return text && message.role === 'user'
-  }).length
+  return trimMessages(messages, 20).filter(message => message.role === 'user').length
 }

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import './AlgorithmMemorizer.css'
 import { useTranslation } from 'react-i18next'
 import { PageTransition } from '../components/ui/PageTransition.jsx'
@@ -9,12 +9,34 @@ import { Reveal } from '../components/Reveal.jsx'
 import { PythonCodeEditor } from '../components/algorithmMemorizer/PythonCodeEditor.jsx'
 import { createPythonRunner } from '../utils/algorithmMemorizer/createPythonRunner.js'
 import { formatElapsed, isNewPersonalBest, pickPersonalBest } from '../utils/algorithmMemorizer/timing.js'
-import { ensureUuidVisitorId } from '../utils/algorithmMemorizer/visitorId.js'
 import { RUNNER_LIMITS } from '../utils/algorithmMemorizer/runnerTypes.js'
 import { getAccent } from '../utils/themeTokens.js'
+import {
+  getConsentState,
+  getServerConsentState,
+  openPreferences,
+  subscribeConsent,
+} from '../utils/consentManager.js'
 
 function categoryLabel(cat, t) {
   return t(`algoMem.categories.${cat}`, { defaultValue: cat })
+}
+
+async function savePracticeAttempt(attempt) {
+  const save = () => fetch('/api/algorithms/attempts', {
+    method: 'POST',
+    cache: 'no-store',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(attempt),
+  })
+  const result = await save()
+  if (result.status !== 401) return result
+
+  const start = () => fetch('/api/algorithms/session', { method: 'POST', cache: 'no-store' })
+  const session = navigator.locks
+    ? await navigator.locks.request('algorithm-progress-session', start)
+    : await start()
+  return session.ok ? save() : session
 }
 
 export const AlgorithmMemorizerPage = ({ theme }) => {
@@ -22,6 +44,8 @@ export const AlgorithmMemorizerPage = ({ theme }) => {
   const accentTokens = getAccent(theme)
   const accent = accentTokens.text300
   const btn = accentTokens.gradientBtn
+  const consentState = useSyncExternalStore(subscribeConsent, getConsentState, getServerConsentState)
+  const preferencesAllowed = Boolean(consentState.categories?.preferences)
 
   const [list, setList] = useState([])
   const [loading, setLoading] = useState(true)
@@ -41,7 +65,6 @@ export const AlgorithmMemorizerPage = ({ theme }) => {
   const startAtRef = useRef(0)
   const rafRef = useRef(0)
   const runnerRef = useRef(null)
-  const visitorId = useMemo(() => ensureUuidVisitorId(), [])
 
   const modeBest = useMemo(
     () => pickPersonalBest((progress.attempts || []).filter((a) => a.difficultyMode === mode)),
@@ -83,9 +106,13 @@ export const AlgorithmMemorizerPage = ({ theme }) => {
 
   const loadProgress = useCallback(async (id) => {
     if (!id) return
+    if (!preferencesAllowed) {
+      setProgress({ attempts: [], personalBest: null, attemptCount: 0 })
+      return
+    }
     try {
-      const q = new URLSearchParams({ visitorId, algorithmId: id })
-      const res = await fetch(`/api/algorithms/progress?${q}`)
+      const q = new URLSearchParams({ algorithmId: id })
+      const res = await fetch(`/api/algorithms/progress?${q}`, { cache: 'no-store' })
       const data = await res.json()
       if (res.ok) {
         setProgress({
@@ -95,7 +122,7 @@ export const AlgorithmMemorizerPage = ({ theme }) => {
         })
       }
     } catch { /* ignore */ }
-  }, [visitorId])
+  }, [preferencesAllowed])
 
   useEffect(() => { loadList() }, [loadList])
   useEffect(() => {
@@ -212,19 +239,40 @@ export const AlgorithmMemorizerPage = ({ theme }) => {
       const prevBest = modeBest?.elapsedMilliseconds
       const willBePb = passed && isNewPersonalBest(elapsedMs, prevBest ?? null)
 
-      const res = await fetch('/api/algorithms/attempts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          visitorId,
-          algorithmId: detail.id,
-          difficultyMode: mode,
-          elapsedMilliseconds: elapsedMs,
-          passed,
-          testResults: run.results || [],
-          attemptedAt: new Date().toISOString(),
-          codeLength: code.length,
-        }),
+      if (!preferencesAllowed) {
+        setProgress((prev) => ({
+          attempts: [
+            {
+              algorithmId: detail.id,
+              difficultyMode: mode,
+              elapsedMilliseconds: elapsedMs,
+              passed,
+              createdAt: new Date().toISOString(),
+            },
+            ...(prev.attempts || []),
+          ].slice(0, 40),
+          personalBest: prev.personalBest,
+          attemptCount: (prev.attemptCount || 0) + 1,
+        }))
+        if (run.status === 'timeout') {
+          setStatus(t('algoMem.runnerTimeout'))
+        } else if (run.status === 'not_ready') {
+          setStatus(t('algoMem.runnerPending'))
+        } else if (passed) {
+          setStatus(willBePb ? t('algoMem.passedPb') : t('algoMem.passed'))
+        } else {
+          setStatus(run.error || t('algoMem.failed'))
+        }
+        return
+      }
+
+      const res = await savePracticeAttempt({
+        algorithmId: detail.id,
+        difficultyMode: mode,
+        elapsedMilliseconds: elapsedMs,
+        passed,
+        testResults: run.results || [],
+        codeLength: code.length,
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -347,6 +395,21 @@ export const AlgorithmMemorizerPage = ({ theme }) => {
                 )}
                 {!runnerReady && !runnerError && (
                   <p className="text-[11px] text-gray-500">{t('algoMem.runnerLoadingHint')}</p>
+                )}
+                {!preferencesAllowed && (
+                  <div
+                    data-testid="algo-consent-notice"
+                    className="rounded-lg border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-100 space-y-2"
+                  >
+                    <p>{t('consent.algoMemNotice')}</p>
+                    <button
+                      type="button"
+                      onClick={openPreferences}
+                      className="underline underline-offset-2 font-semibold hover:opacity-80"
+                    >
+                      {t('consent.actions.managePreferences')}
+                    </button>
+                  </div>
                 )}
 
                 <p className="text-[11px] text-amber-200/80 leading-relaxed">

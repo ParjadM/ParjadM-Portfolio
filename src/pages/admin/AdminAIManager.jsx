@@ -33,7 +33,7 @@ export const AdminAIManager = () => {
   return (
     <div className="text-gray-300">
       <h3 className="text-xl text-white font-bold mb-4">AI knowledge base</h3>
-      <p className="mb-4 text-sm text-gray-400">The chatbot uses this text to answer questions about you.</p>
+      <p className="mb-4 text-sm text-gray-400">Add only facts suitable for public answers. The chatbot may send this text to Google Gemini.</p>
       <div className="space-y-4">
         <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={15} placeholder="Hi, I am Parjad…" className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg font-sans" />
         <button type="button" onClick={save} disabled={saving} className="px-4 py-2 rounded-lg bg-emerald-600/80 disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>

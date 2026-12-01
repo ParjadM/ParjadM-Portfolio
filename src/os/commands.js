@@ -109,7 +109,7 @@ function openProject(searchParam, ctx) {
     return;
   }
   if (url.startsWith('/') && navigate) navigate(url);
-  else window.open(url, '_blank');
+  else window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 function openAppByName(name, ctx) {
@@ -120,7 +120,7 @@ function openAppByName(name, ctx) {
   }
   const meta = APP_META.find(a => a.id === appId);
   if (meta?.external) {
-    window.open(meta.external, '_blank');
+    window.open(meta.external, '_blank', 'noopener,noreferrer');
     ctx.pushToHistory('system', `> Opened ${meta.title} in browser.`);
     return;
   }

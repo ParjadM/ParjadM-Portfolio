@@ -1,6 +1,7 @@
 /**
  * Classic Web Worker — loads Pyodide via importScripts (CDN).
- * Served from /public so Vite does not rewrite it into a module worker.
+ * Loaded as a classic blob worker by the isolated frame. Kept as a static
+ * asset so Vite does not rewrite Pyodide's importScripts bootstrap.
  */
 
 /* global loadPyodide, importScripts */
@@ -24,15 +25,6 @@ async function ensurePyodide() {
       stdout: function () {},
       stderr: function () {},
     })
-    await pyodide.runPythonAsync(
-      'def _blocked_network(*_a, **_k):\n' +
-        '    raise RuntimeError("Network access is disabled in the Algorithm Memorizer sandbox")\n' +
-        'try:\n' +
-        '    import urllib.request as _ur\n' +
-        '    _ur.urlopen = _blocked_network\n' +
-        'except Exception:\n' +
-        '    pass\n'
-    )
     return pyodide
   })()
   try {
@@ -53,7 +45,7 @@ async function resetEnv() {
       '        del sys.modules[_name]\n' +
       '_g = globals()\n' +
       'for _k in list(_g.keys()):\n' +
-      '    if _k.startswith("_user") or _k in ("_expr", "_expected_raw", "_max_out", "_load_error", "_out", "_err", "_ok", "_actual", "_expected", "_tree", "_e", "_blocked_network"):\n' +
+      '    if _k.startswith("_user") or _k in ("_expr", "_expected_raw", "_max_out", "_load_error", "_out", "_err", "_ok", "_actual", "_expected", "_tree", "_e"):\n' +
       '        try:\n' +
       '            del _g[_k]\n' +
       '        except Exception:\n' +
@@ -82,8 +74,8 @@ function proxyToObject(row) {
 async function runTests(payload) {
   var code = String(payload.code || '')
   var testCases = Array.isArray(payload.testCases) ? payload.testCases : []
-  var maxCodeLength = Number(payload.maxCodeLength) || 20000
-  var maxOutputLength = Number(payload.maxOutputLength) || 8000
+  var maxCodeLength = 20000
+  var maxOutputLength = 8000
 
   if (code.length > maxCodeLength) {
     return {
@@ -188,6 +180,7 @@ async function runTests(payload) {
 self.onmessage = async function (event) {
   var data = event.data || {}
   var requestId = data.requestId
+  if (typeof requestId !== 'string' || requestId.length > 64) return
   try {
     if (data.type === 'init') {
       await ensurePyodide()

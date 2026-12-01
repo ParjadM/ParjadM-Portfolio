@@ -13,11 +13,12 @@ import {
 import { ALGORITHM_CATEGORIES_LIST } from '../data/algorithms.seed.js'
 import { getAdminAiStats } from '../ai/analytics.js'
 import { clearKnowledgeMemoryCache } from '../ai/knowledge.js'
+import { invalidatePublicReplyCache } from '../ai/cache.js'
 import { logAdminAction } from '../utils/auditLog.js'
 import crypto from 'crypto'
 import { currentEngine } from '../db/index.js'
-import { redisClient } from '../db/redis.js'
 import { cacheInvalidate } from '../utils/microCache.js'
+import { parseArticleFields, parseProjectFields } from '../utils/adminContent.js'
 
 const router = Router()
 
@@ -302,7 +303,8 @@ router.get('/blog', async (req, res) => {
 
 router.post('/blog', async (req, res) => {
   if (currentEngine !== 'mongo') return res.status(400).json({ error: 'Not using MongoDB' })
-  const body = req.body || {}
+  const body = parseArticleFields(req.body)
+  if (!body?.title || !body.content?.trim()) return res.status(400).json({ error: 'Invalid article fields' })
   try {
     const publishAt = body.publishAt ? new Date(body.publishAt) : new Date()
     const doc = await BlogPost.create({
@@ -328,20 +330,22 @@ router.post('/blog', async (req, res) => {
 
 router.put('/blog/:id', async (req, res) => {
   if (currentEngine !== 'mongo') return res.status(400).json({ error: 'Not using MongoDB' })
+  const { id } = req.params
+  const update = parseArticleFields(req.body)
+  if (!mongoose.isObjectIdOrHexString(id) || !update) return res.status(400).json({ error: 'Invalid article fields' })
   try {
-    const { id } = req.params
-    const update = { ...req.body }
     if (update.publishAt) update.publishAt = new Date(update.publishAt)
     if (update.date === undefined && update.publishAt) update.date = update.publishAt.toISOString().slice(0, 10)
     await BlogPost.updateOne(
       { _id: id },
-      { $set: update, $currentDate: { updatedAt: true } }
+      { $set: update },
+      { runValidators: true }
     )
     await logAdminAction(req, 'blog.update', { id })
     invalidateBlogCaches()
     res.json({ ok: true })
-  } catch (err) {
-    res.status(400).json({ error: err.message })
+  } catch {
+    res.status(400).json({ error: 'Article could not be updated' })
   }
 })
 
@@ -406,8 +410,9 @@ router.get('/projects', async (req, res) => {
 
 router.post('/projects', async (req, res) => {
   if (currentEngine !== 'mongo') return res.status(400).json({ error: 'Not using MongoDB' })
+  const body = parseProjectFields(req.body)
+  if (!body?.title) return res.status(400).json({ error: 'Invalid project fields' })
   try {
-    const body = req.body || {}
     const doc = await Project.create({
       title: body.title,
       description: body.description || '',
@@ -428,14 +433,16 @@ router.post('/projects', async (req, res) => {
 
 router.put('/projects/:id', async (req, res) => {
   if (currentEngine !== 'mongo') return res.status(400).json({ error: 'Not using MongoDB' })
+  const { id } = req.params
+  const update = parseProjectFields(req.body)
+  if (!mongoose.isObjectIdOrHexString(id) || !update) return res.status(400).json({ error: 'Invalid project fields' })
   try {
-    const { id } = req.params
-    await Project.updateOne({ _id: id }, req.body || {})
+    await Project.updateOne({ _id: id }, { $set: update }, { runValidators: true })
     await logAdminAction(req, 'project.update', { id })
     invalidateProjectCaches()
     res.json({ ok: true })
-  } catch (err) {
-    res.status(400).json({ error: err.message })
+  } catch {
+    res.status(400).json({ error: 'Project could not be updated' })
   }
 })
 
@@ -487,46 +494,43 @@ router.post('/projects/:id/feature', async (req, res) => {
 // --- AI Knowledge Management (Admin) ---
 router.get('/ai/stats', async (req, res) => {
   try {
-    const range = Number(req.query.range || 7)
+    const range = typeof req.query.range === 'string' ? Number(req.query.range) : 7
     const stats = await getAdminAiStats(range)
     res.json(stats)
-  } catch (err) {
-    res.status(500).json({ error: err.message })
+  } catch {
+    res.status(503).json({ error: 'AI stats temporarily unavailable' })
   }
 })
 
 router.get('/ai-knowledge', async (req, res) => {
   if (currentEngine !== 'mongo') return res.json({ content: '' })
+  const key = req.query.key ?? 'global'
+  if (key !== 'global' && key !== 'interview') return res.status(400).json({ error: 'Invalid knowledge key' })
   try {
-    const key = req.query.key || 'global'
     const doc = await AiKnowledge.findOne({ key }).lean()
     res.json({ content: doc ? doc.content : '' })
-  } catch (err) {
-    res.status(500).json({ error: err.message })
+  } catch {
+    res.status(503).json({ error: 'AI knowledge temporarily unavailable' })
   }
 })
 
 router.put('/ai-knowledge', async (req, res) => {
   if (currentEngine !== 'mongo') return res.status(400).json({ error: 'Not using MongoDB' })
+  const key = req.query.key ?? 'global'
+  const { content } = req.body || {}
+  if (key !== 'global' && key !== 'interview') return res.status(400).json({ error: 'Invalid knowledge key' })
+  if (typeof content !== 'string' || Buffer.byteLength(content) > 32_000) return res.status(400).json({ error: 'Invalid knowledge content' })
   try {
-    const key = req.query.key || 'global'
-    const { content } = req.body || {}
     await AiKnowledge.updateOne(
       { key },
-      { $set: { content: content || '' } },
+      { $set: { content } },
       { upsert: true }
     )
-    if (redisClient) {
-      try {
-        await redisClient.flushall()
-      } catch (err) {
-        console.error('Failed to flush Redis cache:', err)
-      }
-    }
     clearKnowledgeMemoryCache()
+    await logAdminAction(req, 'ai.update_knowledge', { key })
     res.json({ ok: true })
-  } catch (err) {
-    res.status(400).json({ error: err.message })
+  } catch {
+    res.status(503).json({ error: 'AI knowledge update temporarily unavailable' })
   }
 })
 
@@ -605,6 +609,9 @@ router.get('/apps', async (req, res) => {
   if (currentEngine !== 'mongo') return res.json({ apps: [] })
   try {
     const { status } = req.query
+    if (status !== undefined && !['pending', 'approved', 'rejected'].includes(status)) {
+      return res.status(400).json({ error: 'Invalid application status' })
+    }
     const filter = status ? { status } : {}
     const docs = await CommunityApp.find(filter).sort({ createdAt: -1 }).lean()
     res.json({ apps: docs.map(d => ({ id: d._id.toString(), ...d })) })
@@ -785,12 +792,12 @@ router.get('/metrics/export', async (req, res) => {
 // POST /api/admin/actions/clear-ai-cache
 router.post('/actions/clear-ai-cache', async (req, res) => {
   try {
+    await invalidatePublicReplyCache()
     clearKnowledgeMemoryCache()
-    if (redisClient) await redisClient.flushdb().catch(() => {})
     await logAdminAction(req, 'ai.clear_cache')
     res.json({ ok: true })
-  } catch (err) {
-    res.status(500).json({ error: err.message })
+  } catch {
+    res.status(503).json({ error: 'AI cache reset temporarily unavailable' })
   }
 })
 

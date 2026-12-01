@@ -125,6 +125,9 @@ export const BlogPostPage = ({ theme }) => {
                                     <img
                                       src={post.image}
                                       alt=""
+                                      loading="lazy"
+                                      decoding="async"
+                                      referrerPolicy="no-referrer"
                                       className="w-full h-auto max-h-[32rem] object-contain"
                                     />
                                 </div>

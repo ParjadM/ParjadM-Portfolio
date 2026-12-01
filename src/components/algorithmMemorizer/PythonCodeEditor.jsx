@@ -144,6 +144,7 @@ export function PythonCodeEditor({
           height: '100%',
           fontSize: FONT_SIZE,
           backgroundColor: 'transparent',
+          color: 'var(--algo-editor-color, inherit)',
         },
         '.cm-scroller': {
           fontFamily: EDITOR_FONT,
@@ -153,7 +154,8 @@ export function PythonCodeEditor({
           backgroundColor: 'transparent',
         },
         '.cm-content': {
-          caretColor: '#6ee7b7',
+          caretColor: 'var(--algo-caret-color, #6ee7b7)',
+          color: 'var(--algo-content-color, inherit)',
           minHeight: '280px',
           padding: '4px 0',
           fontFamily: EDITOR_FONT,
@@ -170,13 +172,23 @@ export function PythonCodeEditor({
         '.cm-activeLine': {
           backgroundColor: 'rgba(255,255,255,0.04)',
         },
+        '.cm-placeholder': {
+          color: 'var(--algo-muted-color, #94a3b8)',
+        },
         '.cm-gutters': {
-          backgroundColor: 'rgba(0,0,0,0.2)',
-          color: '#6b7280',
+          backgroundColor: 'var(--algo-gutter-bg, rgba(0,0,0,0.2))',
+          color: 'var(--algo-muted-color, #6b7280)',
           border: 'none',
           zIndex: '2',
         },
-        '&.cm-focused': { outline: '2px solid rgba(16,185,129,0.45)' },
+        '&.cm-focused': { outline: '2px solid var(--algo-focus-outline, rgba(16,185,129,0.45))' },
+        '.syntax-keyword': { color: 'var(--algo-keyword, #d8b4fe)' },
+        '.syntax-name': { color: 'var(--algo-name, inherit)' },
+        '.syntax-string': { color: 'var(--algo-string, #86efac)' },
+        '.syntax-literal': { color: 'var(--algo-literal, #93c5fd)' },
+        '.syntax-comment': { color: 'var(--algo-comment, #94a3b8)' },
+        '.syntax-invalid': { color: 'var(--algo-invalid, #fda4af)', textDecoration: 'underline wavy' },
+        '.algo-mem-ghost': { color: 'var(--algo-ghost, rgba(186, 198, 212, 0.58)) !important', background: 'transparent' },
       }),
       EditorView.domEventHandlers({
         copy(event) {
@@ -228,7 +240,25 @@ export function PythonCodeEditor({
       doc: value || '',
       extensions,
     })
-    const view = new EditorView({ state, parent: hostRef.current })
+    // Mount inside an open ShadowRoot when Constructable Stylesheets are supported so CodeMirror
+    // uses adoptedStyleSheets instead of injecting inline <style> tags into <head>.
+    const host = hostRef.current
+    const shadow = typeof host.attachShadow === 'function'
+      ? (host.shadowRoot || host.attachShadow({ mode: 'open' }))
+      : null
+    const useShadow = Boolean(shadow && 'adoptedStyleSheets' in shadow && typeof CSSStyleSheet === 'function')
+    let mountParent = host
+    if (useShadow) {
+      shadow.innerHTML = ''
+      mountParent = document.createElement('div')
+      mountParent.style.height = '100%'
+      shadow.appendChild(mountParent)
+    }
+    const view = new EditorView({
+      state,
+      parent: mountParent,
+      ...(useShadow ? { root: shadow } : {}),
+    })
     viewRef.current = view
 
     const onKeyDown = (e) => {
@@ -295,7 +325,7 @@ export function PythonCodeEditor({
     >
       <div
         ref={hostRef}
-        className="relative z-10 h-full min-h-[280px] bg-transparent [&_.cm-editor]:bg-transparent [&_.cm-scroller]:bg-transparent [&_.cm-content]:bg-transparent"
+        className="cm-editor relative z-10 h-full min-h-[280px] bg-transparent [&_.cm-editor]:bg-transparent [&_.cm-scroller]:bg-transparent [&_.cm-content]:bg-transparent"
         role="textbox"
         aria-label={ariaLabel}
         aria-multiline="true"

@@ -33,6 +33,8 @@ const LIST_PROJECTION = {
   publishAt: 1,
 }
 
+const POST_PROJECTION = { ...LIST_PROJECTION, content: 1, status: 1, createdAt: 1 }
+
 const BLOG_CATEGORIES = new Set(['technology', 'tutorial', 'personal'])
 
 function escapeXml(str) {
@@ -132,11 +134,11 @@ export async function getPublicPosts(query = {}) {
     return empty
   }
 
-  const categoryRaw = String(query.category || '').trim().toLowerCase()
+  const categoryRaw = typeof query.category === 'string' ? query.category.trim().toLowerCase() : ''
   const category = BLOG_CATEGORIES.has(categoryRaw) ? categoryRaw : ''
-  const search = String(query.search || '').trim().slice(0, 80)
-  const includeFeatured = String(query.includeFeatured || '') === 'true'
-  const featuredOnly = String(query.featured || '')
+  const search = typeof query.search === 'string' ? query.search.trim().slice(0, 80) : ''
+  const includeFeatured = query.includeFeatured === 'true'
+  const featuredOnly = ['true', 'false'].includes(query.featured) ? query.featured : undefined
 
   const now = new Date()
   const filter = publishedFilter(now)
@@ -181,7 +183,7 @@ export async function getPublicPosts(query = {}) {
     totalItems = docs.length
   } else {
     totalItems = await BlogPost.countDocuments(filter)
-    docs = await BlogPost.find(filter, LIST_PROJECTION)
+    docs = paging.skip >= totalItems ? [] : await BlogPost.find(filter, LIST_PROJECTION)
       .sort({ featured: -1, publishAt: -1, _id: -1 })
       .skip(paging.skip)
       .limit(paging.limit)
@@ -228,7 +230,7 @@ export async function getPublicRelatedPosts(id, limit = BLOG_RELATED_LIMIT, arti
   if (!current) return null
 
   const candidates = await BlogPost.find(
-    { ...publishedFilter(now), _id: { $ne: current._id } },
+    { ...publishedFilter(now), _id: { $ne: id } },
     LIST_PROJECTION,
   )
     .sort({ featured: -1, publishAt: -1, _id: -1 })
@@ -274,9 +276,9 @@ export async function getPublicPost(id) {
   const key = `blog:post:${id}`
   const cached = cacheGet(key)
   if (cached) return cached
-  const doc = await BlogPost.findOne({ _id: id, ...publishedFilter() }).lean()
+  const doc = await BlogPost.findOne({ _id: id, ...publishedFilter() }, POST_PROJECTION).lean()
   if (!doc) return null
-  const payload = { post: { id: doc._id.toString(), ...doc } }
+  const payload = { post: { ...mapPost(doc), content: doc.content, status: doc.status, createdAt: doc.createdAt } }
   cacheSet(key, payload, POST_TTL_MS)
   return payload
 }

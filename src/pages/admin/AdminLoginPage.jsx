@@ -8,6 +8,7 @@ import { getAccent } from '../../utils/themeTokens.js';
 export const AdminLoginPage = ({ theme }) => {
   const navigate = useNavigate();
   const [form, setForm] = useState({ username: '', password: '' });
+  const [mfaRequired, setMfaRequired] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -26,9 +27,9 @@ export const AdminLoginPage = ({ theme }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error('Invalid credentials');
       const data = await res.json();
-      try { localStorage.setItem('authToken', data.token); } catch {}
+      if (data.code === 'MFA_REQUIRED') setMfaRequired(true);
+      if (!res.ok) throw new Error(data.error || 'Login failed');
       navigate(getAdminPath(window.location.pathname), { replace: true });
     } catch (err) {
       setError(err.message || 'Login failed');
@@ -47,18 +48,24 @@ export const AdminLoginPage = ({ theme }) => {
           <h2 className="text-3xl font-bold text-white mb-6 text-center">Admin Login</h2>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="block text-sm text-gray-300 mb-2">Username</label>
-              <input name="username" value={form.username} onChange={handleChange}
+              <label htmlFor="admin-username" className="block text-sm text-gray-300 mb-2">Username</label>
+              <input id="admin-username" name="username" autoComplete="username" value={form.username} onChange={handleChange}
                 className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-white/40 focus:bg-white/10 transition-all duration-300"
-                placeholder="admin" required />
+                required />
             </div>
             <div>
-              <label className="block text-sm text-gray-300 mb-2">Password</label>
-              <input type="password" name="password" value={form.password} onChange={handleChange}
+              <label htmlFor="admin-password" className="block text-sm text-gray-300 mb-2">Password</label>
+              <input id="admin-password" type="password" name="password" autoComplete="current-password" value={form.password} onChange={handleChange}
                 className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-white/40 focus:bg-white/10 transition-all duration-300"
                 placeholder="••••••••" required />
             </div>
-            {error && <div className="text-red-300 text-sm">{error}</div>}
+            {mfaRequired && <div>
+              <label htmlFor="admin-otp" className="block text-sm text-gray-300 mb-2">Authenticator code</label>
+              <input id="admin-otp" name="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
+                value={form.otp || ''} onChange={handleChange} required
+                className="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-lg text-white focus:outline-none focus:border-white/40" />
+            </div>}
+            {error && <div role="alert" className="text-red-300 text-sm">{error}</div>}
             <button type="submit" disabled={loading}
               className={`w-full py-3 rounded-lg font-semibold text-white ${gradientClass} disabled:opacity-50`}>
               {loading ? 'Signing in…' : 'Sign In'}

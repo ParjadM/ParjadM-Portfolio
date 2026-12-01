@@ -136,7 +136,7 @@ export const AdminAICostDashboard = ({ theme }) => {
         </div>
 
         <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-          <h4 className="text-white font-semibold mb-3">Top topics (anonymized)</h4>
+          <h4 className="text-white font-semibold mb-3">Top pages for AI requests</h4>
           {stats.topTopics.length === 0 ? (
             <p className="text-sm text-gray-500">No topic data yet.</p>
           ) : (

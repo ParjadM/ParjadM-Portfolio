@@ -2,37 +2,35 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getAdminLoginPath } from './i18nRouting.js';
 
-export const getAuthToken = () => {
-  try { return localStorage.getItem('authToken'); } catch { return null; }
+const clearLegacyAuthToken = () => {
+  try { localStorage.removeItem('authToken'); } catch {}
 };
 
 export const RequireAuth = ({ children }) => {
   const navigate = useNavigate();
   const [checking, setChecking] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    const token = getAuthToken();
+    clearLegacyAuthToken();
+    const controller = new AbortController();
     const loginPath = getAdminLoginPath(window.location.pathname);
-    if (!token) {
-      navigate(loginPath, { replace: true });
-      return;
-    }
-    fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } })
+    fetch('/api/auth/me', { cache: 'no-store', signal: controller.signal })
       .then((res) => {
-        if (res.ok) return res.json();
-        throw new Error('unauthorized');
+        if (res.ok) setChecking(false);
+        else if (res.status === 401) navigate(loginPath, { replace: true });
+        else setError('Authentication temporarily unavailable. Refresh to retry.');
       })
-      .then(() => setChecking(false))
       .catch(() => {
-        try { localStorage.removeItem('authToken'); } catch {}
-        navigate(loginPath, { replace: true });
+        if (!controller.signal.aborted) setError('Authentication temporarily unavailable. Refresh to retry.');
       });
+    return () => controller.abort();
   }, [navigate]);
 
   if (checking) {
     return (
       <section className="min-h-screen flex items-center justify-center py-20 px-4 bg-gray-950">
-        <div className="text-gray-300">Checking authentication…</div>
+        <div role="status" className="text-gray-300">{error || 'Checking authentication…'}</div>
       </section>
     );
   }

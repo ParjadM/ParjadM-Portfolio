@@ -44,12 +44,10 @@
     <meta data-rh="true" name="twitter:image" content="https://www.parjadm.ca/og-image.jpg" />
     <!--end-page-head-->
 
-    <!-- Default advertising consent to denied and pause ad requests until a configured CMP grants consent. -->
-    <script>window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function gtag(){window.dataLayer.push(arguments);};window.gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});window.gtag('set','ads_data_redaction',true);(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1;</script>
-    <script async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5089808267007371"
-      crossorigin="anonymous">
-    </script>
+    <!-- Google AdSense site-ownership verification (zero pre-consent scripts or network calls). -->
+    <meta name="google-adsense-account" content="ca-pub-5089808267007371" />
+    <!-- Default all non-essential Google Consent Mode v2 signals to denied and pause ad requests until explicit consent is granted. -->
+    <script>window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function gtag(){window.dataLayer.push(arguments);};window.gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'denied',personalization_storage:'denied',security_storage:'granted',wait_for_update:500});window.gtag('set','ads_data_redaction',true);window.gtag('set','url_passthrough',false);(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1;</script>
   </head>
   <body>
     <div id="root"></div>

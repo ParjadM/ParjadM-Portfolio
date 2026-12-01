@@ -132,7 +132,7 @@ router.get('/', async (req, res) => {
       return res.json(empty)
     }
 
-    const featuredOnly = String(req.query.featured || '')
+    const featuredOnly = ['true', 'false'].includes(req.query.featured) ? req.query.featured : ''
 
     const filter = {}
     if (featuredOnly === 'true') filter.featured = true
@@ -161,7 +161,7 @@ router.get('/', async (req, res) => {
       totalItems = docs.length
     } else {
       totalItems = await Project.countDocuments(filter)
-      docs = await Project.find(filter, LIST_PROJECTION)
+      docs = paging.skip >= totalItems ? [] : await Project.find(filter, LIST_PROJECTION)
         .sort(sort)
         .skip(paging.skip)
         .limit(paging.limit)

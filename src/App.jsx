@@ -3,6 +3,7 @@ import { BrowserRouter as Router } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { Layout } from './components/layout/Layout.jsx';
 import { DEFAULT_CURSOR_THEME_ID } from './utils/cursorThemeConfig.js';
+import { hasConsent } from './utils/consentManager.js';
 import {
     clearManualThemePreference,
     getDailyDefaultThemeId,
@@ -30,10 +31,12 @@ function App() {
     // Load preferences on mount — apply today's EST default unless user picked today
     useEffect(() => {
         syncThemeForToday();
-        try {
-            const savedCursorTheme = localStorage.getItem('portfolio_cursor_theme_id');
-            if (savedCursorTheme) setCursorThemeId(savedCursorTheme);
-        } catch { /* Storage is optional for cursor preferences. */ }
+        if (hasConsent('preferences')) {
+            try {
+                const savedCursorTheme = localStorage.getItem('portfolio_cursor_theme_id');
+                if (savedCursorTheme) setCursorThemeId(savedCursorTheme);
+            } catch { /* Storage is optional for cursor preferences. */ }
+        }
     }, [syncThemeForToday]);
 
     // Force the new daily default at EST midnight and when the tab returns on a new day
@@ -76,7 +79,9 @@ function App() {
 
     const updateCursorTheme = (newCursorThemeId) => {
         setCursorThemeId(newCursorThemeId);
-        try { localStorage.setItem('portfolio_cursor_theme_id', newCursorThemeId); } catch {}
+        if (hasConsent('preferences')) {
+            try { localStorage.setItem('portfolio_cursor_theme_id', newCursorThemeId); } catch {}
+        }
     };
 
     return (

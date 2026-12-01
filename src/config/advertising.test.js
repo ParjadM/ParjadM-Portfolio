@@ -45,6 +45,14 @@ describe('editorial inventory', () => {
     plugin.configResolved({ env: { VITE_ADSENSE_PUBLISHER_ID: 'pending' } });
     expect(() => plugin.generateBundle.call({ emitFile })).toThrow(/publisher_id/i);
     expect(emitFile).not.toHaveBeenCalled();
+
+    plugin.configResolved({ env: { VITE_ADSENSE_PUBLISHER_ID: 'pub-5089808267007371' } });
+    plugin.generateBundle.call({ emitFile });
+    expect(emitFile).toHaveBeenCalledWith({
+      type: 'asset',
+      fileName: 'ads.txt',
+      source: 'google.com, pub-5089808267007371, DIRECT, f08c47fec0942fa0\n',
+    });
   });
 });
 
@@ -132,13 +140,12 @@ describe('global AdSense verification and consent integration', () => {
     delete window.adsbygoogle;
   });
 
-  it('places the AdSense verification script once in index.html head with consent defaults and matching Vercel CSP', () => {
+  it('places the AdSense verification meta tag and denied Consent Mode defaults in index.html with matching Vercel CSP without pre-consent scripts', () => {
     const html = readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] || '';
     const outsidePageHead = head.replace(/<!--page-head-->[\s\S]*?<!--end-page-head-->/, '');
-    const adMatches = outsidePageHead.match(/https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-5089808267007371/g) || [];
-    expect(adMatches).toHaveLength(1);
-    expect(outsidePageHead).toMatch(/<script\s+async\s+src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-5089808267007371"\s+crossorigin="anonymous">\s*<\/script>/);
+    expect(outsidePageHead).toMatch(/<meta\s+name="google-adsense-account"\s+content="ca-pub-5089808267007371"\s*\/?>/);
+    expect(outsidePageHead.match(/pagead\/js\/adsbygoogle\.js/g)).toBeNull();
     expect(html).not.toContain('enable_page_level_ads');
     expect(html).not.toContain('adsbygoogle"');
 
@@ -149,8 +156,10 @@ describe('global AdSense verification and consent integration', () => {
     expect(consentMatch[1]).toContain("ad_user_data:'denied'");
     expect(consentMatch[1]).toContain("ad_personalization:'denied'");
     expect(consentMatch[1]).toContain("analytics_storage:'denied'");
+    expect(consentMatch[1]).toContain("functionality_storage:'denied'");
+    expect(consentMatch[1]).toContain("personalization_storage:'denied'");
+    expect(consentMatch[1]).toContain("url_passthrough',false");
     expect(consentMatch[1]).toContain('pauseAdRequests=1');
-    expect(outsidePageHead.indexOf(consentMatch[0])).toBeLessThan(outsidePageHead.indexOf('adsbygoogle.js?client=ca-pub-5089808267007371'));
 
     const hash = 'sha256-' + createHash('sha256').update(consentMatch[1], 'utf8').digest('base64');
     const vercel = JSON.parse(readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
@@ -202,5 +211,123 @@ describe('global AdSense verification and consent integration', () => {
     expect(window.adsbygoogle).toHaveLength(1);
     rendered.unmount();
     installFreshConsent(null);
+  });
+
+  it('blocks adsbygoogle.js under consentManager default and rejectAll, and loads once on acceptAll with reload on withdrawal', async () => {
+    vi.resetModules();
+    localStorage.clear();
+    vi.stubEnv('VITE_ADSENSE_ENABLED', 'true');
+    vi.stubEnv('VITE_ADSENSE_PUBLISHER_ID', 'pub-5089808267007371');
+    vi.stubEnv('VITE_ADSENSE_EDITORIAL_SLOT', '1234567890');
+    window.history.replaceState({}, '', '/guides/browser-labs');
+    vi.doMock('../config/site.js', () => ({ SITE_URL: window.location.origin, SITE_NAME: 'Parjad Minooei' }));
+
+    const gtag = vi.fn();
+    vi.stubGlobal('gtag', gtag);
+    window.adsbygoogle = [];
+    window.adsbygoogle.pauseAdRequests = 1;
+
+    const { EditorialAd: GatedEditorialAd } = await import('../components/EditorialAd.jsx');
+    const consentMod = await import('../utils/consentManager.js');
+    consentMod.__resetConsentForTests();
+    const stopRuntime = consentMod.installConsentRuntime();
+
+    const view = render(
+      React.createElement(MemoryRouter, { initialEntries: ['/guides/browser-labs'] }, React.createElement(GatedEditorialAd)),
+    );
+
+    // Default undecided state: zero scripts, zero ad slots, pauseAdRequests = 1
+    expect(document.querySelectorAll('script[src*="pagead/js/adsbygoogle.js"]')).toHaveLength(0);
+    expect(view.container.querySelector('ins.adsbygoogle')).toBeNull();
+    expect(window.adsbygoogle.pauseAdRequests).toBe(1);
+
+    // Explicit Reject All: stays blocked
+    consentMod.rejectAll();
+    view.rerender(
+      React.createElement(MemoryRouter, { initialEntries: ['/guides/browser-labs'] }, React.createElement(GatedEditorialAd)),
+    );
+    expect(document.querySelectorAll('script[src*="pagead/js/adsbygoogle.js"]')).toHaveLength(0);
+    expect(view.container.querySelector('ins.adsbygoogle')).toBeNull();
+    expect(window.adsbygoogle.pauseAdRequests).toBe(1);
+
+    // Grant Marketing via acceptAll: loads adsbygoogle.js once and unpauses requests
+    consentMod.acceptAll();
+    view.rerender(
+      React.createElement(MemoryRouter, { initialEntries: ['/guides/browser-labs'] }, React.createElement(GatedEditorialAd)),
+    );
+    const adScript = document.querySelector('script[src*="pagead/js/adsbygoogle.js"]');
+    expect(adScript).toBeTruthy();
+    expect(adScript.crossOrigin).toBe('anonymous');
+    expect(adScript.referrerPolicy).toBe('strict-origin-when-cross-origin');
+    expect(document.head.querySelector('meta[name="referrer"]')?.getAttribute('content')).toBe('strict-origin-when-cross-origin');
+    expect(document.querySelectorAll('script[src*="pagead/js/adsbygoogle.js"]')).toHaveLength(1);
+    expect(view.container.querySelector('ins.adsbygoogle')).toBeTruthy();
+    expect(window.adsbygoogle.pauseAdRequests).toBe(0);
+    expect(gtag).toHaveBeenCalledWith('consent', 'update', expect.objectContaining({
+      ad_storage: 'granted',
+      ad_user_data: 'granted',
+      ad_personalization: 'granted',
+    }));
+
+    // Withdraw consent: reloads to evict third-party runtime & resets Consent Mode
+    const reloadSpy = vi.fn();
+    const originalLocation = window.location;
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...originalLocation, reload: reloadSpy },
+    });
+    try {
+      consentMod.withdrawConsent();
+      expect(window.adsbygoogle.pauseAdRequests).toBe(1);
+      expect(gtag).toHaveBeenCalledWith('consent', 'update', expect.objectContaining({
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      }));
+      expect(reloadSpy).toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
+      view.unmount();
+      stopRuntime();
+      consentMod.__resetConsentForTests();
+    }
+  });
+
+  it('hardens vercel.json CSP, apex HSTS preload redirect, Referrer-Policy, and Permissions-Policy', () => {
+    const vercel = JSON.parse(readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+    const apexRedirect = vercel.redirects?.find((r) => r.destination === 'https://www.parjadm.ca/$1');
+    expect(apexRedirect).toBeTruthy();
+    expect(apexRedirect.permanent).toBe(true);
+    expect(apexRedirect.has).toContainEqual({ type: 'host', value: 'parjadm.ca' });
+
+    const globalRule = vercel.headers.find((rule) => rule.source === '/(.*)');
+    expect(globalRule).toBeTruthy();
+    const getHeader = (rule, key) => rule.headers.find((h) => h.key === key)?.value || '';
+
+    const hsts = getHeader(globalRule, 'Strict-Transport-Security');
+    expect(hsts).toContain('max-age=63072000');
+    expect(hsts).toContain('includeSubDomains');
+    expect(hsts).toContain('preload');
+
+    expect(getHeader(globalRule, 'Referrer-Policy')).toBe('no-referrer');
+    const editorialRule = vercel.headers.find((rule) => rule.source === '/(blog|fr/blog|guides/browser-labs|fr/guides/browser-labs)');
+    expect(getHeader(editorialRule, 'Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+
+    const permissions = getHeader(globalRule, 'Permissions-Policy');
+    expect(permissions).toContain('camera=(self)');
+    expect(permissions).toContain('microphone=(self)');
+    expect(permissions).toContain('geolocation=(self)');
+    expect(permissions).toContain('payment=()');
+    expect(permissions).toContain('usb=()');
+    expect(permissions).toContain('browsing-topics=()');
+
+    const csp = getHeader(globalRule, 'Content-Security-Policy');
+    expect(csp).not.toContain("connect-src 'self' https:;");
+    expect(csp).not.toContain("frame-src https:");
+    expect(csp).not.toContain("media-src 'self' blob: https:");
+    expect(csp).not.toContain('fonts.gstatic.com');
+    expect(csp).toContain("style-src 'self' https://giscus.app;");
+    expect(csp).toContain("style-src-elem 'self' https://giscus.app;");
+    expect(csp).toContain("style-src-attr 'unsafe-inline';");
   });
 });

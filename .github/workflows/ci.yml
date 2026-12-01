@@ -24,6 +24,11 @@ jobs:
       - name: Install server dependencies
         run: npm --prefix server ci
 
+      - name: Check production dependency advisories
+        run: |
+          npm audit --omit=dev --audit-level=high --json > "$RUNNER_TEMP/root-dependency-audit.json"
+          npm --prefix server audit --omit=dev --audit-level=high --json > "$RUNNER_TEMP/server-dependency-audit.json"
+
       - name: Lint
         run: npm run lint
 

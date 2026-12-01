@@ -160,7 +160,7 @@
       "placeholder": "Paste a job description here...",
       "submit": "Check Fit",
       "loading": "Analyzing...",
-      "limits": "Cached results save API usage · 3 analyses per day",
+      "limits": "3 analyses per day",
       "failed": "Could not analyze this job description. Please try again.",
       "score": "match score",
       "completed": "Analysis complete. Match score: {{score}}%.",
@@ -349,6 +349,7 @@
   "footer": {
     "navigation": "Footer navigation",
     "privacy": "Privacy policy",
+    "cookieSettings": "Privacy & cookie settings",
     "adChoices": "Advertising privacy choices",
     "desc": "Software Engineer passionate about creating beautiful, functional web applications with a focus on user experience.",
     "rights": "© {{year}} All rights reserved."
@@ -510,7 +511,7 @@
     "runnerTimeout": "Execution timed out. The sandbox was reset — try a simpler solution or check for infinite loops.",
     "runnerError": "Python runtime error",
     "antiCheatNote": "During an attempt, copy/paste/cut and the context menu are blocked in the editor. Browser anti-cheat cannot be fully guaranteed.",
-    "progressNote": "Progress is tied to this browser (visitor ID in localStorage) and may be lost if site data is cleared.",
+    "progressNote": "Results are reported by this browser. A separate progress cookie keeps attempts available for 180 days. Clearing site data breaks that link.",
     "easyHint": "Easy mode shows faded guide code in the editor — type over it; Hard mode hides the guide.",
     "editorLabel": "Python solution editor",
     "testResults": "Test results",
@@ -679,5 +680,49 @@
     "accent": "Accent glow",
     "crosshair": "Crosshair",
     "native": "System default"
+  },
+  "consent": {
+    "gpcNotice": "Global Privacy Control (GPC) signal detected: optional categories remain off unless you opt in.",
+    "algoMemNotice": "Python runs locally, while saving attempts across sessions requires Preferences consent.",
+    "banner": {
+      "ariaLabel": "Privacy and cookie consent",
+      "title": "Your privacy choices",
+      "close": "Close consent banner without enabling optional storage",
+      "description": "Essential storage keeps security and consent choices working. Optional preferences, analytics, and marketing embeds remain blocked until you decide."
+    },
+    "modal": {
+      "title": "Privacy & Cookie Preferences",
+      "subtitle": "Enable or disable optional categories below. All non-essential tracking is off by default and can be withdrawn anytime.",
+      "close": "Close preferences",
+      "showInventory": "View full cookie & storage inventory",
+      "hideInventory": "Hide cookie & storage inventory"
+    },
+    "actions": {
+      "acceptAll": "Accept All",
+      "rejectAll": "Reject All",
+      "customize": "Customize preferences",
+      "savePreferences": "Save preferences",
+      "withdraw": "Withdraw consent",
+      "managePreferences": "Manage preferences"
+    },
+    "categories": {
+      "necessary": {
+        "title": "Strictly Necessary",
+        "description": "Required for security controls, chunk recovery, and storing your consent choice.",
+        "badge": "Always active"
+      },
+      "preferences": {
+        "title": "Preferences",
+        "description": "Remembers language, theme, cursor, Desktop OS state, and Algorithm Memorizer progress."
+      },
+      "analytics": {
+        "title": "Analytics",
+        "description": "Collects first-party page visit counts and Web Vitals performance telemetry."
+      },
+      "marketing": {
+        "title": "Marketing & Media",
+        "description": "Loads YouTube embeds in Desktop OS and Google AdSense scripts when advertising is enabled."
+      }
+    }
   }
 }

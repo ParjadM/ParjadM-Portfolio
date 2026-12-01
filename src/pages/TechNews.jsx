@@ -7,6 +7,15 @@ import { ExternalLink, Heart, Clock, User } from 'lucide-react';
 import { SEO } from '../components/SEO.jsx';
 import { getAccent } from '../utils/themeTokens.js';
 
+function newsArticleUrl(value) {
+    try {
+        const url = typeof value === 'string' && new URL(value);
+        return url && url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+    } catch {
+        return null;
+    }
+}
+
 export const TechNews = ({ theme }) => {
     const { t } = useTranslation();
     const accent = getAccent(theme);
@@ -22,7 +31,10 @@ export const TechNews = ({ theme }) => {
                 if (!res.ok) throw new Error('Feed unavailable');
                 const data = await res.json();
                 if (!Array.isArray(data)) throw new Error('Invalid feed');
-                setStories(data);
+                setStories(data.flatMap((story) => {
+                    const url = newsArticleUrl(story?.url);
+                    return url ? [{ ...story, url }] : [];
+                }));
             } catch {
                 setError(true);
             } finally {
@@ -109,7 +121,7 @@ export const TechNews = ({ theme }) => {
                                                 {imageUrl ? (
                                                     <img 
                                                         src={imageUrl} 
-                                                        alt="" loading="lazy" decoding="async"
+                                                        alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"
                                                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                                     />
                                                 ) : (
@@ -145,7 +157,7 @@ export const TechNews = ({ theme }) => {
                                                 <div className="mt-auto pt-4 border-t border-white/10 flex items-center justify-between">
                                                     <div className="flex items-center space-x-3">
                                                         {story.user.profile_image ? (
-                                                            <img src={story.user.profile_image} alt="" loading="lazy" width="32" height="32" className="w-8 h-8 rounded-full" />
+                                                            <img src={story.user.profile_image} alt="" loading="lazy" referrerPolicy="no-referrer" width="32" height="32" className="w-8 h-8 rounded-full" />
                                                         ) : (
                                                             <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
                                                                 <User className="w-4 h-4 text-gray-400" />

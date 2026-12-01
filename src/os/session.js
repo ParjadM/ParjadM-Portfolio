@@ -1,8 +1,15 @@
+import { hasConsent } from '../utils/consentManager.js';
+import { readPreferenceStorage, writePreferenceStorage } from '../utils/consentStorage.js';
+
 const KEY = 'parjadm_os_session';
+let memorySession = {};
 
 export function loadSession() {
+  if (!hasConsent('preferences')) {
+    return memorySession;
+  }
   try {
-    return JSON.parse(localStorage.getItem(KEY) || '{}');
+    return JSON.parse(readPreferenceStorage(KEY) || '{}');
   } catch {
     return {};
   }
@@ -11,7 +18,8 @@ export function loadSession() {
 export function saveSession(patch) {
   const current = loadSession();
   const next = { ...current, ...patch, updatedAt: Date.now() };
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
+  memorySession = next;
+  writePreferenceStorage(KEY, JSON.stringify(next));
   return next;
 }
 

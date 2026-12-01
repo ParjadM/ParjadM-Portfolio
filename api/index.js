@@ -11,9 +11,9 @@ export default async function handler(req, res) {
     appPromise ||= createApp().catch(err => { appPromise = undefined; throw err })
     const app = await appPromise
     return app(req, res)
-  } catch (err) {
+  } catch {
     // Surface the error as JSON instead of a generic crash page
-    console.error('API handler error:', err)
+    console.error('API initialization failed')
     res.statusCode = 503
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('Retry-After', '10')

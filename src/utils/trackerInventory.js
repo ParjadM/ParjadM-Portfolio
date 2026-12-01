@@ -1,0 +1,156 @@
+export const TRACKER_INVENTORY = Object.freeze([
+  {
+    name: 'parjadm_consent',
+    provider: 'parjadm.ca (First-party)',
+    type: 'localStorage',
+    category: 'necessary',
+    duration: 'Persistent (until cleared or withdrawn)',
+    purpose: {
+      en: 'Stores your consent preferences and decision timestamp.',
+      fr: 'Enregistre vos choix de consentement et leur date de mise à jour.',
+    },
+  },
+  {
+    name: '__Host-parjadm-admin / parjadm-admin',
+    provider: 'parjadm.ca (First-party)',
+    type: 'HTTP Cookie (HttpOnly, SameSite=Strict)',
+    category: 'necessary',
+    duration: '30 minutes (admin login only)',
+    purpose: {
+      en: 'Authenticates site administrator sessions when signing in to /admin.',
+      fr: 'Authentifie la session d’administration lors de la connexion à /admin.',
+    },
+  },
+  {
+    name: 'chunk-load-reload',
+    provider: 'parjadm.ca (First-party)',
+    type: 'sessionStorage',
+    category: 'necessary',
+    duration: 'Session (deployment chunk recovery guard)',
+    purpose: {
+      en: 'Prevents infinite reload loops after deployment chunk updates.',
+      fr: 'Évite les rechargements en boucle après une mise à jour applicative.',
+    },
+  },
+  {
+    name: 'i18nextLng',
+    provider: 'parjadm.ca (First-party)',
+    type: 'localStorage',
+    category: 'preferences',
+    duration: 'Persistent',
+    purpose: {
+      en: 'Remembers your chosen interface language (English or French).',
+      fr: 'Mémorise la langue d’interface choisie (français ou anglais).',
+    },
+  },
+  {
+    name: 'portfolio_theme_*, portfolio_cursor_theme_id',
+    provider: 'parjadm.ca (First-party)',
+    type: 'localStorage',
+    category: 'preferences',
+    duration: 'Daily EST / Persistent',
+    purpose: {
+      en: 'Remembers selected visual theme and cursor style.',
+      fr: 'Mémorise le thème visuel et le style de curseur choisis.',
+    },
+  },
+  {
+    name: 'verifiedVisitors, pwa_install_dismissed, parjadm_intro_seen',
+    provider: 'parjadm.ca (First-party)',
+    type: 'localStorage',
+    category: 'preferences',
+    duration: 'Persistent',
+    purpose: {
+      en: 'Stores cached visitor count fallback, PWA install prompt dismissal, and intro state.',
+      fr: 'Conserve le repli du compteur de visites, l’état PWA et l’introduction.',
+    },
+  },
+  {
+    name: 'os_*, parjadm_os_*, os_booted',
+    provider: 'parjadm.ca (First-party)',
+    type: 'localStorage & sessionStorage',
+    category: 'preferences',
+    duration: 'Persistent / Session',
+    purpose: {
+      en: 'Preserves Desktop OS wallpapers, notes, virtual filesystem, photos, and windows.',
+      fr: 'Sauvegarde les fonds d’écran, notes, fichiers, photos et fenêtres du bureau virtuel.',
+    },
+  },
+  {
+    name: '__Host-parjadm-progress / parjadm-progress',
+    provider: 'parjadm.ca (First-party)',
+    type: 'HTTP Cookie (HttpOnly, SameSite=Strict)',
+    category: 'preferences',
+    duration: '180 days (Algorithm Memorizer save)',
+    purpose: {
+      en: 'Links your browser session to saved Algorithm Memorizer practice attempts.',
+      fr: 'Relie votre session aux tentatives enregistrées dans Algorithm Memorizer.',
+    },
+  },
+  {
+    name: 'visitorId',
+    provider: 'parjadm.ca (First-party)',
+    type: 'localStorage',
+    category: 'analytics',
+    duration: 'Persistent',
+    purpose: {
+      en: 'Random client identifier used solely for first-party visit and returning-browser counts.',
+      fr: 'Identifiant aléatoire utilisé uniquement pour le comptage interne des visites.',
+    },
+  },
+  {
+    name: '/api/metrics/visit & /api/metrics/vitals',
+    provider: 'parjadm.ca (First-party)',
+    type: 'First-party telemetry API',
+    category: 'analytics',
+    duration: 'Capped server logs',
+    purpose: {
+      en: 'First-party aggregate visit counts and Core Web Vitals telemetry.',
+      fr: 'Compteurs internes de visites et télémétrie Core Web Vitals.',
+    },
+  },
+  {
+    name: 'Cloudinary Media Delivery (res.cloudinary.com)',
+    provider: 'Cloudinary (res.cloudinary.com)',
+    type: 'Third-party media CDN (no cookies, no-referrer)',
+    category: 'necessary',
+    duration: 'Stateless HTTP asset delivery',
+    purpose: {
+      en: 'Delivers portfolio project thumbnails and blog cover images with referrer headers omitted.',
+      fr: 'Fournit les miniatures de projets et images de couverture du blog sans en-tête Referer.',
+    },
+  },
+  {
+    name: 'adsbygoogle.js / Google AdSense (when enabled)',
+    provider: 'Google (pagead2.googlesyndication.com)',
+    type: 'Third-party script & cookies',
+    category: 'marketing',
+    duration: 'Per Google policy',
+    purpose: {
+      en: 'Serves Google AdSense editorial ads and measures ad performance when enabled.',
+      fr: 'Diffuse les annonces Google AdSense et mesure leur performance lorsque activé.',
+    },
+  },
+  {
+    name: 'google_auto_fc_cmp_setting, google_ama_config, google_adsense_settings, google_experiment_mod*',
+    provider: 'Google Funding Choices / AdSense',
+    type: 'localStorage',
+    category: 'marketing',
+    duration: 'Per Google policy (cleared automatically unless Marketing consent is active)',
+    purpose: {
+      en: 'Stores Google AdSense / Funding Choices client configuration only when Marketing consent is granted.',
+      fr: 'Stocke la configuration client Google AdSense / Funding Choices uniquement avec votre consentement marketing.',
+    },
+  },
+  {
+    name: 'YouTube Embedded Player (Desktop OS)',
+    provider: 'Google / YouTube (youtube-nocookie.com)',
+    type: 'Third-party iframe & storage',
+    category: 'marketing',
+    duration: 'Session / Per YouTube policy',
+    purpose: {
+      en: 'Loads embedded YouTube video and audio streams inside Desktop OS.',
+      fr: 'Charge les flux vidéo et audio YouTube intégrés dans le bureau virtuel.',
+    },
+  },
+]);

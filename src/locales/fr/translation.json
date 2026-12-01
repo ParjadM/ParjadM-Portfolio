@@ -160,7 +160,7 @@
       "placeholder": "Collez la description du poste ici…",
       "submit": "Vérifier la compatibilité",
       "loading": "Analyse en cours…",
-      "limits": "Les résultats en cache réduisent les appels à l’API · 3 analyses par jour",
+      "limits": "3 analyses par jour",
       "failed": "Impossible d’analyser cette description de poste. Veuillez réessayer.",
       "score": "de compatibilité",
       "completed": "Analyse terminée. Compatibilité de {{score}} %.",
@@ -349,6 +349,7 @@
   "footer": {
     "navigation": "Navigation du pied de page",
     "privacy": "Confidentialité",
+    "cookieSettings": "Paramètres des témoins et de confidentialité",
     "adChoices": "Choix de confidentialité publicitaire",
     "desc": "Ingénieur logiciel passionné par la création d'applications web belles et fonctionnelles, axées sur l'expérience utilisateur.",
     "rights": "© {{year}} Tous droits réservés."
@@ -510,7 +511,7 @@
     "runnerTimeout": "Exécution expirée. Le bac à sable a été réinitialisé — simplifiez la solution ou vérifiez les boucles infinies.",
     "runnerError": "Erreur du runtime Python",
     "antiCheatNote": "Pendant une tentative, copier/coller/couper et le menu contextuel sont bloqués dans l'éditeur. L'anti-triche navigateur ne peut pas être totalement garanti.",
-    "progressNote": "La progression est liée à ce navigateur (ID visiteur dans localStorage) et peut être perdue si les données du site sont effacées.",
+    "progressNote": "Les résultats sont déclarés par ce navigateur. Un témoin distinct rend les tentatives accessibles pendant 180 jours. Effacer les données du site rompt ce lien.",
     "easyHint": "Le mode Facile affiche un guide estompé dans l'éditeur — tapez par-dessus ; le mode Difficile masque le guide.",
     "editorLabel": "Éditeur de solution Python",
     "testResults": "Résultats des tests",
@@ -679,5 +680,49 @@
     "accent": "Lueur accent",
     "crosshair": "Réticule",
     "native": "Curseur système"
+  },
+  "consent": {
+    "gpcNotice": "Signal Global Privacy Control (GPC) détecté : les catégories optionnelles restent désactivées sans consentement explicite.",
+    "algoMemNotice": "Python s’exécute localement, mais l’enregistrement des tentatives exige le consentement Préférences.",
+    "banner": {
+      "ariaLabel": "Consentement à la confidentialité et aux témoins",
+      "title": "Vos choix de confidentialité",
+      "close": "Fermer le bandeau sans activer le stockage optionnel",
+      "description": "Le stockage essentiel assure la sécurité et mémorise votre choix. Les préférences, l’analytique et les intégrations marketing restent bloquées sans votre accord."
+    },
+    "modal": {
+      "title": "Préférences de confidentialité et témoins",
+      "subtitle": "Activez ou désactivez les catégories optionnelles. Tout suivi non essentiel est désactivé par défaut et révocable en tout temps.",
+      "close": "Fermer les préférences",
+      "showInventory": "Voir l’inventaire complet des témoins et stockages",
+      "hideInventory": "Masquer l’inventaire des témoins et stockages"
+    },
+    "actions": {
+      "acceptAll": "Tout accepter",
+      "rejectAll": "Tout refuser",
+      "customize": "Personnaliser les préférences",
+      "savePreferences": "Enregistrer les choix",
+      "withdraw": "Retirer le consentement",
+      "managePreferences": "Gérer les préférences"
+    },
+    "categories": {
+      "necessary": {
+        "title": "Strictement nécessaire",
+        "description": "Indispensable pour la sécurité, la reprise après déploiement et la mémorisation de votre choix.",
+        "badge": "Toujours actif"
+      },
+      "preferences": {
+        "title": "Préférences",
+        "description": "Mémorise la langue, le thème, le curseur, le bureau virtuel et les exercices d’algorithmes."
+      },
+      "analytics": {
+        "title": "Analytique",
+        "description": "Recueille les statistiques internes de visites et les mesures Web Vitals."
+      },
+      "marketing": {
+        "title": "Marketing et médias",
+        "description": "Charge les lecteurs YouTube du bureau virtuel et Google AdSense lorsque activé."
+      }
+    }
   }
 }

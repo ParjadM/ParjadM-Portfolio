@@ -6,11 +6,13 @@ import { GlassCard } from './ui/GlassCard.jsx';
 import { fetchApi } from '../utils/apiClient.js';
 import { SITE_URL } from '../config/site.js';
 import { getAccent } from '../utils/themeTokens.js';
+import { hasConsent } from '../utils/consentManager.js';
 
 const CLICKUP_API_URL = `${SITE_URL.replace(/\/$/, '')}/api/clickup`;
 const DAILY_LIMIT = 5;
 
 function getVisitorId() {
+  if (!hasConsent('analytics')) return '';
   try {
     let vid = localStorage.getItem('visitorId');
     if (vid) return vid;

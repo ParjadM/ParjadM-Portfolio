@@ -1,6 +1,12 @@
+import { hasConsent, subscribeConsent } from './consentManager.js';
+
 const METRIC_NAMES = ['CLS', 'INP', 'LCP', 'FCP', 'TTFB'];
 
+let observersRegistered = false;
+let reporterInstalled = false;
+
 function sendMetric({ name, value, rating, path, visitorId }) {
+  if (!hasConsent('analytics')) return;
   const body = JSON.stringify({ name, value, rating, path, visitorId: visitorId || '' });
   try {
     if (navigator.sendBeacon) {
@@ -16,21 +22,29 @@ function sendMetric({ name, value, rating, path, visitorId }) {
   }).catch(() => {});
 }
 
-/** Report Core Web Vitals to the backend (no-op if web-vitals unavailable). */
-export async function installWebVitalsReporter() {
-  if (typeof window === 'undefined') return;
+async function registerObservers() {
+  if (observersRegistered || !hasConsent('analytics') || typeof window === 'undefined') return;
+  observersRegistered = true;
   try {
     const { onCLS, onINP, onLCP, onFCP, onTTFB } = await import('web-vitals');
-    const visitorId = (() => { try { return localStorage.getItem('visitorId') || ''; } catch { return ''; } })();
-    const path = window.location.pathname;
-
+    if (!hasConsent('analytics')) {
+      observersRegistered = false;
+      return;
+    }
     const report = (metric) => {
-      if (!METRIC_NAMES.includes(metric.name)) return;
+      if (!hasConsent('analytics') || !METRIC_NAMES.includes(metric.name)) return;
+      const visitorId = (() => {
+        try {
+          return window.localStorage.getItem('visitorId') || '';
+        } catch {
+          return '';
+        }
+      })();
       sendMetric({
         name: metric.name,
         value: metric.value,
         rating: metric.rating,
-        path,
+        path: window.location.pathname,
         visitorId,
       });
     };
@@ -41,6 +55,22 @@ export async function installWebVitalsReporter() {
     onFCP(report);
     onTTFB(report);
   } catch {
-    // web-vitals optional
+    observersRegistered = false;
+  }
+}
+
+/** Report Core Web Vitals to the backend only when analytics consent is granted. */
+export async function installWebVitalsReporter() {
+  if (typeof window === 'undefined') return;
+  if (hasConsent('analytics')) {
+    await registerObservers();
+  }
+  if (!reporterInstalled) {
+    reporterInstalled = true;
+    subscribeConsent(() => {
+      if (hasConsent('analytics')) {
+        void registerObservers();
+      }
+    });
   }
 }

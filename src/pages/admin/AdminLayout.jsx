@@ -1,8 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAdmin } from './AdminContext.jsx';
 import { getAdminLoginPath } from '../../utils/i18nRouting.js';
-import { getAuthToken } from '../../utils/auth.jsx';
 import {
   LayoutDashboard, FileText, FolderKanban, BarChart3, Bot, DollarSign,
   MessageSquare, Store, Mail, Image, ScrollText, LogOut, ExternalLink, Code2,
@@ -26,17 +25,23 @@ const TABS = [
 export const AdminLayout = ({ children, activeTab = 'home', setTab }) => {
   const navigate = useNavigate();
   const { badges, refreshBadges } = useAdmin();
+  const [logoutError, setLogoutError] = useState('');
   const isWide = TABS.find((t) => t.id === activeTab)?.wide;
 
   useEffect(() => { refreshBadges(); }, [refreshBadges]);
 
   const handleLogout = async () => {
-    const token = getAuthToken();
-    if (token) {
-      try { await fetch('/api/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }); } catch {}
-      try { localStorage.removeItem('authToken'); } catch {}
+    setLogoutError('');
+    try {
+      const response = await fetch('/api/auth/logout', { method: 'POST', cache: 'no-store' });
+      if (response.ok || response.status === 401) {
+        navigate(getAdminLoginPath(window.location.pathname), { replace: true });
+        return;
+      }
+    } catch {
+      // Keep the admin page available for retry if the server cannot revoke the session.
     }
-    navigate(getAdminLoginPath(window.location.pathname), { replace: true });
+    setLogoutError('Could not log out. Try again.');
   };
 
   return (
@@ -53,6 +58,7 @@ export const AdminLayout = ({ children, activeTab = 'home', setTab }) => {
             <LogOut className="w-5 h-5" />
           </button>
         </div>
+        {logoutError && <p role="alert" className="px-4 pb-2 text-sm text-red-300">{logoutError}</p>}
         <nav className="p-2 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-3 lg:pb-4">
           {TABS.map(({ id, label, icon: Icon, badgeKey }) => {
             const badge = badgeKey ? badges[badgeKey] : 0;

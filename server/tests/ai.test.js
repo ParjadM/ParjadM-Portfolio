@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { matchFaq } from '../src/ai/faq.js'
 import { buildCacheKey } from '../src/ai/cache.js'
 import { normalizeText, extractLastUserMessage, trimMessages, formatInterviewTranscript, countUserTurns } from '../src/ai/normalize.js'
-import { resolveChatContext, buildContextSlug } from '../src/ai/pageContext.js'
+import { resolveChatContext, buildContextSlug, loadPublicPageContext, publicAiPath } from '../src/ai/pageContext.js'
 import { matchStaticAnswer, getStaticPageSummary } from '../src/ai/staticAnswers.js'
-import { buildTopicSlug, getAdminAiStats } from '../src/ai/analytics.js'
+import { getAdminAiStats } from '../src/ai/analytics.js'
 
 test('normalizeText lowercases and strips punctuation', () => {
   assert.equal(normalizeText('Who is Parjad?!'), 'who is parjad')
@@ -126,9 +126,29 @@ test('countUserTurns counts interviewer messages', () => {
   assert.equal(count, 2)
 })
 
-test('buildTopicSlug normalizes questions for analytics', () => {
-  const slug = buildTopicSlug('Who is Parjad?!')
-  assert.equal(slug, 'who is parjad')
+test('AI page aggregations use only known route categories', () => {
+  assert.equal(publicAiPath('/fr/blog/507f1f77bcf86cd799439011'), '/blog/:id')
+  assert.equal(publicAiPath('/projects/qaLab'), '/projects/qaLab')
+  assert.equal(publicAiPath('/about?draft=reference'), '')
+})
+
+test('AI ignores caller-supplied context without a published data source', async () => {
+  const supplied = { type: 'project', pathname: '/projects', title: 'Client title', description: 'Client description' }
+  assert.deepEqual(await loadPublicPageContext(supplied, 'en'), { type: 'page', pathname: '/projects' })
+  assert.equal(resolveChatContext({ pageContext: null, context: 'Client description' }), 'The user is browsing the portfolio site.')
+})
+
+test('AI history reconstructs text-only visitor and assistant entries', () => {
+  const source = [
+    { role: 'user', parts: [{ text: 'An ordinary question', extras: 'unused' }], extra: 'unused' },
+    { role: 'system', parts: [{ text: 'Unknown input role' }] },
+    { role: 'model', parts: [{ text: 'An ordinary response' }] },
+    { role: 'user', text: 123 },
+  ]
+  assert.deepEqual(trimMessages(source, 4), [
+    { role: 'user', parts: [{ text: 'An ordinary question' }] },
+    { role: 'model', parts: [{ text: 'An ordinary response' }] },
+  ])
 })
 
 test('getAdminAiStats returns shape without mongo', async () => {

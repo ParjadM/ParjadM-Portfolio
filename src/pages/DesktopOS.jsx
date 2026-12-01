@@ -16,6 +16,12 @@ import { unlockAchievement } from '../os/achievements.js';
 import { pushRecentApp, getRecentApps } from '../os/session.js';
 import { haptic } from '../utils/haptics.js';
 import { getAccent } from '../utils/themeTokens.js';
+import {
+    readPreferenceSession,
+    readPreferenceStorage,
+    writePreferenceSession,
+    writePreferenceStorage,
+} from '../utils/consentStorage.js';
 
 const Notepad = React.lazy(() => import('../components/os/Notepad.jsx').then(module => ({ default: module.Notepad })));
 const BrowserApp = React.lazy(() => import('../components/os/BrowserApp.jsx').then(module => ({ default: module.BrowserApp })));
@@ -92,7 +98,7 @@ const APPS = [
 // Restore the window session from the previous visit (open apps + minimized state)
 const loadSavedWindows = () => {
     try {
-        const saved = JSON.parse(localStorage.getItem('os_windows') || 'null');
+        const saved = JSON.parse(readPreferenceStorage('os_windows') || 'null');
         if (Array.isArray(saved)) {
             return saved
                 .filter(w => APPS.some(a => a.id === w.id && a.type !== 'link'))
@@ -110,15 +116,15 @@ export const DesktopOS = ({ theme }) => {
     const [topZIndex, setTopZIndex] = useState(() => 11 + loadSavedWindows().length);
     const [time, setTime] = useState(new Date());
     const [isExiting, setIsExiting] = useState(false);
-    const [wallpaper, setWallpaper] = useState(() => localStorage.getItem('os_wallpaper') || 'blobs');
-    const [osTheme, setOsTheme] = useState(() => localStorage.getItem('os_theme') || 'emerald');
+    const [wallpaper, setWallpaper] = useState(() => readPreferenceStorage('os_wallpaper') || 'blobs');
+    const [osTheme, setOsTheme] = useState(() => readPreferenceStorage('os_theme') || 'emerald');
     const [isClockExpanded, setIsClockExpanded] = useState(false);
     const [isTrayExpanded, setIsTrayExpanded] = useState(false);
     const [isStartMenuOpen, setIsStartMenuOpen] = useState(false);
     const [startMenuSearch, setStartMenuSearch] = useState('');
     const [contextMenu, setContextMenu] = useState({ visible: false, x: 0, y: 0 });
     const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768 || window.innerHeight < 500);
-    const [isOsBooted, setIsOsBooted] = useState(() => sessionStorage.getItem('os_booted') === '1');
+    const [isOsBooted, setIsOsBooted] = useState(() => readPreferenceSession('os_booted') === '1');
     const [altTabOpen, setAltTabOpen] = useState(false);
     const [altTabIndex, setAltTabIndex] = useState(0);
     const [notepadFile, setNotepadFile] = useState(null);
@@ -126,7 +132,7 @@ export const DesktopOS = ({ theme }) => {
 
     const handleBootComplete = useCallback(() => {
         setIsOsBooted(true);
-        try { sessionStorage.setItem('os_booted', '1'); } catch {}
+        writePreferenceSession('os_booted', '1');
     }, []);
 
     useEffect(() => {
@@ -162,7 +168,7 @@ export const DesktopOS = ({ theme }) => {
             { id: 'settings', x: 20, y: 320 },
             { id: 'appstore', x: 20, y: 420 }
         ];
-        const saved = localStorage.getItem('os_desktop_icons');
+        const saved = readPreferenceStorage('os_desktop_icons');
         if (saved) {
             try {
                 const icons = JSON.parse(saved);
@@ -177,18 +183,16 @@ export const DesktopOS = ({ theme }) => {
         return defaults;
     });
 
-    useEffect(() => { localStorage.setItem('os_wallpaper', wallpaper); }, [wallpaper]);
-    useEffect(() => { localStorage.setItem('os_theme', osTheme); }, [osTheme]);
+    useEffect(() => { writePreferenceStorage('os_wallpaper', wallpaper); }, [wallpaper]);
+    useEffect(() => { writePreferenceStorage('os_theme', osTheme); }, [osTheme]);
     useEffect(() => { saveFileSystem(fileSystem); }, [fileSystem]);
-    useEffect(() => { localStorage.setItem('os_desktop_icons', JSON.stringify(desktopIcons)); }, [desktopIcons]);
+    useEffect(() => { writePreferenceStorage('os_desktop_icons', JSON.stringify(desktopIcons)); }, [desktopIcons]);
     useEffect(() => {
-        try {
-            localStorage.setItem('os_windows', JSON.stringify(windows.map(({ id, isMinimized }) => ({ id, isMinimized }))));
-        } catch {}
+        writePreferenceStorage('os_windows', JSON.stringify(windows.map(({ id, isMinimized }) => ({ id, isMinimized }))));
     }, [windows]);
 
     useEffect(() => {
-        const saved = localStorage.getItem('os_camera_photos');
+        const saved = readPreferenceStorage('os_camera_photos');
         if (saved) {
             try { setPhotos(JSON.parse(saved)); } catch (e) {}
         }
@@ -220,7 +224,7 @@ export const DesktopOS = ({ theme }) => {
         const app = APPS.find(a => a.id === appId);
         haptic();
         if (app?.type === 'link') {
-            window.open(app.url, '_blank');
+            window.open(app.url, '_blank', 'noopener,noreferrer');
             return;
         }
 
@@ -248,7 +252,7 @@ export const DesktopOS = ({ theme }) => {
     useEffect(() => {
         if (!isOsBooted) return;
         unlockAchievement('first_boot');
-        sessionStorage.setItem('os_booted', '1');
+        writePreferenceSession('os_booted', '1');
         const pending = consumePendingLaunch();
         if (pending?.appId) setTimeout(() => openApp(pending.appId), 300);
     }, [isOsBooted, openApp]);
@@ -404,7 +408,7 @@ export const DesktopOS = ({ theme }) => {
                         <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-black to-gray-900" />
                     ) : (
                         <div className="absolute inset-0">
-                            <img src={wallpaper} alt="Wallpaper" className="w-full h-full object-cover" />
+                            <img src={wallpaper} alt="Wallpaper" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                             <div className="absolute inset-0 bg-black/20" />
                         </div>
                     )}

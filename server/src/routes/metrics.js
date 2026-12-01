@@ -2,10 +2,32 @@ import { Router } from 'express'
 import { currentEngine } from '../db/index.js'
 import { Analytics, Visitor, AnalyticsDaily, VisitorDay, VisitorDayPath, DeviceStats, HourlyStats, AccessLog, WebVital } from '../db/mongo.js'
 import { parseUserAgent } from '../utils/userAgent.js'
+import { redisClient } from '../db/redis.js'
+import { admitTelemetry, telemetryBucket, telemetryPath, telemetryVisitor } from '../utils/telemetry.js'
 const router = Router()
+const vitalNames = ['CLS', 'INP', 'LCP', 'FCP', 'TTFB']
 
-async function ensureAnalyticsDoc() {
-  await Analytics.updateOne({ key: 'global' }, { $setOnInsert: { pageviews: 0, uniqueVisitors: 0 } }, { upsert: true })
+export async function admitMetricsWrite(req, res, next) {
+  const type = req.path.toLowerCase().replace(/\/$/, '')
+  if (req.method !== 'POST' || !['/visit', '/vitals'].includes(type)) return next()
+  const { name, value, path, visitorId } = req.body || {}
+  const safePath = telemetryPath(path)
+  const safeVisitor = telemetryVisitor(visitorId)
+  const validVital = vitalNames.includes(name) && typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 300_000
+  if (!safePath || safeVisitor === null || (type === '/vitals' && !validVital)) {
+    return res.status(400).json({ error: 'Invalid metrics submission' })
+  }
+  req.metricsWrite = { visitorId: safeVisitor, path: safePath }
+  if (!redisClient) return next()
+  try {
+    const admission = await admitTelemetry(req, type.slice(1), safeVisitor, safePath)
+    if (admission === 0) return res.set('Retry-After', '60').status(429).json({ error: 'Too many requests' })
+    if (admission === 2) return res.json({ ok: true, duplicate: true })
+    req.metricsWrite.admitted = true
+    return next()
+  } catch {
+    return res.set('Cache-Control', 'no-store').status(503).json({ available: false, error: 'Metrics temporarily unavailable' })
+  }
 }
 
 // POST /api/metrics/visit { visitorId?: string }
@@ -16,10 +38,11 @@ router.post('/visit', async (req, res) => {
       return res.status(503).json({ available: false, error: 'Metrics temporarily unavailable' })
     }
 
-    await ensureAnalyticsDoc()
-
-    const visitorId = (req.body && String(req.body.visitorId || '').trim()) || ''
-    const path = (req.body && String(req.body.path || '').trim()) || '/'
+    const { visitorId, path: requestPath, admitted } = req.metricsWrite
+    const path = telemetryBucket(requestPath)
+    const admission = admitted ? 1 : await admitTelemetry(req, 'visit', visitorId, requestPath)
+    if (admission === 0) return res.set('Retry-After', '60').status(429).json({ error: 'Too many requests' })
+    if (admission === 2) return res.json({ ok: true, duplicate: true })
     const today = new Date().toISOString().slice(0, 10)
 
     // Stage 1: visitor uniqueness upserts (independent of each other)
@@ -48,28 +71,14 @@ router.post('/visit', async (req, res) => {
       Analytics.findOneAndUpdate(
         { key: 'global' },
         { $inc: { pageviews: 1, uniqueVisitors: incUnique } },
-        { new: true }
+        { new: true, upsert: true, setDefaultsOnInsert: false }
       ).lean(),
-      AnalyticsDaily.updateOne(
-        { date: today, key: 'global' },
-        { $setOnInsert: { date: today, key: 'global' }, $inc: { pageviews: 1, uniqueVisitors: dayIncUnique } },
-        { upsert: true }
-      ),
-      AnalyticsDaily.updateOne(
-        { date: today, key: `path:${path}` },
-        { $setOnInsert: { date: today, key: `path:${path}` }, $inc: { pageviews: 1, uniqueVisitors: pathIncUnique } },
-        { upsert: true }
-      ),
-      DeviceStats.updateOne(
-        { type: 'browser', name: browserName },
-        { $inc: { count: 1 } },
-        { upsert: true }
-      ),
-      DeviceStats.updateOne(
-        { type: 'os', name: osName },
-        { $inc: { count: 1 } },
-        { upsert: true }
-      ),
+      AnalyticsDaily.bulkWrite([['global', dayIncUnique], [`path:${path}`, pathIncUnique]].map(([key, uniqueVisitors]) => ({
+        updateOne: { filter: { date: today, key }, update: { $inc: { pageviews: 1, uniqueVisitors } }, upsert: true },
+      })), { ordered: false }),
+      DeviceStats.bulkWrite([['browser', browserName], ['os', osName]].map(([type, name]) => ({
+        updateOne: { filter: { type, name }, update: { $inc: { count: 1 } }, upsert: true },
+      })), { ordered: false }),
       HourlyStats.updateOne(
         { date: today, hour: currentHour },
         { $setOnInsert: { date: today, hour: currentHour }, $inc: { pageviews: 1, uniqueVisitors: dayIncUnique } },
@@ -83,8 +92,8 @@ router.post('/visit', async (req, res) => {
         userAgent: uaString,
         browser: browserName,
         os: osName
-      }).catch((logErr) => {
-        console.error("Access log error:", logErr.message)
+      }).catch(() => {
+        console.warn('Analytics access log write failed')
       }),
     ])
 
@@ -146,7 +155,10 @@ router.get('/paths', async (req, res) => {
       { $sort: { pageviews: -1 } },
       { $limit: 10 },
     ])
-    const paths = docs.map(d => ({ path: d._id.replace('path:', ''), pageviews: d.pageviews, uniqueVisitors: d.uniqueVisitors }))
+    const paths = docs.flatMap(d => {
+      const path = telemetryPath(d._id.slice(5))
+      return path ? [{ path, pageviews: d.pageviews, uniqueVisitors: d.uniqueVisitors }] : []
+    })
     res.json({ paths })
   } catch (err) {
     res.setHeader('Cache-Control', 'no-store')
@@ -159,18 +171,16 @@ router.post('/vitals', async (req, res) => {
   try {
     if (currentEngine !== 'mongo') return res.json({ ok: true })
 
-    const { name, value, rating, path, visitorId } = req.body || {}
-    const allowed = ['CLS', 'INP', 'LCP', 'FCP', 'TTFB']
-    if (!allowed.includes(name) || typeof value !== 'number' || !Number.isFinite(value)) {
-      return res.status(400).json({ error: 'Invalid vital' })
-    }
+    const { name, value, rating } = req.body || {}
+    const { path, visitorId, admitted } = req.metricsWrite
+    if (!admitted && await admitTelemetry(req, 'vitals') === 0) return res.set('Retry-After', '60').status(429).json({ error: 'Too many requests' })
 
     await WebVital.create({
       name,
       value,
-      rating: String(rating || '').slice(0, 20),
-      path: String(path || '/').slice(0, 200),
-      visitorId: String(visitorId || '').slice(0, 64),
+      rating: ['good', 'needs-improvement', 'poor'].includes(rating) ? rating : '',
+      path: telemetryBucket(path),
+      visitorId,
     })
     res.json({ ok: true })
   } catch {

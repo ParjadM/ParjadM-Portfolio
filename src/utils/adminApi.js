@@ -1,18 +1,13 @@
-import { getAuthToken } from './auth.jsx';
 import { getAdminLoginPath } from './i18nRouting.js';
 
 export async function adminFetch(url, options = {}) {
-  const token = getAuthToken();
   const headers = {
     ...(options.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
     ...options.headers,
   };
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  const res = await fetch(url, { ...options, headers });
+  const res = await fetch(url, { ...options, headers, cache: 'no-store' });
 
   if (res.status === 401) {
-    try { localStorage.removeItem('authToken'); } catch {}
     const loginPath = getAdminLoginPath(window.location.pathname);
     window.location.href = loginPath;
     throw new Error('Session expired');

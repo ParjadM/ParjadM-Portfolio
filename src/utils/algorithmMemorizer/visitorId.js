@@ -1,7 +1,10 @@
-/** Stable visitor UUID in localStorage — no fingerprinting. */
+import { hasConsent } from '../consentManager.js'
+
+/** Stable visitor UUID in localStorage — only created with analytics consent. */
 const KEY = 'visitorId'
 
 export function getOrCreateVisitorId() {
+  if (!hasConsent('analytics')) return ''
   try {
     let id = localStorage.getItem(KEY)
     if (id && /^[0-9a-f-]{36}$/i.test(id)) return id
@@ -20,6 +23,7 @@ export function getOrCreateVisitorId() {
 }
 
 export function ensureUuidVisitorId() {
+  if (!hasConsent('analytics')) return ''
   try {
     const existing = localStorage.getItem(KEY)
     if (existing && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(existing)) {
