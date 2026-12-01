@@ -73,7 +73,7 @@ export const AppStoreApp = () => {
                     </a>
                 </div>
                 <iframe
-                    src={runningApp.url}
+                    src={`/desktop-embed#${encodeURIComponent(runningApp.url)}`}
                     title={runningApp.name}
                     className="flex-1 w-full border-0 bg-white"
                     sandbox="allow-scripts allow-forms allow-popups allow-pointer-lock"

@@ -54,7 +54,7 @@
   },
   "devDependencies": {
     "@fontsource/outfit": "^5.2.8",
-    "@lhci/cli": "^0.14.0",
+    "@lhci/cli": "0.16.1",
     "@playwright/test": "1.55.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",

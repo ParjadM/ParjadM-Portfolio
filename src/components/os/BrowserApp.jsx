@@ -18,6 +18,7 @@ export const BrowserApp = ({ theme }) => {
         try {
             const urlObj = new URL(finalUrl);
             if (urlObj.username || urlObj.password) throw new Error('URL contains credentials');
+            urlObj.protocol = 'https:';
             finalUrl = urlObj.href;
             const domain = urlObj.hostname.replace('www.', '');
             
@@ -91,7 +92,7 @@ export const BrowserApp = ({ theme }) => {
                     </div>
                 ) : (
                     <iframe
-                        src={currentUrl}
+                        src={`/desktop-embed#${encodeURIComponent(currentUrl)}`}
                         className="w-full h-full border-0"
                         title="Web Browser"
                         sandbox="allow-scripts allow-forms"

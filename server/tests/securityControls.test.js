@@ -1,0 +1,114 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import mongoose from 'mongoose'
+import nodemailer from 'nodemailer'
+import { createApp } from '../src/app.js'
+import { Analytics, AnalyticsDaily, ContactMessage, DeviceStats, HourlyStats, AccessLog, RateLimit, Visitor, VisitorDay, VisitorDayPath } from '../src/db/mongo.js'
+import { parseArticleFields, parseProjectFields } from '../src/utils/adminContent.js'
+import { cacheGet, cacheSet, cacheInvalidate } from '../src/utils/microCache.js'
+import { cacheKeyFromQuery, parsePaginationQuery } from '../src/utils/pagination.js'
+
+const lean = value => ({ lean: async () => value })
+
+async function withServer(t) {
+  const app = await createApp()
+  const server = app.listen(0, '127.0.0.1')
+  await new Promise(resolve => server.once('listening', resolve))
+  t.after(() => new Promise(resolve => server.close(resolve)))
+  const base = `http://127.0.0.1:${server.address().port}`
+  return {
+    base,
+    post: (url, body, origin = base) => fetch(base + url, {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  }
+}
+
+test('first-party write policy preserves public reads and rejects external writes before Mongo', async t => {
+  process.env.MONGODB_URI = 'mongodb://test.invalid/mock'
+  t.after(() => { delete process.env.MONGODB_URI })
+  const connect = t.mock.method(mongoose, 'connect', async () => {})
+  const { base, post } = await withServer(t)
+  const external = 'https://unrelated.example'
+  const health = await fetch(base + '/api/health', { headers: { Origin: external } })
+  assert.equal(health.headers.get('access-control-allow-origin'), '*')
+  assert.equal(health.headers.get('x-powered-by'), null)
+  const forbidden = await post('/api/Metrics/visit', { path: '/' }, external)
+  assert.equal(forbidden.status, 403)
+  assert.equal(forbidden.headers.get('access-control-allow-origin'), null)
+  const invalidRoute = await post('/api/metrics/visit', { path: '/unrecognized-page' })
+  assert.equal(invalidRoute.status, 400)
+  assert.equal(invalidRoute.headers.get('access-control-allow-origin'), base)
+  assert.equal(connect.mock.callCount(), 0)
+})
+
+test('visit admission deduplicates repeated events and batches analytics writes', async t => {
+  process.env.MONGODB_URI = 'mongodb://test.invalid/mock'
+  t.after(() => { delete process.env.MONGODB_URI })
+  t.mock.method(mongoose, 'connect', async () => {})
+  const bucket = new Map()
+  t.mock.method(RateLimit, 'findOneAndUpdate', ({ key }) => {
+    const count = (bucket.get(key) || 0) + 1
+    bucket.set(key, count)
+    return lean({ count, windowStart: new Date() })
+  })
+  for (const model of [Visitor, VisitorDay, VisitorDayPath]) {
+    t.mock.method(model, 'updateOne', async () => ({ upsertedCount: 1 }))
+  }
+  const globalUpdates = t.mock.method(Analytics, 'findOneAndUpdate', () => lean({ pageviews: 1, uniqueVisitors: 1 }))
+  const preSeed = t.mock.method(Analytics, 'updateOne', async () => ({}))
+  const dailyWrites = t.mock.method(AnalyticsDaily, 'bulkWrite', async () => ({}))
+  const deviceWrites = t.mock.method(DeviceStats, 'bulkWrite', async () => ({}))
+  t.mock.method(HourlyStats, 'updateOne', async () => ({}))
+  t.mock.method(AccessLog, 'create', async () => ({}))
+  const { post } = await withServer(t)
+
+  const body = { path: '/fr/blog/0123456789abcdef01234567', visitorId: 'fixture-visitor-id-for-tests' }
+  const first = await post('/api/metrics/visit', body)
+  assert.deepEqual(await first.json(), { ok: true, pageviews: 1, uniqueVisitors: 1 })
+  const next = await post('/api/metrics/visit', body)
+  assert.deepEqual(await next.json(), { ok: true, duplicate: true })
+  assert.equal(globalUpdates.mock.callCount(), 1)
+  assert.equal(preSeed.mock.callCount(), 0)
+  assert.equal(dailyWrites.mock.callCount(), 1)
+  assert.equal(deviceWrites.mock.callCount(), 1)
+  assert.equal(dailyWrites.mock.calls[0].arguments[0][1].updateOne.filter.key, 'path:/blog')
+})
+
+test('contact delivery uses plain text and retains only a time-bounded copy', async t => {
+  Object.assign(process.env, { MONGODB_URI: 'mongodb://test.invalid/mock', SMTP_USER: 'sender@example.invalid', SMTP_PASS: 'test-only' })
+  t.after(() => { for (const name of ['MONGODB_URI', 'SMTP_USER', 'SMTP_PASS']) delete process.env[name] })
+  t.mock.method(mongoose, 'connect', async () => {})
+  t.mock.method(RateLimit, 'findOneAndUpdate', () => lean({ count: 1, windowStart: new Date() }))
+  const sendMail = t.mock.fn(async () => ({}))
+  t.mock.method(nodemailer, 'createTransport', () => ({ sendMail }))
+  const copy = t.mock.method(ContactMessage, 'create', async () => ({}))
+  const { post } = await withServer(t)
+  const body = { name: 'Example Reader', email: 'reader@example.invalid', subject: 'Question', message: 'Can I display <em> as plain text?' }
+  const invalid = await post('/api/contact', { ...body, email: ['reader@example.invalid'] })
+  assert.equal(invalid.status, 400)
+  const response = await post('/api/contact', body)
+  assert.equal(response.status, 200)
+  const mail = sendMail.mock.calls[0].arguments[0]
+  assert.equal(mail.html, undefined)
+  assert.ok(mail.text.includes(body.message))
+  const stored = copy.mock.calls[0].arguments[0]
+  assert.equal(stored.ip, undefined)
+  assert.ok(stored.expiresAt.getTime() - Date.now() > 179 * 86_400_000)
+})
+
+test('content edits accept explicit typed fields and list caches bound variants', () => {
+  assert.deepEqual(parseProjectFields({ title: 'Example', tags: ['tests'] }), { title: 'Example', tags: ['tests'] })
+  assert.equal(parseProjectFields({ title: 'Example', createdAt: '2026-11-30' }), null)
+  assert.equal(parseArticleFields({ featured: 'yes' }), null)
+  assert.deepEqual(parseArticleFields({ featured: true }), { featured: true })
+  assert.equal(parsePaginationQuery({ page: '90000000', limit: '50' }).skip, 49_950)
+  assert.notEqual(cacheKeyFromQuery('test', { a: 'x&b=y' }), cacheKeyFromQuery('test', { a: 'x', b: 'y' }))
+  cacheInvalidate('bounded:')
+  for (let i = 0; i <= 128; i += 1) cacheSet(`bounded:${i}`, i, 60_000)
+  assert.equal(cacheGet('bounded:0'), undefined)
+  assert.equal(cacheGet('bounded:128'), 128)
+  cacheInvalidate('bounded:')
+})

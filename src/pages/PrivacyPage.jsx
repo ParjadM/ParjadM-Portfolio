@@ -15,7 +15,7 @@ import {
 const notice = {
   en: {
     title: 'Privacy policy',
-    updated: 'Updated November 30, 2026',
+    updated: 'Updated December 1, 2026',
     intro: 'I’m Parjad Minooei. This notice explains what happens to information when you visit my portfolio, contact me or use the software on this site. Non-essential browser storage, analytics telemetry and third-party embeds remain blocked until you explicitly grant consent.',
     sections: [
       ['Consent categories & Global Privacy Control (GPC)', [
@@ -24,14 +24,14 @@ const notice = {
       ]],
       ['Visits, performance and errors', [
         'Vercel hosts the site and receives connection information such as your IP address. Only after you opt in to Analytics consent does the portfolio store a random visitorId in local storage and send page visits (/api/metrics/visit) or Web Vitals measurements (/api/metrics/vitals) to count aggregate visits and browser statistics.',
-        'If a runtime error occurs, the site can send diagnostic error logs (message, stack trace, source and browser info) to maintain site reliability. The database caps retained log sizes, and aggregate counters are stored separately from visitor IDs.',
+        'If a runtime error occurs, the site can send diagnostic error logs (message, stack trace, source, page path and browser info) to maintain site reliability. The site removes query strings, fragments and common credential patterns before storage. Alerts can send aggregate error counts. The database caps retained log sizes, and aggregate counters are stored separately from visitor IDs.',
       ]],
       ['Messages and community submissions', [
-        'The contact form sends your name, email address, subject and message through my mail provider so I can respond, and may store a copy with a moderation IP record for abuse prevention.',
+        'The contact form sends your name, email address, subject and message through my mail provider so I can respond. The database can store a copy of new messages for 180 days, and new copies omit the IP address. Older records may contain an IP address. The site uses IP addresses to limit repeated requests.',
         'In the desktop App Store you can submit an app name, description, URL, optional icon URL, author name and optional email address. Approved listings display the app details and author name publicly.',
       ]],
       ['AI tools and code practice', [
-        'The chat, project questions, article explanations, job-fit checker and mock interview share a server proxy that forwards your prompt and public page context to Google Gemini and uses a daily hashed IP rate limit. Avoid entering sensitive personal data in prompts. Voice input uses your browser’s speech recognition API.',
+        'The chat, project questions, article explanations, job-fit checker and mock interview forward your prompt and public page context to Google Gemini. The site uses pseudonymous daily request counts to limit abuse. It can reuse cached public article summaries and keep aggregate feature and page statistics. Avoid entering sensitive personal data in prompts. Voice input uses your browser’s speech recognition API.',
         'Algorithm Memorizer runs Python locally via WebAssembly (Pyodide). Cross-session attempt saving uses an HttpOnly progress cookie (__Host-parjadm-progress / parjadm-progress, 180 days) and only activates when Preferences consent is granted. Withdrawing Preferences consent deletes that server session and clears the cookie.',
       ]],
       ['Storage, permissions, MediaPipe and external services', [
@@ -66,7 +66,7 @@ const notice = {
   },
   fr: {
     title: 'Politique de confidentialité',
-    updated: 'Mise à jour le 30 novembre 2026',
+    updated: 'Mise à jour le 1er décembre 2026',
     intro: 'Je m’appelle Parjad Minooei. Cette politique explique comment les données sont traitées lorsque vous visitez mon portfolio, m’écrivez ou utilisez les outils du site. Le stockage non essentiel, la télémétrie analytique et les intégrations tierces demeurent bloqués jusqu’à votre consentement explicite.',
     sections: [
       ['Catégories de consentement et Global Privacy Control (GPC)', [
@@ -75,14 +75,14 @@ const notice = {
       ]],
       ['Visites, performance et erreurs', [
         'Vercel héberge le site et reçoit des données de connexion comme votre adresse IP. Ce n’est qu’après votre consentement Analytique que le site crée un identifiant aléatoire visitorId et transmet les visites (/api/metrics/visit) ou Web Vitals (/api/metrics/vitals).',
-        'En cas d’erreur d’exécution, le site peut transmettre un journal technique (message, trace, source et navigateur) afin d’assurer la fiabilité. La base de données limite la taille des journaux conservés.',
+        'En cas d’erreur d’exécution, le site peut transmettre un journal technique (message, trace, source, chemin de la page et navigateur). Le site retire les paramètres, les fragments d’URL et les identifiants d’accès courants avant de conserver ces rapports. Les alertes peuvent transmettre le nombre total d’erreurs. La base de données limite la taille des journaux conservés.',
       ]],
       ['Messages et propositions d’applications', [
-        'Le formulaire de contact transmet votre nom, courriel, objet et message à mon fournisseur de messagerie et peut conserver un journal de modération pour prévenir les abus.',
+        'Le formulaire de contact transmet votre nom, votre courriel, l’objet et le message à mon fournisseur de messagerie pour que je puisse vous répondre. La base de données peut conserver une copie des nouveaux messages pendant 180 jours. Cette copie ne contient pas l’adresse IP. Les anciens dossiers peuvent contenir une adresse IP. Le site utilise les adresses IP pour limiter les requêtes répétées.',
         'Dans la boutique du bureau virtuel, une proposition approuvée affiche publiquement les détails de l’application et le nom d’auteur.',
       ]],
       ['Outils d’IA et exercices de programmation', [
-        'Les outils d’IA envoient votre requête et le contexte public de la page à mon serveur et à Google Gemini avec une limite quotidienne dérivée de votre adresse IP. Évitez d’y saisir des renseignements personnels sensibles.',
+        'Les outils d’IA envoient votre requête et le contexte public de la page à mon serveur et à Google Gemini. Le site compte les requêtes par jour à l’aide d’identifiants pseudonymes pour prévenir les abus. Il peut réutiliser des résumés d’articles publics et conserver des statistiques agrégées sur les fonctions et les pages. Évitez d’y saisir des renseignements personnels sensibles.',
         'Algorithm Memorizer exécute Python localement via WebAssembly (Pyodide). La sauvegarde entre sessions utilise un témoin HttpOnly (__Host-parjadm-progress / parjadm-progress, 180 jours) uniquement lorsque le consentement Préférences est accordé. Le retrait du consentement supprime la session et efface ce témoin.',
       ]],
       ['Stockage, autorisations, MediaPipe et services externes', [
@@ -132,7 +132,7 @@ export function PrivacyPage() {
       <SEO titleKey="seo.privacyTitle" descriptionKey="seo.privacyDesc" />
       <header className="mb-10">
         <h1 className="mb-3 text-4xl font-bold text-white">{copy.title}</h1>
-        <p className="text-sm text-gray-400"><time dateTime="2026-11-30">{copy.updated}</time></p>
+        <p className="text-sm text-gray-400"><time dateTime="2026-12-01">{copy.updated}</time></p>
         <p className="mt-5 text-lg leading-relaxed text-gray-300">{copy.intro}</p>
       </header>
 
