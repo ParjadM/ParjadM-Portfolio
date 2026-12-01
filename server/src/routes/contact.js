@@ -32,8 +32,8 @@ function createTransporter() {
 }
 
 function validField(value, limit, singleLine = true) {
-  const controlCharacters = singleLine ? /[\r\n\u0000]/ : /\u0000/
-  return typeof value === 'string' && value.length <= limit && !!value.trim() && !controlCharacters.test(value)
+  return typeof value === 'string' && value.length <= limit && !!value.trim() &&
+    !value.includes('\u0000') && (!singleLine || !/[\r\n]/.test(value))
 }
 
 const singleAddress = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,63}$/

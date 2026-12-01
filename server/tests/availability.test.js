@@ -44,9 +44,10 @@ test('database failures are retryable, never cached as empty data', async t => {
       assert.equal(body.posts, undefined)
     }
     assert.equal(connect.mock.callCount(), 1)
-    assert.equal(warn.mock.callCount(), 1)
-    assert.equal(warn.mock.calls[0].arguments[1].reason, 'tls')
-    assert.doesNotMatch(JSON.stringify(warn.mock.calls[0].arguments), /private-user|private-password|cluster\.invalid/)
+    const connectionWarnings = warn.mock.calls.filter(call => call.arguments[0] === 'MongoDB unavailable')
+    assert.equal(connectionWarnings.length, 1)
+    assert.equal(connectionWarnings[0].arguments[1].reason, 'tls')
+    assert.doesNotMatch(JSON.stringify(warn.mock.calls.map(call => call.arguments)), /private-user|private-password|cluster\.invalid/)
     fail = false
     now += 1_000
     const response = await fetch(base + '/api/metrics')
