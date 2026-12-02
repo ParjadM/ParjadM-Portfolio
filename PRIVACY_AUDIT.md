@@ -43,6 +43,8 @@
    - Replaced `"zero dark patterns"` with factual **`opt-in banner offering explicit Reject All, Accept All, and Customize buttons with all optional categories off by default and one-click withdrawal`**.
    - Emphasized clearly in both Overview Accessibility (`Automated Checks` — not full manual conformance) and Section 5 that a 100 Lighthouse Accessibility score / `0` automated `axe-core` violations do not constitute full human assistive-technology WCAG conformance.
    - Replaced `Cookiebot` transient `?scan_id=` link with verified canonical `https://www.cookiebot.com/en/compliance-test/` and confirmed external links across `Blacklight`, `Webbkoll`, `Noru`, `Mozilla Observatory`, `SecurityHeaders`, `Qualys SSL Labs`, and `WAVE`.
+4. **Navigation Hierarchy & Active-Route Highlighting (`Header.jsx`, `theme-contrast.css`):**
+   - Moved Trust Centre out of the primary top bar into the **More** dropdown (`MORE_ITEMS`) with a `Shield` icon, `aria-current="page"` highlighting, sliding nav indicator (`data-more-active`), and full mobile/tablet site menu parity, while preserving global footer links and `/trust` + `/fr/trust` routes.
 
 ---
 
@@ -61,12 +63,12 @@ All automated checks below ran cleanly after the final accuracy and presentation
 
 | Check | Result | Exact Observed Output |
 | :--- | :--- | :--- |
-| `npm run test:i18n` | **PASS** | `i18n OK: 557 keys matched in en and fr.` |
+| `npm run test:i18n` | **PASS** | `i18n OK: 558 keys matched in en and fr.` |
 | `npx eslint src api scripts e2e server public --ext js,jsx --report-unused-disable-directives --max-warnings 0` | **PASS** | `0` errors, `0` warnings |
 | `npm run test:unit` (Vitest) | **PASS** | `37 passed (37)` test files, `152 passed (152)` tests |
 | `npm run test:server` | **PASS** | `# tests 67`, `# pass 67`, `# fail 0`, `# skipped 0` |
-| `npm run build` | **PASS** | Workbox `precache 13 entries (618.25 KiB)`, `Rendered 44 localized pages.`, `PWA precache check OK (~652 KiB, no forbidden chunks)` (`667,252 B` / `651.61 KiB`, `49,548 B` headroom under `700 KiB`), `Public HTML check passed for 52 localized pages and article states.` |
+| `npm run build` | **PASS** | Workbox `precache 13 entries (619.03 KiB)`, `Rendered 44 localized pages.`, `PWA precache check OK (~652 KiB, no forbidden chunks)` (`667,748 B` / `652.10 KiB`, `49,052 B` headroom under `700 KiB`), `Public HTML check passed for 52 localized pages and article states.` |
 | `npm run audit:trust -- --live` | **PASS** | `assessmentsCount: 14`, CSP hash `'sha256-wJK7pAHAR2P9Ch0lSKyZ8nQXsvDRCtRTYe2c2tQBhEc='`, `privacyLogoBytes: 16094`, `rootProdVulnerabilities: 0`, `serverProdVulnerabilities: 0`, live `TLSv1.3` + `CSP`/`HSTS`/`Referrer-Policy: no-referrer` |
 | `npm run test:smoke` | **PASS** | `10 / 10` passed (`/`, `/fr`, `/projects`, `/fr/projects`, `/projects/cameraFx`, `/projects/qaLab`, `/contact`, `/blog`, mobile menu open/close, tablet cursor themes drawer) |
-| `.\node_modules\.bin\playwright.cmd test --workers=2 --reporter=list` | **PASS** | `37 passed (52.1s)` / `0` failed / `0` skipped across all `10` Playwright Chromium E2E spec files |
+| `.\node_modules\.bin\playwright.cmd test --workers=2 --reporter=list` | **PASS** | `37 passed (54.0s)` / `0` failed / `0` skipped across all `10` Playwright Chromium E2E spec files (including `More` dropdown Shield item, active-route highlight, tablet/mobile drawer, and global footer `/trust` + `/fr/trust`) |
 | 5-Theme Visual, Keyboard & Budget Audit (`verify_trust_visuals_and_budget.mjs`) | **PASS** | `0` horizontal overflow and single-row nav fit on `tablet_768`, `desktop_1024`, `desktop_1280` (`/trust` & `/fr/trust`), `0` `axe-core` WCAG 2.2 AA violations across all `5` themes (`emerald-dark`, `emerald-light` / `High Contrast Light`, `crimson-dark` / `Crimson / Rose`, `ocean-dark` / `Ocean Blue`, `terminal` / `Terminal Hacker`) |

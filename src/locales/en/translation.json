@@ -88,7 +88,8 @@
     "interviewDesc": "Practice with an AI",
     "algoMem": "Algorithm Memorizer",
     "algoMemDesc": "Type algorithms from memory against the clock",
-    "statsDesc": "Site statistics and metrics"
+    "statsDesc": "Site statistics and metrics",
+    "trustDesc": "Privacy, security & QA reports"
   },
   "home": {
     "title": "Parjad Minooei",

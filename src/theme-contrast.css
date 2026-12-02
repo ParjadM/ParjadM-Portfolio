@@ -338,5 +338,5 @@
   color: #0f172a;
 }
 .site-menu.theme-popover.light-mode .menu-secondary-link { color: #334155; }
-.site-menu.theme-popover.light-mode .menu-primary-link[aria-current="page"] { background-color: #d1fae5; border-color: #059669; color: #065f46; }
+.site-menu.theme-popover.light-mode :is(.menu-primary-link, .menu-secondary-link)[aria-current="page"] { background-color: #d1fae5; border-color: #059669; color: #065f46; }
 .site-menu.theme-popover.light-mode .site-menu-badge { color: #065f46; border-color: rgba(15, 23, 42, 0.18); }

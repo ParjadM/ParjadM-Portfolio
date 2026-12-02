@@ -1,7 +1,7 @@
 import React, { useCallback, useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Palette, Menu } from '../ui/Icons.jsx';
-import { Monitor, Newspaper, Film, Terminal, MessageSquare, Activity, ChevronDown, ChevronRight, X } from 'lucide-react';
+import { Monitor, Newspaper, Film, Terminal, MessageSquare, Activity, Shield, ChevronDown, ChevronRight, X } from 'lucide-react';
 import { GlassCard } from '../ui/GlassCard.jsx';
 import Logo from '../../Images/Logo.webp';
 import {
@@ -57,7 +57,6 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
         { name: t('nav.About'), path: '/about' },
         { name: t('nav.Projects'), path: '/projects' },
         { name: t('nav.Blog'), path: '/blog' },
-        { name: t('nav.Trust'), path: '/trust' },
         { name: t('nav.Contact'), path: '/contact' }
     ];
 
@@ -83,8 +82,10 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
         { name: t('more.intro'), path: '/intro', icon: <Film className="w-4 h-4" />, description: t('more.introDesc') },
         { name: t('more.cli'), path: '/cli', icon: <Terminal className="w-4 h-4" />, description: t('more.cliDesc') },
         { name: t('more.interview'), path: '/interview', icon: <MessageSquare className="w-4 h-4" />, description: t('more.interviewDesc') },
-        { name: t('nav.Stats'), path: '/stats', icon: <Activity className="w-4 h-4" />, description: t('more.statsDesc') }
+        { name: t('nav.Stats'), path: '/stats', icon: <Activity className="w-4 h-4" />, description: t('more.statsDesc') },
+        { name: t('nav.Trust'), path: '/trust', icon: <Shield className="w-4 h-4" />, description: t('more.trustDesc') }
     ];
+    const isMoreActive = MORE_ITEMS.some((item) => isActive(item.path));
 
     useEffect(() => {
         const syncDailyThemeMeta = () => {
@@ -230,7 +231,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
         const update = () => {
             const container = navLinksRef.current;
             if (!container) return;
-            const active = container.querySelector('a[aria-current="page"]');
+            const active = container.querySelector('a[aria-current="page"], [data-more-active="true"]');
             if (!active) {
                 setNavIndicator(null);
                 return;
@@ -365,23 +366,27 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
             className={`${popoverThemeClass} dropdown-pop fixed z-[9999] w-64 rounded-2xl backdrop-blur-xl border shadow-2xl overflow-y-auto overscroll-contain p-2 flex flex-col gap-1`}
             style={{ top: moreRect.top, left: moreRect.left, maxHeight: `calc(100dvh - ${moreRect.top + 8}px)` }}
         >
-            {MORE_ITEMS.map((item) => (
+            {MORE_ITEMS.map((item) => {
+                const active = isActive(item.path);
+                return (
                 <LocalizedLink
                     key={item.path}
                     to={item.path}
                     role="menuitem"
+                    aria-current={active ? 'page' : undefined}
                     onClick={() => setIsMoreOpen(false)}
-                    className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-white/10 transition-colors group"
+                    className={`flex items-start gap-3 p-2.5 rounded-xl transition-colors group ${active ? accent.menuActiveBorder : 'hover:bg-white/10'}`}
                 >
-                    <div className="mt-0.5 p-2 rounded-lg bg-white/5 text-gray-400 group-hover:text-white group-hover:bg-white/20 transition-colors">
+                    <div className={`mt-0.5 p-2 rounded-lg transition-colors ${active ? `${accent.bgSoft} ${accent.text300}` : 'bg-white/5 text-gray-400 group-hover:text-white group-hover:bg-white/20'}`}>
                         {item.icon}
                     </div>
                     <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-gray-200 group-hover:text-white transition-colors">{item.name}</span>
+                        <span className={`text-sm font-semibold transition-colors ${active ? accent.text300 : 'text-gray-200 group-hover:text-white'}`}>{item.name}</span>
                         <span className="text-[10px] text-gray-300 group-hover:text-white transition-colors">{item.description}</span>
                     </div>
                 </LocalizedLink>
-            ))}
+                );
+            })}
         </div>,
         document.body
     );
@@ -430,7 +435,8 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                                     ref={moreTriggerRef}
                                     type="button"
                                     onClick={openMore}
-                                    className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 border border-transparent ${isMoreOpen ? 'bg-white/10 text-white shadow-inner' : 'text-gray-300 hover:text-white hover:bg-white/10'}`}
+                                    data-more-active={isMoreActive ? 'true' : undefined}
+                                    className={`relative z-10 flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 border border-transparent ${isMoreOpen ? 'bg-white/10 text-white shadow-inner' : isMoreActive ? accent.navActiveText : 'text-gray-300 hover:text-white hover:bg-white/10'}`}
                                     aria-haspopup="menu"
                                     aria-expanded={isMoreOpen}
                                     aria-controls={isMoreOpen ? moreMenuId : undefined}

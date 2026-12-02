@@ -7,19 +7,33 @@ const axePath = require.resolve('axe-core/axe.min.js');
 const TRACKER_REQUEST_PATTERN = /pagead2\.googlesyndication\.com|doubleclick\.net|googleadservices\.com|google-analytics\.com|googletagmanager\.com|youtube\.com\/embed|youtube-nocookie\.com\/embed|fonts\.googleapis\.com/i;
 
 test.describe('Trust Centre & WCAG 2.2 AA Verification', () => {
-  test('is reachable via header navigation and footer links cleanly without unauthorized tracking', async ({ page }) => {
+  test('is reachable via More dropdown, mobile menu, and footer links cleanly without unauthorized tracking', async ({ page }) => {
     const trackers = [];
     page.on('request', (req) => {
       if (TRACKER_REQUEST_PATTERN.test(req.url())) trackers.push(req.url());
     });
 
     await page.goto('/');
-    const navTrust = page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Trust Centre', exact: true });
-    await expect(navTrust).toBeVisible();
-    await navTrust.click();
+    const primaryNav = page.getByRole('navigation', { name: 'Primary', exact: true });
+    await expect(primaryNav.locator('a[href="/trust"]')).toHaveCount(0);
+
+    // Reach Trust Centre via keyboard/click in the "More" dropdown
+    const moreBtn = primaryNav.getByRole('button', { name: 'More pages' });
+    await moreBtn.focus();
+    await page.keyboard.press('Enter');
+    const trustMenuItem = page.getByRole('menuitem', { name: /Trust Centre/i });
+    await expect(trustMenuItem).toBeVisible();
+    await expect(trustMenuItem.locator('svg')).toBeVisible();
+    await trustMenuItem.click();
 
     await expect(page).toHaveURL(/\/trust$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Trust Centre' })).toBeVisible();
+    await expect(moreBtn).toHaveAttribute('data-more-active', 'true');
+
+    // Active route highlighting inside More dropdown
+    await moreBtn.click();
+    await expect(page.getByRole('menuitem', { name: /Trust Centre/i })).toHaveAttribute('aria-current', 'page');
+    await page.keyboard.press('Escape');
 
     const preConsent = await page.evaluate(() => ({
       localStorageKeys: Object.keys(window.localStorage),
@@ -49,10 +63,29 @@ test.describe('Trust Centre & WCAG 2.2 AA Verification', () => {
     await expect(page.getByTestId('consent-preferences-modal')).toBeVisible();
     await page.getByTestId('consent-modal-close').click();
 
-    // French Trust Centre navigation & localization
-    await page.goto('/fr/trust');
+    // French Trust Centre navigation & localization via More dropdown
+    await page.goto('/fr');
+    const frNav = page.getByRole('navigation', { name: 'Principale', exact: true });
+    await expect(frNav.locator('a[href="/fr/trust"]')).toHaveCount(0);
+    await frNav.getByRole('button', { name: 'Plus de pages' }).click();
+    const frTrustItem = page.getByRole('menuitem', { name: /Centre de confiance/i });
+    await expect(frTrustItem).toBeVisible();
+    await frTrustItem.click();
+    await expect(page).toHaveURL(/\/fr\/trust$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Centre de confiance' })).toBeVisible();
     await expect(page.locator('footer a[href="/fr/trust"]')).toBeVisible();
+
+    // Mobile/tablet drawer exposes Trust Centre with active-route highlight & excludes primary top bar link
+    await page.setViewportSize({ width: 768, height: 900 });
+    await page.goto('/trust');
+    await expect(page.locator('.mobile-header-links a[href="/trust"]')).toHaveCount(0);
+    await page.getByRole('button', { name: /open menu/i }).click();
+    const drawerDialog = page.getByRole('dialog', { name: /site menu/i });
+    const mobileTrustLink = drawerDialog.locator('.site-menu-more a[href="/trust"]');
+    await expect(mobileTrustLink).toBeVisible();
+    await expect(mobileTrustLink).toHaveAttribute('aria-current', 'page');
+    await expect(mobileTrustLink.locator('svg')).toBeVisible();
+    await page.keyboard.press('Escape');
   });
 
   test('passes WCAG 2.2 AA axe-core checks across Trust Centre and core pages in dark and light themes and responsive viewports', async ({ browser }) => {

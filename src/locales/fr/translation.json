@@ -88,7 +88,8 @@
     "interviewDesc": "S'entraîner avec une IA",
     "algoMem": "Mémoriseur d'algorithmes",
     "algoMemDesc": "Tapez des algorithmes de mémoire contre la montre",
-    "statsDesc": "Statistiques et métriques du site"
+    "statsDesc": "Statistiques et métriques du site",
+    "trustDesc": "Confidentialité, sécurité et QA"
   },
   "home": {
     "title": "Parjad Minooei",
