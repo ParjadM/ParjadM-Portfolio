@@ -11,6 +11,7 @@ import { OfflineBanner } from '../OfflineBanner.jsx';
 import { NavigationEffects } from './NavigationEffects.jsx';
 import { getOrCreateVisitorId } from '../../utils/algorithmMemorizer/visitorId.js';
 import { getConsentState, getServerConsentState, subscribeConsent } from '../../utils/consentManager.js';
+import { applyRecordedVisit } from '../../utils/useVisitorCount.js';
 
 const CustomCursor = lazy(() => import('../CustomCursor.jsx').then((m) => ({ default: m.CustomCursor })));
 const ChatbotLauncher = lazy(() => import('../ChatbotLauncher.jsx').then((m) => ({ default: m.ChatbotLauncher })));
@@ -58,6 +59,8 @@ export const Layout = ({ themeId, setThemeId, cursorThemeId, setCursorThemeId, t
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ visitorId: vid, path })
+            }).then(async (response) => {
+                if (response.ok) applyRecordedVisit(await response.json())
             }).catch(() => {})
         } catch {}
     }, [location?.pathname, analyticsAllowed])

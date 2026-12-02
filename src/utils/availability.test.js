@@ -1,6 +1,6 @@
 import { act, renderHook, cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { __resetVisitorCountMemory, useVisitorCount } from './useVisitorCount.js'
+import { __resetVisitorCountMemory, applyRecordedVisit, useVisitorCount } from './useVisitorCount.js'
 import { useFetchWithCache, __resetApiClient } from './useFetchWithCache.js'
 import { __resetConsentForTests, savePreferences } from './consentManager.js'
 const response = data => ({ ok: true, json: async () => data })
@@ -44,6 +44,23 @@ it('accepts a genuinely verified zero and cancels polling on unmount', async () 
   hook.unmount()
   await act(async () => { await vi.advanceTimersByTimeAsync(60000) })
   expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+it('keeps the confirmed visit total when an earlier poll or visit response finishes late', async () => {
+  let finishPoll
+  const fetch = vi.fn().mockImplementation(() => new Promise(resolve => { finishPoll = resolve }))
+  vi.stubGlobal('fetch', fetch)
+  const hook = renderHook(() => useVisitorCount())
+  act(() => applyRecordedVisit({ ok: true, uniqueVisitors: 2035 }))
+  expect(hook.result.current).toBe(2035)
+  await act(async () => {
+    finishPoll(response({ available: true, uniqueVisitors: 2034 }))
+    applyRecordedVisit({ ok: true, uniqueVisitors: 2034 })
+    applyRecordedVisit({ ok: true, duplicate: true })
+  })
+  expect(hook.result.current).toBe(2035)
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(localStorage.getItem('verifiedVisitors')).toBeNull()
 })
 
 it('retries content after an outage instead of leaving the page empty', async () => {

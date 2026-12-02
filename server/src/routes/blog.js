@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import mongoose from 'mongoose'
 import { BLOG_RELATED_LIMIT } from '../../../shared/blogPaging.js'
-import { currentEngine } from '../db/index.js'
+import { currentEngine, databaseErrorCategory } from '../db/index.js'
 import { BlogPost } from '../db/mongo.js'
 import { SITE_NAME } from '../config/site.js'
 import { SITE_URL } from '../../../src/config/site.js'
@@ -211,6 +211,7 @@ router.get('/', async (req, res) => {
     res.setHeader('Cache-Control', currentEngine === 'mongo' ? 'public, max-age=30, stale-while-revalidate=300' : 'no-store')
     res.json(result)
   } catch (err) {
+    console.warn('Blog list unavailable:', databaseErrorCategory(err))
     res.setHeader('Cache-Control', 'no-store')
     res.status(503).json({ error: 'Content temporarily unavailable. Please retry.' })
   }

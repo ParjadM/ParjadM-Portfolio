@@ -59,9 +59,12 @@ test.describe('Privacy & Consent Enforcement', () => {
 
   test('supports Reject All, Accept All, Custom Preferences, and Consent Withdrawal with persistent state', async ({ page, context }) => {
     const telemetryRequests = [];
+    await page.route('**/api/metrics?*', route => route.fulfill({
+      json: { available: true, uniqueVisitors: 2034, pageviews: 10234 },
+    }));
     await page.route('**/api/metrics/visit', async (route) => {
       telemetryRequests.push({ method: route.request().method(), url: route.request().url() });
-      await route.fulfill({ status: 204, body: '' });
+      await route.fulfill({ json: { ok: true, uniqueVisitors: 2035, pageviews: 10235 } });
     });
     await page.route('**/api/algorithms/session', async (route) => {
       await route.fulfill({ status: 204, body: '' });
@@ -69,6 +72,7 @@ test.describe('Privacy & Consent Enforcement', () => {
 
     // 1. Reject All keeps non-essential trackers disabled across reload
     await page.goto('/');
+    await expect(page.getByText(/2,?034 Visitors/).first()).toBeVisible();
     await page.getByTestId('consent-reject-all').click();
     await expect(page.getByTestId('consent-banner')).toBeHidden();
 
@@ -107,6 +111,7 @@ test.describe('Privacy & Consent Enforcement', () => {
     await page.getByTestId('footer-cookie-settings').click();
     await page.getByTestId('consent-modal-accept-all').click();
     await expect.poll(() => telemetryRequests.length).toBe(1);
+    await expect(page.getByText(/2,?035 Visitors/).first()).toBeVisible();
 
     const afterAccept = await page.evaluate(() => ({
       visitorId: window.localStorage.getItem('visitorId'),
