@@ -6,12 +6,30 @@ const RADIUS = (SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 /** Circular progress gauge showing normalized assessment scores with accessible text overlay. */
-export function ScoreGauge({ score, maxScore, displayLabel, grade, accentHex = 'var(--contrast-accent)', size = 80 }) {
+export function ScoreGauge({
+  score,
+  maxScore,
+  displayLabel,
+  grade,
+  accentHex = 'var(--contrast-accent)',
+  size = 80,
+  showSubGrade = true,
+  muted = false,
+}) {
   const numericValid = typeof score === 'number' && typeof maxScore === 'number' && maxScore > 0;
-  const ratio = numericValid ? Math.max(0, Math.min(1, score / maxScore)) : (score === 0 && maxScore === 0 ? 1 : 0.88);
+  const ratio = muted
+    ? 0.2
+    : numericValid
+      ? Math.max(0, Math.min(1, score / maxScore))
+      : score === 0 && maxScore === 0
+        ? 1
+        : 0.85;
   const dashOffset = CIRCUMFERENCE * (1 - ratio);
   const label = displayLabel || (numericValid ? `${score}/${maxScore}` : grade || 'Pass');
-  const showSubGrade = Boolean(grade && (numericValid || (displayLabel && displayLabel !== grade && grade.length <= 12)));
+  const shouldRenderSub = Boolean(
+    showSubGrade && grade && displayLabel !== grade && grade !== `${score}/${maxScore}` && grade.length <= 12,
+  );
+  const strokeColor = muted ? 'rgba(148, 163, 184, 0.55)' : accentHex;
 
   return (
     <div
@@ -39,7 +57,7 @@ export function ScoreGauge({ score, maxScore, displayLabel, grade, accentHex = '
           cy={SIZE / 2}
           r={RADIUS}
           fill="none"
-          stroke={accentHex}
+          stroke={strokeColor}
           strokeWidth={STROKE}
           strokeLinecap="round"
           strokeDasharray={CIRCUMFERENCE}
@@ -48,7 +66,7 @@ export function ScoreGauge({ score, maxScore, displayLabel, grade, accentHex = '
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center px-2 text-center leading-tight">
         <span className={`${label.length > 7 ? 'text-[11px]' : 'text-xs'} font-bold text-white`}>{label}</span>
-        {showSubGrade && (
+        {shouldRenderSub && (
           <span className="text-[10px] font-medium text-gray-300 truncate max-w-[54px]">{grade}</span>
         )}
       </div>

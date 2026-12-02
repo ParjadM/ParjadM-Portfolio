@@ -62,7 +62,7 @@ describe('TrustPage and trustAssessments dataset', () => {
     expect(screen.getByRole('heading', { name: '1. Executive Overview' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '2. Privacy & Data Protection' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '3. Cybersecurity Controls' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '4. Software Engineering & QA Excellence' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '4. Engineering & Automated Testing' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '5. Performance & Accessibility' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '6. Continuous Improvement History' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '7. Evidence, Methodology & Exceptions' })).toBeInTheDocument();
@@ -74,6 +74,7 @@ describe('TrustPage and trustAssessments dataset', () => {
     expect(screen.getByTestId('assessment-card-noru')).toHaveTextContent(/Provisional/i);
     expect(screen.getByTestId('assessment-card-noru')).toHaveTextContent(/Historical/i);
     expect(screen.getByTestId('assessment-card-dependency-audit')).toHaveTextContent(/Verified Locally/i);
+    expect(screen.getByTestId('assessment-card-axe-core')).toHaveTextContent(/Verified Live/i);
 
     fireEvent.click(screen.getByRole('button', { name: 'Verified Live' }));
     expect(screen.getByTestId('assessment-card-blacklight')).toBeInTheDocument();
@@ -87,6 +88,6 @@ describe('TrustPage and trustAssessments dataset', () => {
     renderTrust('/fr/trust');
     expect(screen.getByRole('heading', { level: 1, name: 'Centre de confiance' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '1. Aperçu exécutif' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '4. Excellence en ingénierie logicielle et QA' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '4. Ingénierie et tests automatisés' })).toBeInTheDocument();
   });
 });

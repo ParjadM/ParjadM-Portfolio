@@ -26,15 +26,33 @@ function formatDate(iso, locale) {
   }
 }
 
+const DATE_LABELS = {
+  verified: { en: 'Verified live:', fr: 'Vérifié en ligne :' },
+  local_post_fix: { en: 'Verified locally:', fr: 'Vérifié localement :' },
+  manual_verification_required: { en: 'Last attempted:', fr: 'Dernière tentative :' },
+  inconclusive: { en: 'Attempted:', fr: 'Tentative :' },
+  historical: { en: 'Recorded:', fr: 'Enregistré :' },
+  provisional: { en: 'Recorded:', fr: 'Enregistré :' },
+};
+
+function pickLocalized(value, locale) {
+  if (!value || typeof value !== 'object') return value;
+  return value[locale] || value.en;
+}
+
 /** Enterprise assessment card showing verified score, findings, scope, and expandable evidence. */
 export function AssessmentCard({ item, locale = 'en', accentHex = 'var(--contrast-accent)' }) {
   const categoryName = CATEGORY_LABELS[item.category]?.[locale] || item.category;
-  const displayLabel = item.metricDisplay?.[locale] || null;
+  const displayLabel = pickLocalized(item.metricDisplay, locale) || null;
+  const gradeLabel = pickLocalized(item.grade, locale) || null;
   const highlights = item.highlights?.[locale] || item.highlights?.en || [];
   const scope = item.assessmentScope?.[locale] || item.assessmentScope?.en;
   const limitations = item.knownLimitations?.[locale] || item.knownLimitations?.en;
+  const commitText = pickLocalized(item.productionCommit, locale);
   const detailsLabel = locale === 'fr' ? 'Détails techniques et historique' : 'Technical details & history';
   const viewReportLabel = locale === 'fr' ? 'Rapport externe' : 'External report';
+  const dateLabel = DATE_LABELS[item.verificationStatus]?.[locale] || DATE_LABELS.verified[locale];
+  const isIncomplete = item.verificationStatus === 'manual_verification_required' || item.verificationStatus === 'inconclusive';
 
   return (
     <article
@@ -61,8 +79,9 @@ export function AssessmentCard({ item, locale = 'en', accentHex = 'var(--contras
             score={item.score}
             maxScore={item.maxScore}
             displayLabel={displayLabel}
-            grade={item.grade}
+            grade={gradeLabel}
             accentHex={accentHex}
+            muted={isIncomplete}
           />
         </div>
 
@@ -79,7 +98,7 @@ export function AssessmentCard({ item, locale = 'en', accentHex = 'var(--contras
       <div className="mt-5 border-t border-white/10 pt-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400">
           <span>
-            <strong className="text-gray-300">{locale === 'fr' ? 'Vérifié :' : 'Verified:'}</strong>{' '}
+            <strong className="text-gray-300">{dateLabel}</strong>{' '}
             <time dateTime={item.assessmentDate}>{formatDate(item.assessmentDate, locale)}</time>
           </span>
           {item.evidenceLink && (
@@ -105,8 +124,8 @@ export function AssessmentCard({ item, locale = 'en', accentHex = 'var(--contras
             <p>
               <strong className="text-white">{locale === 'fr' ? 'Cible :' : 'Target:'}</strong>{' '}
               <code>{item.testedUrl}</code> ·{' '}
-              <strong className="text-white">{locale === 'fr' ? 'Version :' : 'Build:'}</strong>{' '}
-              <code>{item.productionCommit}</code>
+              <strong className="text-white">{locale === 'fr' ? 'Version :' : 'Commit:'}</strong>{' '}
+              <code>{commitText}</code>
             </p>
             {scope && (
               <p>
@@ -125,8 +144,8 @@ export function AssessmentCard({ item, locale = 'en', accentHex = 'var(--contras
                 </p>
                 {item.historicalResults.map((hist) => (
                   <p key={`${item.id}-${hist.date}`}>
-                    <strong>{hist.label?.[locale] || hist.label?.en}</strong> ({hist.grade} · {hist.score}):{' '}
-                    {hist.summary?.[locale] || hist.summary?.en}
+                    <strong>{pickLocalized(hist.label, locale)}</strong> ({pickLocalized(hist.grade, locale)} ·{' '}
+                    {pickLocalized(hist.score, locale)}): {pickLocalized(hist.summary, locale)}
                   </p>
                 ))}
               </div>

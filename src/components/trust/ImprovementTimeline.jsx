@@ -25,7 +25,7 @@ export function ImprovementTimeline({ milestones = [], locale = 'en', accentHex 
           >
             <div className="flex flex-wrap items-center gap-2.5 text-xs">
               <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-semibold text-white">
-                {item.stage}
+                {typeof item.stage === 'object' ? item.stage?.[locale] || item.stage?.en : item.stage}
               </span>
               <time dateTime={item.date} className="font-medium text-gray-300">
                 {item.date}

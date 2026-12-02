@@ -9,7 +9,7 @@ export function ScoreBar({ label, value, max = 100, suffix = '', displayValue, a
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-3 text-sm">
         <span className="font-medium text-gray-200">{label}</span>
-        <span className="font-semibold tabular-nums text-white">{textValue}</span>
+        <span className="font-semibold tabular-nums whitespace-nowrap shrink-0 text-white">{textValue}</span>
       </div>
       <div
         role="progressbar"

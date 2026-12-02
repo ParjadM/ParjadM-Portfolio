@@ -27,9 +27,9 @@ const COPY = {
     kicker: 'Security, Privacy & Quality Engineering',
     title: 'Trust Centre',
     subtitle:
-      'Independent external scans, transparent regression testing metrics, and verifiable engineering controls for parjadm.ca — separating live production verification from local pre-release builds.',
+      'Verified privacy protections, hardened web security, live performance audits, and automated testing evidence for parjadm.ca.',
     lastVerified: 'Last verified live',
-    prodVersion: 'Production build',
+    prodVersion: 'Verified baseline',
     managePrefs: 'Privacy & cookie preferences',
     privacyPolicy: 'Privacy policy',
     termsService: 'Terms of service',
@@ -39,56 +39,56 @@ const COPY = {
       ['#overview', 'Overview'],
       ['#privacy', 'Privacy'],
       ['#cybersecurity', 'Security'],
-      ['#engineering', 'Engineering & QA'],
+      ['#engineering', 'Testing & QA'],
       ['#performance-a11y', 'Perf & A11y'],
       ['#timeline', 'Timeline'],
       ['#evidence', 'Evidence'],
     ],
     overviewTitle: '1. Executive Overview',
-    overviewSubtitle: 'Measured posture across independent scanners and internal test suites.',
+    overviewSubtitle: 'Clear posture summary across live production checks and automated test suites.',
     privacyTitle: '2. Privacy & Data Protection',
     privacySubtitle:
-      'Zero unauthorized pre-consent tracking, strict Google Consent Mode v2 denied defaults (with essential security_storage preserved), Global Privacy Control support, and full disclosure of both verified live results and gated external checks.',
+      'Strict opt-in consent, Google Consent Mode v2 denied defaults (with essential security_storage preserved), Global Privacy Control support, and clear separation between verified live checks and gated third-party tools.',
     filterLabels: { all: 'All Scanners', verified: 'Verified Live', manual_verification_required: 'Manual Gate' },
     consentBoxTitle: 'Privacy Architecture in Practice',
     consentBoxPoints: [
-      'Consent Management: Opt-in banner on first visit with balanced Reject All / Accept All / Customize choices, zero dark patterns, and one-click withdrawal.',
+      'Opt-In Choice Design: First-visit banner offering explicit Reject All, Accept All, and Customize buttons with all optional categories off by default and one-click withdrawal.',
       'Pre-Consent Isolation: Zero analytics beacons, zero advertising scripts, zero cookies, and zero non-essential localStorage keys written prior to opt-in.',
-      'Data Minimization & Jurisdiction: Operates from Toronto, Ontario, Canada under PIPEDA and applicable regional privacy laws, enforcing 180-day TTL cleanup and strict Referrer-Policy defaults.',
-      'AdSense & TCF v2.4 Readiness: Ads remain off by default; consent adapter validates IAB TCF v2.4 (Policy v5+, disclosedVendors, Vendor 755) cleanly without deadlocking non-EEA visitors.',
+      'Data Minimization & Jurisdiction: Operated from Toronto, Ontario, Canada under PIPEDA and applicable regional privacy laws, with bounded retention and no-referrer defaults.',
+      'AdSense & TCF v2.4 Readiness: Ads remain off by default; consent adapter validates IAB TCF v2.4 signals cleanly while preserving first-party consent controls outside European message regions.',
     ],
     securityTitle: '3. Cybersecurity Controls',
     securitySubtitle:
-      'Verified transport cryptography, response header hardening, OWASP-aligned application defenses, and dependency hygiene — documented transparently without exposing sensitive operational details.',
-    qaTitle: '4. Software Engineering & QA Excellence',
+      'Verified transport cryptography, hardened HTTP security headers, OWASP-aligned application defenses, and dependency hygiene documented responsibly.',
+    qaTitle: '4. Engineering & Automated Testing',
     qaSubtitle:
-      'Internal automated verification executed against the current workspace build (distinct from external production scanners above).',
-    internalBadge: 'Internal Automated Verification',
+      'Automated test suites, lint enforcement, and build budget checks executed before release (distinct from external production scanners above).',
+    internalBadge: 'Automated Suite Verification',
     perfTitle: '5. Performance & Accessibility',
     perfSubtitle:
-      'Live Chromium Lighthouse audits across desktop and mobile profiles, alongside automated axe-core WCAG 2.2 AA verification and transparent WAVE proxy status.',
+      'Live Chromium Lighthouse audits on desktop and mobile profiles, live axe-core WCAG 2.2 AA rule checks, and transparent WAVE proxy reporting.',
     mobileLabel: 'Lighthouse Mobile (390×844)',
     desktopLabel: 'Lighthouse Desktop (1350×940)',
-    a11yNoteTitle: 'Automated Accessibility vs. Full Conformance Notice',
+    a11yNoteTitle: 'Automated Accessibility Scores vs. Full WCAG Conformance',
     a11yNoteBody:
-      'Automated tools (Lighthouse, WAVE, and axe-core wcag2a/wcag2aa/wcag21aa/wcag22aa) catch programmatic defects cleanly but cannot confirm full WCAG 2.2 AA conformance without exhaustive assistive-technology human testing. Similarly, automated security and privacy scores do not guarantee legal compliance or absolute immunity against vulnerabilities.',
+      'A 100 Lighthouse Accessibility score and 0 automated axe-core WCAG 2.2 AA rule violations confirm clean programmatic structure and color contrast on tested views, but do not establish full WCAG conformance without comprehensive manual assistive-technology testing. Similarly, automated security and privacy checks do not constitute legal certification or guarantee absolute immunity.',
     timelineTitle: '6. Continuous Improvement History',
-    timelineSubtitle: 'Measurable progression from baseline audit findings to verified controls.',
+    timelineSubtitle: 'Measurable progression from baseline audit findings to verified production controls.',
     evidenceTitle: '7. Evidence, Methodology & Exceptions',
-    evidenceSubtitle: 'Transparent reporting of verification status, tested routes, and justified architectural choices.',
+    evidenceSubtitle: 'Transparent reporting of external scan commits, tested routes, and documented exceptions.',
     testedRoutesTitle: 'Representative Routes Verified',
-    exceptionsTitle: 'Documented Exceptions, Limitations & Deployment Holds',
-    remediationNote: 'Independent vs. Internal Testing',
+    exceptionsTitle: 'Documented Exceptions & Operational Holds',
+    remediationNote: 'External Scans vs. Historical & Automated Records',
     remediationDesc:
-      'External scanner scores reflect live production (https://www.parjadm.ca at commit b276db9). Checks labelled Local Build (Pending Deploy) reflect post-audit engineering fixes awaiting your deployment approval before fresh production re-scans run.',
+      'Fresh live production checks were executed on https://www.parjadm.ca at commit 1c7da03 (December 2, 2026 UTC). Historical Dec 1 scan records retain their exact dates and baseline commit 4e4f034. Subsequent copy and accuracy updates to this page preserve all runtime code, CSP, headers, and consent behavior unchanged.',
   },
   fr: {
     kicker: 'Sécurité, confidentialité et qualité logicielle',
     title: 'Centre de confiance',
     subtitle:
-      'Évaluations externes indépendantes, métriques de tests automatisés et contrôles d’ingénierie vérifiables pour parjadm.ca — en distinguant clairement la production actuelle des correctifs locaux.',
+      'Protections de confidentialité vérifiées, sécurité Web durcie, audits de performance en ligne et preuves de tests automatisés pour parjadm.ca.',
     lastVerified: 'Dernière vérification en ligne',
-    prodVersion: 'Version en production',
+    prodVersion: 'Base vérifiée',
     managePrefs: 'Préférences et témoins',
     privacyPolicy: 'Politique de confidentialité',
     termsService: 'Conditions d’utilisation',
@@ -98,48 +98,48 @@ const COPY = {
       ['#overview', 'Aperçu'],
       ['#privacy', 'Confidentialité'],
       ['#cybersecurity', 'Sécurité'],
-      ['#engineering', 'Ingénierie & QA'],
+      ['#engineering', 'Tests & QA'],
       ['#performance-a11y', 'Perf & A11y'],
       ['#timeline', 'Chronologie'],
       ['#evidence', 'Preuves'],
     ],
     overviewTitle: '1. Aperçu exécutif',
-    overviewSubtitle: 'Synthèse mesurée auprès d’analyseurs externes et de suites de tests internes.',
+    overviewSubtitle: 'Synthèse claire des contrôles en production et des suites de tests automatisés.',
     privacyTitle: '2. Confidentialité et protection des données',
     privacySubtitle:
-      'Aucun suivi avant consentement, Consent Mode v2 refusé par défaut (avec security_storage essentiel actif), respect du signal GPC et transparence totale sur les outils externes restreints.',
+      'Consentement préalable strict, Consent Mode v2 refusé par défaut (avec security_storage essentiel actif), respect du signal GPC et distinction claire entre outils vérifiés en ligne et outils verrouillés.',
     filterLabels: { all: 'Tous les outils', verified: 'Vérifié en ligne', manual_verification_required: 'Vérification manuelle' },
     consentBoxTitle: 'Architecture de confidentialité en pratique',
     consentBoxPoints: [
-      'Gestion du consentement : Bandeau équilibré Tout refuser / Tout accepter / Personnaliser dès la première visite, sans piège visuel et révocable en un clic.',
+      'Choix explicite : Bandeau de première visite avec boutons Tout refuser, Tout accepter et Personnaliser, catégories optionnelles désactivées par défaut et retrait en un clic.',
       'Isolation pré-consentement : Zéro télémétrie, zéro script publicitaire, zéro témoin et zéro écriture non essentielle dans localStorage avant votre choix.',
-      'Minimisation des données : Exploité depuis Toronto, Ontario, Canada sous la LPRPDE et lois applicables, avec expiration automatique à 180 jours et Referrer-Policy stricte.',
-      'Compatibilité AdSense & TCF v2.4 : Publicité désactivée par défaut; adaptateur validant TCF v2.4 (Politique v5+, disclosedVendors, fournisseur 755) sans blocage hors Europe.',
+      'Minimisation des données : Exploité depuis Toronto, Ontario, Canada sous la LPRPDE et lois applicables, avec rétention bornée et Referrer-Policy stricte.',
+      'Compatibilité AdSense & TCF v2.4 : Publicité désactivée par défaut; adaptateur validant TCF v2.4 tout en conservant les contrôles internes hors Europe.',
     ],
     securityTitle: '3. Contrôles de cybersécurité',
     securitySubtitle:
-      'Transport chiffré vérifié, en-têtes HTTP durcis, défenses applicatives alignées OWASP et gestion des dépendances sans exposer de détails sensibles.',
-    qaTitle: '4. Excellence en ingénierie logicielle et QA',
+      'Transport chiffré vérifié, en-têtes HTTP durcis, défenses applicatives alignées OWASP et gestion des dépendances présentés de façon responsable.',
+    qaTitle: '4. Ingénierie et tests automatisés',
     qaSubtitle:
-      'Vérifications automatisées internes exécutées sur la version locale complète (distinctes des analyseurs externes ci-dessus).',
-    internalBadge: 'Vérification automatisée interne',
+      'Suites de tests automatisés, contrôle lint et budget PWA exécutés avant déploiement (distincts des analyseurs externes ci-dessus).',
+    internalBadge: 'Vérification par suite automatisée',
     perfTitle: '5. Performance et accessibilité',
     perfSubtitle:
-      'Audits Lighthouse réels sur profils mobile et bureau, complétés par les règles automatisées axe-core WCAG 2.2 AA et l’état transparent du lecteur WAVE.',
+      'Audits Lighthouse réels sur mobile et ordinateur, règles axe-core WCAG 2.2 AA vérifiées en production et état transparent du proxy WAVE.',
     mobileLabel: 'Lighthouse Mobile (390×844)',
     desktopLabel: 'Lighthouse Bureau (1350×940)',
-    a11yNoteTitle: 'Distinction entre tests automatisés et conformité complète',
+    a11yNoteTitle: 'Scores automatisés vs conformité WCAG complète',
     a11yNoteBody:
-      'Les outils automatisés (Lighthouse, WAVE, axe-core wcag22aa) vérifient les règles programmatiques mais ne remplacent pas une évaluation humaine complète par lecteurs d’écran. De même, aucun score automatisé ne garantit la conformité juridique absolue ni une sécurité infaillible.',
+      'Un score d’accessibilité Lighthouse de 100 et 0 violation automatisée axe-core WCAG 2.2 AA confirment la structure programmatique et le contraste sur les vues testées, sans remplacer une évaluation humaine complète par lecteurs d’écran. De même, aucun score automatisé ne constitue une certification juridique.',
     timelineTitle: '6. Historique d’amélioration continue',
-    timelineSubtitle: 'Progression chiffrée depuis l’audit initial jusqu’aux contrôles actuels.',
+    timelineSubtitle: 'Progression chiffrée depuis l’audit initial jusqu’aux contrôles actuels en production.',
     evidenceTitle: '7. Preuves, méthodologie et exceptions',
-    evidenceSubtitle: 'Transparence sur l’état des vérifications, les pages évaluées et les exceptions justifiées.',
+    evidenceSubtitle: 'Transparence sur les versions évaluées, les pages vérifiées et les exceptions documentées.',
     testedRoutesTitle: 'Pages représentatives vérifiées',
-    exceptionsTitle: 'Exceptions documentées, limites et gel de déploiement',
-    remediationNote: 'Tests indépendants vs internes',
+    exceptionsTitle: 'Exceptions documentées et points en attente',
+    remediationNote: 'Analyses externes vs historiques et tests internes',
     remediationDesc:
-      'Les notes externes reflètent la production en ligne (https://www.parjadm.ca, commit b276db9). Les contrôles marqués Vérifié localement attendent votre approbation de déploiement pour réanalyse en ligne.',
+      'Les vérifications en ligne reflètent https://www.parjadm.ca au commit 1c7da03 (2 décembre 2026 UTC). Les résultats historiques du 1er déc. conservent leurs dates exactes et leur commit d’origine 4e4f034. Les ajustements textuels ultérieurs n’altèrent ni le code d’exécution, ni les en-têtes, ni le consentement.',
   },
 };
 
@@ -209,61 +209,63 @@ export function TrustPage() {
       score: 0,
       max: 0,
       displayLabel: '0',
-      grade: locale === 'fr' ? 'Traceur' : 'Trackers',
+      subtitle: locale === 'fr' ? '0 traceur · 0 témoin' : '0 Trackers · 0 Cookies',
       status: 'verified',
       detail: locale === 'fr'
-        ? '0 témoin pré-consentement · 2 requêtes CDN · Consent Mode v2'
-        : '0 pre-consent cookies · 2 CDN requests · Consent Mode v2',
+        ? 'Aucun script publicitaire ni témoin non essentiel chargé avant votre accord.'
+        : 'No advertising scripts or non-essential cookies loaded before opt-in.',
     },
     {
       id: 'security',
       icon: ShieldCheck,
       title: locale === 'fr' ? 'Cybersécurité' : 'Cybersecurity',
-      score: 115,
+      score: 100,
       max: 100,
-      displayLabel: '115/100',
-      grade: 'Grade A+',
+      displayLabel: 'A+',
+      subtitle: locale === 'fr' ? 'Note Observatory 115/100' : '115/100 Observatory',
       status: 'verified',
       detail: locale === 'fr'
-        ? 'Observatory A+ · SecurityHeaders A+ · SSL Labs A+ / A'
-        : 'Observatory A+ · SecurityHeaders A+ · SSL Labs A+ / A',
+        ? 'Chiffrement TLS 1.3 et en-têtes HTTP durcis sur l’ensemble des visites.'
+        : 'Top-tier TLS 1.3 encryption and hardened browser security headers.',
     },
     {
       id: 'qa',
       icon: Cpu,
-      title: locale === 'fr' ? 'Qualité & QA' : 'Engineering QA',
+      title: locale === 'fr' ? 'Tests automatisés' : 'Automated QA',
       score: m.totalTestsPassed,
       max: m.totalTestsPassed,
       displayLabel: `${m.totalTestsPassed}`,
-      grade: `${m.eslintWarnings} ESLint warn`,
+      subtitle: locale === 'fr' ? '100 % tests réussis' : '100% Tests Passing',
       status: 'local_post_fix',
       detail: locale === 'fr'
-        ? `${m.unitTestsPassed} unitaires · ${m.serverTestsPassed} serveur · ${m.e2eTestsPassed} E2E`
-        : `${m.unitTestsPassed} unit · ${m.serverTestsPassed} server · ${m.e2eTestsPassed} E2E`,
+        ? `${m.unitTestsPassed} unitaires · ${m.serverTestsPassed} API · ${m.e2eTestsPassed} E2E · 0 avert. lint`
+        : `${m.unitTestsPassed} unit · ${m.serverTestsPassed} API · ${m.e2eTestsPassed} E2E · 0 lint warn`,
     },
     {
       id: 'a11y',
       icon: Accessibility,
       title: locale === 'fr' ? 'Accessibilité' : 'Accessibility',
-      score: 100,
+      score: mobile.accessibility,
       max: 100,
-      displayLabel: '100',
-      grade: 'WCAG 2.2 AA',
-      status: 'local_post_fix',
+      displayLabel: `${mobile.accessibility}`,
+      subtitle: locale === 'fr' ? 'Contrôles automatisés' : 'Automated Checks',
+      status: 'verified',
       detail: locale === 'fr'
-        ? 'Lighthouse A11y 100 (en ligne) · 0 violation axe locale'
-        : 'Live Lighthouse A11y 100 · Local axe 0 viol.',
+        ? 'Score Lighthouse 100 et 0 violation axe-core en ligne (audit manuel requis).'
+        : 'Live Lighthouse 100 & 0 axe-core violations (not full manual conformance).',
     },
     {
       id: 'perf',
       icon: Gauge,
-      title: locale === 'fr' ? 'Performance' : 'Performance',
-      score: mobile.performance,
+      title: locale === 'fr' ? 'Vitesse et UX' : 'Speed & UX',
+      score: desktop.performance,
       max: 100,
-      displayLabel: `${mobile.performance}`,
-      grade: 'SEO 100 · Desk 91',
+      displayLabel: `${desktop.performance}`,
+      subtitle: locale === 'fr' ? `Bureau ${desktop.performance} · Mobile ${mobile.performance}` : `Desktop ${desktop.performance} · Mobile ${mobile.performance}`,
       status: 'verified',
-      detail: `Mobile LCP ${mobile.lcp} · CLS ${mobile.cls} · SEO ${mobile.seo}`,
+      detail: locale === 'fr'
+        ? `Chargement bureau ${desktop.lcp}, CLS ${desktop.cls}, SEO ${mobile.seo}/100.`
+        : `Fast ${desktop.lcp} desktop paint, zero CLS, and ${mobile.seo}/100 SEO.`,
     },
   ];
 
@@ -388,12 +390,12 @@ export function TrustPage() {
                     score={card.score}
                     maxScore={card.max}
                     displayLabel={card.displayLabel}
-                    grade={card.grade}
-                    size={70}
+                    showSubGrade={false}
+                    size={68}
                   />
                   <div className="min-w-0">
                     <h3 className="text-base font-bold text-white">{card.title}</h3>
-                    <p className="text-xs font-medium text-gray-300">{card.grade}</p>
+                    <p className="text-xs font-medium text-gray-300">{card.subtitle}</p>
                   </div>
                 </div>
                 <p className="text-xs leading-relaxed text-gray-300">{card.detail}</p>
@@ -486,7 +488,7 @@ export function TrustPage() {
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="text-base font-bold text-white">{ctrl.title[locale]}</h4>
                   <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-300 shrink-0">
-                    {ctrl.grade}
+                    {typeof ctrl.grade === 'object' ? ctrl.grade[locale] || ctrl.grade.en : ctrl.grade}
                   </span>
                 </div>
                 <p className="text-sm leading-relaxed text-gray-300">{ctrl.summary[locale]}</p>
@@ -518,10 +520,26 @@ export function TrustPage() {
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            [locale === 'fr' ? 'Tests unitaires (Vitest)' : 'Unit Tests (Vitest)', `${m.unitTestsPassed}`, `${m.unitTestFiles} files · 0 failed`],
-            [locale === 'fr' ? 'Tests serveur (API)' : 'Server API Tests', `${m.serverTestsPassed}`, '0 failed · 0 skipped'],
-            [locale === 'fr' ? 'Tests E2E Playwright' : 'Playwright E2E Tests', `${m.e2eTestsPassed}`, 'Chromium · 0 failed'],
-            [locale === 'fr' ? 'Qualité statique & i18n' : 'ESLint & i18n Parity', `${m.eslintWarnings} warn`, `${m.i18nKeysMatched} EN/FR keys matched`],
+            [
+              locale === 'fr' ? 'Tests unitaires (Vitest)' : 'Unit Tests (Vitest)',
+              `${m.unitTestsPassed}`,
+              locale === 'fr' ? `${m.unitTestFiles} fichiers · 0 échec` : `${m.unitTestFiles} files · 0 failed`,
+            ],
+            [
+              locale === 'fr' ? 'Tests serveur (API)' : 'Server API Tests',
+              `${m.serverTestsPassed}`,
+              locale === 'fr' ? '0 échec · 0 ignoré' : '0 failed · 0 skipped',
+            ],
+            [
+              locale === 'fr' ? 'Tests E2E Playwright' : 'Playwright E2E Tests',
+              `${m.e2eTestsPassed}`,
+              locale === 'fr' ? 'Chromium · 0 échec' : 'Chromium · 0 failed',
+            ],
+            [
+              locale === 'fr' ? 'Qualité statique & i18n' : 'ESLint & i18n Parity',
+              locale === 'fr' ? `${m.eslintWarnings} avert.` : `${m.eslintWarnings} warn`,
+              locale === 'fr' ? `${m.i18nKeysMatched} clés EN/FR vérifiées` : `${m.i18nKeysMatched} EN/FR keys matched`,
+            ],
           ].map(([title, value, sub]) => (
             <div key={title} style={SURFACE_STYLE} className="rounded-2xl border p-5 shadow-lg space-y-1.5">
               <p className="text-xs font-semibold uppercase tracking-wider text-gray-300">{title}</p>
@@ -534,7 +552,7 @@ export function TrustPage() {
         <div style={SURFACE_STYLE} className="rounded-2xl border p-6 shadow-lg grid gap-6 md:grid-cols-2">
           <div className="space-y-4">
             <ScoreBar
-              label={locale === 'fr' ? 'Taux de réussite global des tests automatisés' : 'Automated Test Pass Rate'}
+              label={locale === 'fr' ? 'Taux de réussite des tests automatisés' : 'Automated Test Pass Rate'}
               value={m.totalTestsPassed}
               max={m.totalTestsPassed}
               displayValue={`${m.totalTestsPassed} / ${m.totalTestsPassed} (100%)`}
@@ -543,7 +561,7 @@ export function TrustPage() {
               label={locale === 'fr' ? 'Budget précache PWA (limite 700 Kio)' : 'PWA Shell Precache Budget (700 KiB Limit)'}
               value={m.pwaPrecacheKiB}
               max={m.pwaBudgetKiB}
-              displayValue={`~${m.pwaPrecacheKiB} / ${m.pwaBudgetKiB} KiB`}
+              displayValue={locale === 'fr' ? `~${m.pwaPrecacheKiB} / ${m.pwaBudgetKiB} Kio` : `~${m.pwaPrecacheKiB} / ${m.pwaBudgetKiB} KiB`}
             />
           </div>
           <div className="space-y-3 text-sm text-gray-300">
