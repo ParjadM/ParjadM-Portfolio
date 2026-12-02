@@ -1,4 +1,8 @@
-import { installAdvertisingConsentProvider } from './advertisingConsent.js';
+import {
+  detectExternalGoogleCmp,
+  installAdvertisingConsentProvider,
+  installGooglePrivacyMessagingProvider,
+} from './advertisingConsent.js';
 
 export const CONSENT_STORAGE_KEY = 'parjadm_consent';
 export const CONSENT_VERSION = 1;
@@ -26,11 +30,23 @@ export const MARKETING_STORAGE_KEYS = Object.freeze([
 
 export const MARKETING_STORAGE_PREFIXES = Object.freeze(['google_experiment_mod']);
 
+export function isExternalAdvertisingCmpActive(
+  env = import.meta.env,
+  win = typeof window !== 'undefined' ? window : undefined,
+  regionState = externalCmpRegionState,
+) {
+  if (env?.VITE_ADSENSE_ENABLED !== 'true') return false;
+  if (regionState === 'non_applicable' || regionState === 'unavailable') return false;
+  if (regionState === 'eea_active' || regionState === 'pending') return true;
+  return env?.VITE_ADSENSE_CMP_MODE === 'google-privacy-messaging' || detectExternalGoogleCmp(win);
+}
+
 const SERVER_SNAPSHOT = Object.freeze({
   decided: false,
   updatedAt: null,
   method: null,
   gpcActive: false,
+  externalCmpActive: false,
   categories: DEFAULT_CATEGORIES,
   bannerOpen: false,
   preferencesOpen: false,
@@ -41,10 +57,12 @@ const listeners = new Set();
 let initialized = false;
 let preferencesOpen = false;
 let bannerDismissedInMemory = false;
+let externalCmpRegionState = null;
 let lastRawJson;
 let lastGpc;
 let lastPreferencesOpen;
 let lastBannerDismissed;
+let lastExternalCmpActive;
 let cachedSnapshot = null;
 
 export function isGpcEnabled() {
@@ -96,12 +114,14 @@ export function getConsentState() {
   if (typeof window === 'undefined') return SERVER_SNAPSHOT;
   const raw = readRawStoredConsent();
   const gpcActive = isGpcEnabled();
+  const externalCmpActive = isExternalAdvertisingCmpActive();
   if (
     cachedSnapshot &&
     raw === lastRawJson &&
     gpcActive === lastGpc &&
     preferencesOpen === lastPreferencesOpen &&
-    bannerDismissedInMemory === lastBannerDismissed
+    bannerDismissedInMemory === lastBannerDismissed &&
+    externalCmpActive === lastExternalCmpActive
   ) {
     return cachedSnapshot;
   }
@@ -109,18 +129,20 @@ export function getConsentState() {
   const parsed = readStoredConsent();
   const decided = Boolean(parsed);
   const categories = parsed ? parsed.categories : DEFAULT_CATEGORIES;
-  const bannerOpen = !decided && !bannerDismissedInMemory && !preferencesOpen;
+  const bannerOpen = !decided && !bannerDismissedInMemory && !preferencesOpen && !externalCmpActive;
 
   lastRawJson = raw;
   lastGpc = gpcActive;
   lastPreferencesOpen = preferencesOpen;
   lastBannerDismissed = bannerDismissedInMemory;
+  lastExternalCmpActive = externalCmpActive;
 
   cachedSnapshot = Object.freeze({
     decided,
     updatedAt: parsed?.updatedAt ?? null,
     method: parsed?.method ?? null,
     gpcActive,
+    externalCmpActive,
     categories,
     bannerOpen,
     preferencesOpen,
@@ -165,6 +187,7 @@ function syncExtendedConsentMode(categories) {
       analytics_storage: categories.analytics ? 'granted' : 'denied',
       functionality_storage: categories.preferences ? 'granted' : 'denied',
       personalization_storage: categories.preferences ? 'granted' : 'denied',
+      security_storage: 'granted',
     });
     window.gtag('set', 'ads_data_redaction', !categories.marketing);
   }
@@ -294,11 +317,26 @@ export function installConsentRuntime() {
   purgeDisabledStorage(state.categories);
   syncExtendedConsentMode(state.categories);
 
-  installAdvertisingConsentProvider({
-    canRequestAds: () => hasConsent('marketing'),
-    subscribe: (listener) => subscribeConsent(listener),
-    openChoices: () => openPreferences(),
-  });
+  if (isExternalAdvertisingCmpActive()) {
+    installGooglePrivacyMessagingProvider({
+      fallbackCanRequestAds: () => hasConsent('marketing'),
+      onFallbackSubscribe: (listener) => subscribeConsent(listener),
+      onFallbackOpenChoices: () => openPreferences(),
+      onRegionStateChange: (nextRegion) => {
+        if (externalCmpRegionState !== nextRegion) {
+          externalCmpRegionState = nextRegion;
+          notify();
+        }
+      },
+    });
+  } else {
+    externalCmpRegionState = null;
+    installAdvertisingConsentProvider({
+      canRequestAds: () => hasConsent('marketing'),
+      subscribe: (listener) => subscribeConsent(listener),
+      openChoices: () => openPreferences(),
+    });
+  }
 
   if (initialized) return () => {};
   initialized = true;
@@ -322,10 +360,12 @@ export function __resetConsentForTests() {
   initialized = false;
   preferencesOpen = false;
   bannerDismissedInMemory = false;
+  externalCmpRegionState = null;
   lastRawJson = undefined;
   lastGpc = undefined;
   lastPreferencesOpen = undefined;
   lastBannerDismissed = undefined;
+  lastExternalCmpActive = undefined;
   cachedSnapshot = null;
   listeners.clear();
   installAdvertisingConsentProvider(null);

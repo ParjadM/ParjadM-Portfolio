@@ -32,19 +32,24 @@ test.describe('Privacy & Consent Enforcement', () => {
       }
     });
 
-    for (const route of ['/', '/fr', '/privacy', '/stats', '/guides/browser-labs', '/os']) {
+    for (const route of ['/', '/fr', '/privacy', '/fr/privacy', '/terms', '/fr/terms', '/stats', '/guides/browser-labs', '/os']) {
       await page.goto(route);
       await page.waitForTimeout(300);
 
-      const snapshot = await page.evaluate(() => ({
+      const isFrench = route === '/fr' || route.startsWith('/fr/');
+      const snapshot = await page.evaluate((expectedTermsHref) => ({
         localStorageKeys: Object.keys(window.localStorage),
         sessionStorageKeys: Object.keys(window.sessionStorage),
         documentCookie: document.cookie,
-      }));
+        hasTermsFooterLink: Boolean(document.querySelector(`footer a[href="${expectedTermsHref}"]`)),
+      }), isFrench ? '/fr/terms' : '/terms');
 
       expect(snapshot.localStorageKeys, `localStorage on ${route}`).toEqual([]);
       expect(snapshot.sessionStorageKeys, `sessionStorage on ${route}`).toEqual([]);
       expect(snapshot.documentCookie, `cookies on ${route}`).toBe('');
+      if (route !== '/os') {
+        expect(snapshot.hasTermsFooterLink, `footer Terms link on ${route}`).toBe(true);
+      }
       await expect(page.getByTestId('consent-banner')).toBeVisible();
     }
 
@@ -220,5 +225,69 @@ test.describe('Privacy & Consent Enforcement', () => {
 
     expect(result.legacyKey).toBeNull();
     expect(result.externalImagesMissingNoReferrer).toEqual([]);
+  });
+
+  test('verifies bilingual Terms, updated Privacy notices, public privacy logo asset, and full mobile viewport consent flow', async ({ browser, request, baseURL }) => {
+    const logoRes = await request.get(`${baseURL}/privacy-logo.png`);
+    expect(logoRes.ok()).toBeTruthy();
+    expect(logoRes.headers()['content-type'] || '').toContain('image/png');
+    expect((await logoRes.body()).byteLength).toBeLessThan(150 * 1024);
+
+    const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await mobileContext.newPage();
+    try {
+      await page.route('**/api/metrics/visit', (route) => route.fulfill({ status: 204, body: '' }));
+
+      // 1. Mobile first visit -> banner + Terms link in footer + zero overlap with chat launcher or mobile dock
+      await page.goto('/');
+      await expect(page.getByTestId('consent-banner')).toBeVisible();
+      await expect(page.locator('footer a[href="/terms"]')).toBeVisible();
+      const layout = await page.evaluate(() => {
+        const banner = document.querySelector('[data-testid="consent-banner"]')?.getBoundingClientRect();
+        const chatTrigger = document.querySelector('.site-chat-trigger')?.getBoundingClientRect();
+        const mobileDock = document.querySelector('.mobile-dock')?.getBoundingClientRect();
+        const intersects = (a, b) => Boolean(a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top);
+        return {
+          overflowX: document.documentElement.scrollWidth > window.innerWidth,
+          overlapsChat: intersects(banner, chatTrigger),
+          overlapsDock: intersects(banner, mobileDock),
+        };
+      });
+      expect(layout).toEqual({ overflowX: false, overlapsChat: false, overlapsDock: false });
+
+      // 2. Mobile Accept All -> reload keeps returning-visitor decision cleanly hidden
+      await page.getByTestId('consent-accept-all').click();
+      await expect(page.getByTestId('consent-banner')).toBeHidden();
+      await page.reload();
+      await expect(page.getByTestId('consent-banner')).toBeHidden();
+
+      // 3. Navigate to /terms and /fr/terms via clean routes, then /privacy to verify controller/retention disclosures + withdrawal
+      await page.goto('/terms');
+      await expect(page.locator('h1')).toContainText('Terms of service');
+      await expect(page.locator('article')).toContainText('Toronto, Ontario, Canada');
+      await expect(page.locator('article')).toContainText('Province of Ontario');
+      await page.goto('/fr/terms');
+      await expect(page.locator('h1')).toContainText('Conditions d’utilisation');
+      await expect(page.locator('article')).toContainText('Toronto, Ontario, Canada');
+
+      await page.goto('/privacy');
+      const privacyText = await page.locator('article').innerText();
+      expect(privacyText).toContain('Toronto, Ontario, Canada');
+      expect(privacyText).toContain('PIPEDA');
+      expect(privacyText).toContain('security_storage');
+      expect(privacyText).toContain('within 30 days');
+      expect(privacyText).toContain('180-day');
+      await page.getByTestId('privacy-withdraw-consent').click();
+
+      const afterWithdraw = await page.evaluate(() => ({
+        consent: JSON.parse(window.localStorage.getItem('parjadm_consent')),
+        visitorId: window.localStorage.getItem('visitorId'),
+      }));
+      expect(afterWithdraw.consent.method).toBe('withdrawn');
+      expect(afterWithdraw.consent.categories.marketing).toBe(false);
+      expect(afterWithdraw.visitorId).toBeNull();
+    } finally {
+      await mobileContext.close();
+    }
   });
 });

@@ -9,7 +9,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { adsTxt } from '../../scripts/ads-txt.mjs';
 import { EditorialAd } from '../components/EditorialAd.jsx';
 import { getEditorialUnit, isEditorialPlacement } from './advertising.js';
-import { getAdvertisingConsent, installAdvertisingConsentProvider, openAdvertisingChoices, subscribeToAdvertisingConsent } from '../utils/advertisingConsent.js';
+import {
+  getAdvertisingConsent,
+  installAdvertisingConsentProvider,
+  installGooglePrivacyMessagingProvider,
+  openAdvertisingChoices,
+  parseTcfConsentDecision,
+  subscribeToAdvertisingConsent,
+} from '../utils/advertisingConsent.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ADSENSE_SRC = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5089808267007371';
@@ -158,6 +165,7 @@ describe('global AdSense verification and consent integration', () => {
     expect(consentMatch[1]).toContain("analytics_storage:'denied'");
     expect(consentMatch[1]).toContain("functionality_storage:'denied'");
     expect(consentMatch[1]).toContain("personalization_storage:'denied'");
+    expect(consentMatch[1]).toContain("security_storage:'granted'");
     expect(consentMatch[1]).toContain("url_passthrough',false");
     expect(consentMatch[1]).toContain('pauseAdRequests=1');
 
@@ -329,5 +337,122 @@ describe('global AdSense verification and consent integration', () => {
     expect(csp).toContain("style-src 'self' https://giscus.app;");
     expect(csp).toContain("style-src-elem 'self' https://giscus.app;");
     expect(csp).toContain("style-src-attr 'unsafe-inline';");
+  });
+
+  it('evaluates IAB TCF v2.4 signals fail-closed, avoids init deadlocks, and keeps non-EEA controls functional', () => {
+    expect(parseTcfConsentDecision(null)).toBe('blocked');
+    expect(parseTcfConsentDecision({ cmpStatus: 'error', gdprApplies: false })).toBe('blocked');
+    expect(parseTcfConsentDecision({ gdprApplies: true, eventStatus: 'cmpuishown' })).toBe('blocked');
+    expect(parseTcfConsentDecision({ gdprApplies: false })).toBe('granted');
+    expect(parseTcfConsentDecision({
+      gdprApplies: true,
+      eventStatus: 'tcloaded',
+      tcfPolicyVersion: 4,
+      disclosedVendors: { 755: true },
+      purpose: { consents: { 1: true, 2: true, 7: true, 9: true, 10: true } },
+      vendor: { consents: { 755: true } },
+    })).toBe('blocked');
+    expect(parseTcfConsentDecision({
+      gdprApplies: true,
+      eventStatus: 'tcloaded',
+      tcfPolicyVersion: 5,
+      purpose: { consents: { 1: true, 2: true, 7: true, 9: true, 10: true } },
+      vendor: { consents: { 755: true } },
+    })).toBe('blocked');
+    expect(parseTcfConsentDecision({
+      gdprApplies: true,
+      eventStatus: 'tcloaded',
+      tcfPolicyVersion: 5,
+      disclosedVendors: { 755: true },
+      purpose: { consents: { 1: true, 2: true, 7: true } },
+      vendor: { consents: { 755: true } },
+    })).toBe('blocked');
+    expect(parseTcfConsentDecision({
+      gdprApplies: true,
+      eventStatus: 'tcloaded',
+      tcfPolicyVersion: 5,
+      disclosedVendors: { 755: true },
+      purpose: { consents: { 1: true, 7: true, 9: true, 10: true }, legitimateInterests: { 2: true } },
+      publisherRestrictions: { 2: [{ vendorIds: [755], restrictionType: 0 }] },
+      vendor: { consents: { 755: true } },
+    })).toBe('blocked');
+    expect(parseTcfConsentDecision({
+      gdprApplies: true,
+      eventStatus: 'useractioncomplete',
+      tcfPolicyVersion: 5,
+      disclosedVendors: { 755: true },
+      purpose: { consents: { 1: true, 2: true, 7: true }, legitimateInterests: { 9: true, 10: true } },
+      vendor: { consents: { 755: true } },
+    })).toBe('granted');
+
+    const showRevocationMessage = vi.fn();
+    const fallbackOpenChoices = vi.fn();
+    const regionEvents = [];
+    let tcfCallback;
+    let fallbackGranted = false;
+    const mockWin = {
+      __tcfapi: vi.fn((cmd, _ver, cb, _arg) => {
+        if (cmd === 'addEventListener') tcfCallback = cb;
+      }),
+      googlefc: {
+        callbackQueue: { push: (fn) => fn() },
+        showRevocationMessage,
+      },
+    };
+    window.adsbygoogle = [];
+    window.adsbygoogle.pauseAdRequests = 1;
+
+    installGooglePrivacyMessagingProvider({
+      win: mockWin,
+      fallbackCanRequestAds: () => fallbackGranted,
+      onFallbackOpenChoices: fallbackOpenChoices,
+      onRegionStateChange: (state) => regionEvents.push(state),
+    });
+    expect(getAdvertisingConsent()).toBe('blocked');
+    expect(window.adsbygoogle.pauseAdRequests).toBe(1);
+
+    tcfCallback({
+      listenerId: 7,
+      gdprApplies: true,
+      eventStatus: 'tcloaded',
+      tcfPolicyVersion: 5,
+      disclosedVendors: [755],
+      purpose: { consents: { 1: true, 2: true, 7: true, 9: true, 10: true } },
+      vendor: { consents: { 755: true } },
+    }, true);
+    expect(getAdvertisingConsent()).toBe('granted');
+    expect(window.adsbygoogle.pauseAdRequests).toBe(0);
+    expect(regionEvents).toContain('eea_active');
+
+    openAdvertisingChoices();
+    expect(showRevocationMessage).toHaveBeenCalledOnce();
+
+    // Visitor outside European TCF scope keeps first-party consent controls and opt-in gate.
+    tcfCallback({ listenerId: 7, gdprApplies: false, eventStatus: 'tcloaded' }, true);
+    expect(regionEvents).toContain('non_applicable');
+    expect(getAdvertisingConsent()).toBe('blocked');
+    openAdvertisingChoices();
+    expect(fallbackOpenChoices).toHaveBeenCalledOnce();
+
+    installAdvertisingConsentProvider(null);
+    expect(mockWin.__tcfapi).toHaveBeenCalledWith('removeEventListener', 2, expect.any(Function), 7);
+
+    // Hung/missing CMP settles to unavailable after initTimeoutMs without deadlocking initialization.
+    vi.useFakeTimers();
+    try {
+      const stalledRegions = [];
+      installGooglePrivacyMessagingProvider({
+        win: {},
+        fallbackCanRequestAds: () => false,
+        onRegionStateChange: (state) => stalledRegions.push(state),
+        initTimeoutMs: 50,
+      });
+      expect(stalledRegions).toEqual(['pending']);
+      vi.advanceTimersByTime(60);
+      expect(stalledRegions).toEqual(['pending', 'unavailable']);
+    } finally {
+      vi.useRealTimers();
+      installAdvertisingConsentProvider(null);
+    }
   });
 });

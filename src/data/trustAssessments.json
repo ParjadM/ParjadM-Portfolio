@@ -1,0 +1,789 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "siteName": "Parjad Minooei Portfolio",
+    "productionUrl": "https://www.parjadm.ca",
+    "lastVerifiedDate": "2026-12-02T00:34:21Z",
+    "productionCommit": "b276db9",
+    "productionHardeningBaseCommit": "4e4f034",
+    "productionAppAsset": "assets/app-BgweiowV.js",
+    "localPendingDeployment": true,
+    "deploymentNote": {
+      "en": "Live production metrics below were freshly measured on https://www.parjadm.ca (commit b276db9). Post-audit local updates (including this Trust Centre, /terms, WCAG 2.2 AA fixes, TCF v2.4 upgrades, and mobile banner alignment) are verified locally and marked Pending Deployment until release approval.",
+      "fr": "Les mesures de production ci-dessous ont été vérifiées sur https://www.parjadm.ca (commit b276db9). Les améliorations locales récentes (ce Centre de confiance, /fr/terms, correctifs WCAG 2.2 AA, compatibilité TCF v2.4 et alignement mobile) sont validées localement et marquées En attente de déploiement."
+    }
+  },
+  "assessments": [
+    {
+      "id": "blacklight",
+      "provider": "Blacklight (The Markup)",
+      "category": "privacy",
+      "score": 0,
+      "maxScore": 0,
+      "metricDisplay": { "en": "0", "fr": "0" },
+      "grade": "Trackers",
+      "assessmentDate": "2026-12-02T00:32:00Z",
+      "testedUrl": "https://www.parjadm.ca/",
+      "productionCommit": "b276db9",
+      "evidenceLink": "https://themarkup.org/blacklight?url=parjadm.ca&force=true&device=mobile&location=us-oh",
+      "assessmentScope": {
+        "en": "Fresh live scan (force=true) checking ad trackers, third-party cookies, canvas fingerprinting, session recording, keylogging, and social pixels.",
+        "fr": "Analyse en direct (force=true) des traceurs publicitaires, témoins tiers, empreintes canvas, enregistrements de session, frappe clavier et pixels sociaux."
+      },
+      "verificationStatus": "verified",
+      "knownLimitations": {
+        "en": "Inspects homepage arrival and simulated initial browsing before interactive tool usage.",
+        "fr": "Analyse l'arrivée sur la page d'accueil et la navigation initiale avant l'ouverture manuelle des outils interactifs."
+      },
+      "highlights": {
+        "en": [
+          "0 advertising trackers detected",
+          "0 third-party cookies detected",
+          "0 session recording, keylogging, fingerprinting, or social pixels"
+        ],
+        "fr": [
+          "0 traceur publicitaire détecté",
+          "0 témoin tiers détecté",
+          "0 enregistrement de session, frappe clavier, empreinte ou pixel social"
+        ]
+      },
+      "historicalResults": [
+        {
+          "date": "2026-12-01T01:18:00Z",
+          "label": { "en": "Pre-hardening baseline", "fr": "Référence pré-durcissement" },
+          "score": "1 ad tracker",
+          "grade": "Alert",
+          "summary": {
+            "en": "Stale snapshot detected Alphabet's adsbygoogle.js loading in <head> before consent (removed in commit 4e4f034).",
+            "fr": "Capture antérieure détectant adsbygoogle.js d'Alphabet chargé avant consentement (supprimé dans le commit 4e4f034)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "webbkoll",
+      "provider": "Webbkoll (Dataskydd.net)",
+      "category": "privacy",
+      "score": 2,
+      "maxScore": null,
+      "metricDisplay": { "en": "2 CDN", "fr": "2 CDN" },
+      "grade": "0 Cookies",
+      "assessmentDate": "2026-12-02T00:34:21Z",
+      "testedUrl": "http://www.parjadm.ca -> https://www.parjadm.ca/",
+      "productionCommit": "b276db9",
+      "evidenceLink": "https://webbkoll.5july.net/en/results?url=http%3A%2F%2Fwww.parjadm.ca",
+      "assessmentScope": {
+        "en": "Fresh privacy-by-design HTTP/DOM inspection covering HTTPS, cookies, localStorage, Referrer-Policy, CSP, HSTS, and third-party requests.",
+        "fr": "Inspection HTTP/DOM en direct couvrant HTTPS, témoins, localStorage, Referrer-Policy, CSP, HSTS et requêtes tierces."
+      },
+      "verificationStatus": "verified",
+      "knownLimitations": {
+        "en": "Uses default-src 'self' (not 'none'); apex parjadm.ca dashboard 307 redirect omits HSTS includeSubDomains until Vercel domain redirect toggle.",
+        "fr": "Utilise default-src 'self' (au lieu de 'none'); la redirection 307 du domaine nu parjadm.ca omet includeSubDomains avant ajustement du tableau de bord Vercel."
+      },
+      "highlights": {
+        "en": [
+          "0 cookies & localStorage not used pre-consent",
+          "Referrer-Policy: no-referrer (no referrer leakage)",
+          "Third-party requests reduced from 4 to 2 (Cloudinary image CDN only)"
+        ],
+        "fr": [
+          "0 témoin et localStorage inutilisé avant consentement",
+          "Referrer-Policy : no-referrer (aucune fuite de référent)",
+          "Requêtes tierces réduites de 4 à 2 (CDN d'images Cloudinary uniquement)"
+        ]
+      },
+      "historicalResults": [
+        {
+          "date": "2026-11-30T00:00:00Z",
+          "label": { "en": "Initial Webbkoll baseline", "fr": "Référence initiale Webbkoll" },
+          "score": "4 third-party requests",
+          "grade": "Partial",
+          "summary": {
+            "en": "Included pre-consent Google AdSense scripts, localStorage keys, and strict-origin-when-cross-origin.",
+            "fr": "Comprenait des scripts AdSense pré-consentement, des clés localStorage et strict-origin-when-cross-origin."
+          }
+        }
+      ]
+    },
+    {
+      "id": "siteprivacyscore",
+      "provider": "SitePrivacyScore",
+      "category": "privacy",
+      "score": null,
+      "maxScore": null,
+      "metricDisplay": { "en": "Prior 75", "fr": "Préc. 75" },
+      "grade": "Gated",
+      "assessmentDate": "2026-12-02T00:33:00Z",
+      "testedUrl": "https://www.parjadm.ca/",
+      "productionCommit": "b276db9 (gated) · 4e4f034 (prior)",
+      "evidenceLink": null,
+      "assessmentScope": {
+        "en": "Fresh automated rescan on Dec 2 UTC encountered an anti-bot challenge and was halted per policy. Historical baseline (75/100 Grade C) is from Dec 1 on commit 4e4f034 before /terms.",
+        "fr": "La réanalyse en direct le 2 déc. UTC a rencontré une vérification anti-robot et a été arrêtée par règle. La note historique (75/100 C) provient du 1er déc. sur 4e4f034 avant /terms."
+      },
+      "verificationStatus": "manual_verification_required",
+      "secondaryStatuses": ["historical"],
+      "knownLimitations": {
+        "en": "Static heuristic previously misread the denied Consent Mode stub as active Google gtag and pre-hydration SSR state; requires manual human verification past bot check post-deploy.",
+        "fr": "L'heuristique statique interprétait l'amorce Consent Mode refusée comme Google gtag actif; requiert une vérification manuelle après déploiement de /terms."
+      },
+      "highlights": {
+        "en": [
+          "Fresh Dec 2 rescan gated by site bot-check challenge (unbypassed)",
+          "Historical Dec 1 result (4e4f034): 75/100 Grade C · 0 cookies · 0 localStorage",
+          "Previously flagged missing Terms link (now resolved via /terms & /fr/terms)"
+        ],
+        "fr": [
+          "Réanalyse fraîche du 2 déc. bloquée par vérification anti-robot",
+          "Résultat historique du 1er déc. (4e4f034) : 75/100 C · 0 témoin · 0 localStorage",
+          "Lien Conditions d'utilisation désormais ajouté (/terms et /fr/terms)"
+        ]
+      },
+      "historicalResults": [
+        {
+          "date": "2026-12-01T23:56:00Z",
+          "label": { "en": "Historical live pre-/terms baseline (4e4f034)", "fr": "Référence historique avant /terms (4e4f034)" },
+          "score": "75/100",
+          "grade": "C",
+          "summary": {
+            "en": "Flagged missing Terms link (resolved locally) plus false positives on Google Consent Mode stub & pre-hydration banner state.",
+            "fr": "Signalait l'absence de page Conditions d'utilisation (corrigée localement) et des faux positifs sur Consent Mode."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cookiebot",
+      "provider": "Cookiebot (Usercentrics)",
+      "category": "privacy",
+      "score": null,
+      "maxScore": null,
+      "metricDisplay": { "en": "Low Risk", "fr": "Risque bas" },
+      "grade": "Email Gated",
+      "assessmentDate": "2026-12-02T00:34:00Z",
+      "testedUrl": "https://www.parjadm.ca/",
+      "productionCommit": "b276db9",
+      "evidenceLink": "https://www.cookiebot.com/en/compliance-test/?scan_id=111497d3-0f6a-4432-ba41-f632b6931139",
+      "assessmentScope": {
+        "en": "Live compliance submission generated a scan ID on Dec 2, 2026 UTC, with full report delivery gated behind email submission; shown alongside prior verified Low Risk history.",
+        "fr": "Soumission en direct effectuée le 2 déc. 2026 UTC, avec rapport complet verrouillé par courriel; affichée avec l'historique vérifié Risque faible."
+      },
+      "verificationStatus": "manual_verification_required",
+      "secondaryStatuses": ["historical"],
+      "knownLimitations": {
+        "en": "Self-serve web checker requires email entry to view the Dec 2 scan report; Low Risk progression reflects prior verified production state.",
+        "fr": "L'outil public exige une adresse courriel pour consulter le rapport du 2 déc.; le statut Risque faible reflète l'évaluation historique vérifiée."
+      },
+      "highlights": {
+        "en": [
+          "Fresh Dec 2 scan ID generated; full report viewing gated behind email",
+          "Historical progression (pre-b276db9): High Risk → Low Risk",
+          "0 pre-consent non-essential cookies or unclassified trackers verified locally"
+        ],
+        "fr": [
+          "Nouvel ID d'analyse généré le 2 déc.; lecture complète conditionnelle au courriel",
+          "Progression historique (avant b276db9) : Risque élevé → Risque faible",
+          "0 témoin non essentiel ni traceur non classifié vérifié localement"
+        ]
+      },
+      "historicalResults": [
+        {
+          "date": "2026-12-01T00:00:00Z",
+          "label": { "en": "Historical post-hardening verification", "fr": "Vérification historique post-durcissement" },
+          "score": "Low Risk",
+          "grade": "Low Risk",
+          "summary": {
+            "en": "Improved from initial High Risk baseline to Low Risk after implementing ConsentBanner and zero pre-consent storage.",
+            "fr": "Passé de Risque élevé à Risque faible après l'ajout du bandeau et le blocage pré-consentement."
+          }
+        }
+      ]
+    },
+    {
+      "id": "piwik-pro",
+      "provider": "Piwik PRO Cookie Scanner",
+      "category": "privacy",
+      "score": null,
+      "maxScore": null,
+      "metricDisplay": { "en": "32 / 32", "fr": "32 / 32" },
+      "grade": "Prior Gr. A",
+      "assessmentDate": "2026-12-02T00:35:00Z",
+      "testedUrl": "https://piwik.pro/cookie-scanner/",
+      "productionCommit": "b276db9 (gated) · 4e4f034 (prior)",
+      "evidenceLink": null,
+      "assessmentScope": {
+        "en": "Fresh Dec 2 automated attempt blocked by required email and Google reCAPTCHA. Historical score (32/32 Grade A) was verified on Dec 1 against commit 4e4f034.",
+        "fr": "Nouvelle soumission bloquée le 2 déc. par courriel obligatoire et Google reCAPTCHA. Le score historique (32/32 Note A) date du 1er déc. sur 4e4f034."
+      },
+      "verificationStatus": "manual_verification_required",
+      "secondaryStatuses": ["historical"],
+      "knownLimitations": {
+        "en": "Public scanner requires manual email and reCAPTCHA completion (legacy /free-cookie-scanner/ route returns 404); historical 32/32 Grade A cannot stand in for a fresh post-deploy scan.",
+        "fr": "Le lecteur exige un courriel et un reCAPTCHA manuel (l'ancienne URL /free-cookie-scanner/ retourne 404); la note historique ne remplace pas une analyse fraîche."
+      },
+      "highlights": {
+        "en": [
+          "Fresh Dec 2 rescan requires manual email & reCAPTCHA completion",
+          "Historical result (Dec 1, 4e4f034): 32/32 passed (Grade A)",
+          "Zero major pre-consent cookie compliance issues flagged in prior run"
+        ],
+        "fr": [
+          "Nouvelle analyse bloquée le 2 déc. par courriel et reCAPTCHA manuel",
+          "Résultat historique (1er déc., 4e4f034) : 32/32 réussis (Note A)",
+          "Aucun enjeu majeur ni témoin pré-consentement dans l'analyse antérieure"
+        ]
+      },
+      "historicalResults": [
+        {
+          "date": "2026-12-01T18:00:00Z",
+          "label": { "en": "Historical independent scan (4e4f034)", "fr": "Analyse historique indépendante (4e4f034)" },
+          "score": "32/32",
+          "grade": "A",
+          "summary": {
+            "en": "All 32 GDPR cookie compliance checkpoints passed.",
+            "fr": "Les 32 points de contrôle RGPD ont réussi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "noru",
+      "provider": "Noru Privacy Auditor",
+      "category": "privacy",
+      "score": null,
+      "maxScore": null,
+      "metricDisplay": { "en": "100 / 100", "fr": "100 / 100" },
+      "grade": "Provisional",
+      "assessmentDate": "2026-12-02T00:37:00Z",
+      "testedUrl": "https://noru.tech/tools/privacy-auditor",
+      "productionCommit": "b276db9 (gated) · 4e4f034 (prior)",
+      "evidenceLink": "https://noru.tech/tools/privacy-auditor",
+      "assessmentScope": {
+        "en": "Fresh Dec 2 run requires manual work-email verification to unlock the full report. Historical result (100/100 Provisional Grade A) was recorded on Dec 1 against commit 4e4f034 with notice clarity feedback.",
+        "fr": "L'analyse du 2 déc. exige un courriel professionnel pour déverrouiller le rapport. Le résultat historique (100/100 Note A provisoire) date du 1er déc. sur 4e4f034."
+      },
+      "verificationStatus": "manual_verification_required",
+      "secondaryStatuses": ["provisional", "historical"],
+      "knownLimitations": {
+        "en": "Work email verification required to view Dec 2 report; prior score is explicitly Provisional pending re-evaluation of controller identity, retention caps, and /terms.",
+        "fr": "Courriel professionnel requis pour le rapport du 2 déc.; le score précédent est Provisoire en attente de réévaluation de l'avis et de /fr/terms."
+      },
+      "highlights": {
+        "en": [
+          "Fresh Dec 2 full report gated by work-email submission",
+          "Historical provisional score (Dec 1, 4e4f034): 100/100 (Grade A provisional)",
+          "Notice clarity gaps (controller, retention caps, /terms) resolved locally"
+        ],
+        "fr": [
+          "Rapport complet du 2 déc. verrouillé par courriel professionnel",
+          "Score historique provisoire (1er déc., 4e4f034) : 100/100 (Note A provisoire)",
+          "Précisions d'avis et Conditions d'utilisation complétées localement"
+        ]
+      },
+      "historicalResults": [
+        {
+          "date": "2026-12-01T18:00:00Z",
+          "label": { "en": "Historical provisional audit (4e4f034)", "fr": "Audit historique provisoire (4e4f034)" },
+          "score": "100/100",
+          "grade": "A (Provisional)",
+          "summary": {
+            "en": "Passed technical tracker checks; flagged incomplete privacy notice disclosures (addressed locally in PrivacyPage.jsx & TermsPage.jsx).",
+            "fr": "Contrôles techniques réussis; précisions juridiques complétées ensuite dans PrivacyPage.jsx et TermsPage.jsx."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mozilla-observatory",
+      "provider": "Mozilla HTTP Observatory (MDN v6)",
+      "category": "cybersecurity",
+      "score": 115,
+      "maxScore": 100,
+      "grade": "A+",
+      "assessmentDate": "2026-12-02T00:31:13Z",
+      "testedUrl": "https://www.parjadm.ca/",
+      "productionCommit": "b276db9",
+      "evidenceLink": "https://developer.mozilla.org/en-US/observatory/analyze?host=www.parjadm.ca",
+      "assessmentScope": {
+        "en": "Fresh automated HTTP security policy evaluation across 12 Observatory rules (CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, SRI, Cookies, Redirection).",
+        "fr": "Évaluation HTTP automatisée selon les 12 règles Observatory (CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, SRI, témoins, redirection)."
+      },
+      "verificationStatus": "verified",
+      "knownLimitations": {
+        "en": "Evaluates transport/response security headers on www.parjadm.ca; apex host redirect requires disabling Vercel dashboard override separately.",
+        "fr": "Évalue les en-têtes sur www.parjadm.ca; le domaine nu requiert le basculement manuel de redirection dans Vercel."
+      },
+      "highlights": {
+        "en": [
+          "Grade A+ · Score 115/100 (extra hardening credit)",
+          "12 of 12 Observatory security checks passed",
+          "0 failed tests across CSP, HSTS, cookies, and framing protections"
+        ],
+        "fr": [
+          "Note A+ · Score 115/100 (bonus de durcissement)",
+          "12 contrôles de sécurité Observatory sur 12 réussis",
+          "0 échec sur CSP, HSTS, témoins et protection contre l'intégration"
+        ]
+      },
+      "historicalResults": []
+    },
+    {
+      "id": "securityheaders",
+      "provider": "SecurityHeaders",
+      "category": "cybersecurity",
+      "score": 6,
+      "maxScore": 6,
+      "metricDisplay": { "en": "A+", "fr": "A+" },
+      "grade": "6 / 6 Headers",
+      "assessmentDate": "2026-12-02T00:31:32Z",
+      "testedUrl": "https://www.parjadm.ca/",
+      "productionCommit": "b276db9",
+      "evidenceLink": "https://securityheaders.com/?q=https%3A%2F%2Fwww.parjadm.ca&followRedirects=on",
+      "assessmentScope": {
+        "en": "Fresh response header scan verifying all 6 tracked security policies on HTTP/2 edge responses.",
+        "fr": "Analyse des en-têtes de sécurité sur les réponses HTTP/2 en périphérie."
+      },
+      "verificationStatus": "verified",
+      "knownLimitations": {
+        "en": "Reports informational notices for wildcard static CORS on public assets and optional COEP/COOP/CORP headers.",
+        "fr": "Signale des notes informatives sur le CORS statique public et les en-têtes optionnels COEP/COOP/CORP."
+      },
+      "highlights": {
+        "en": [
+          "Grade A+ · 6/6 core security headers active",
+          "Enforces Content-Security-Policy, HSTS, X-Frame-Options: SAMEORIGIN",
+          "Enforces Referrer-Policy: no-referrer, nosniff, and scoped Permissions-Policy"
+        ],
+        "fr": [
+          "Note A+ · 6/6 en-têtes de sécurité principaux actifs",
+          "Applique CSP, HSTS et X-Frame-Options : SAMEORIGIN",
+          "Applique Referrer-Policy : no-referrer, nosniff et Permissions-Policy ciblée"
+        ]
+      },
+      "historicalResults": []
+    },
+    {
+      "id": "qualys-ssllabs",
+      "provider": "Qualys SSL Labs",
+      "category": "cybersecurity",
+      "score": 100,
+      "maxScore": 100,
+      "metricDisplay": { "en": "A+ / A", "fr": "A+ / A" },
+      "grade": "TLS 1.3",
+      "assessmentDate": "2026-12-02T00:31:13Z",
+      "testedUrl": "www.parjadm.ca",
+      "productionCommit": "b276db9",
+      "evidenceLink": "https://www.ssllabs.com/ssltest/analyze.html?d=www.parjadm.ca",
+      "assessmentScope": {
+        "en": "Qualys SSL Labs v3 assessment plus live Node TLS handshake confirming TLS 1.3, AEAD cipher suite (TLS_AES_128_GCM_SHA256), and Let's Encrypt YR2 certificate validity.",
+        "fr": "Évaluation Qualys SSL Labs v3 et vérification directe TLS 1.3 (TLS_AES_128_GCM_SHA256) avec certificat Let's Encrypt YR2 valide."
+      },
+      "verificationStatus": "verified",
+      "knownLimitations": {
+        "en": "CDN edge IPv4/IPv6 dual endpoints scored A+ (primary) and A with zero protocol warnings.",
+        "fr": "Les deux points de terminaison réseau obtiennent A+ et A sans avertissement."
+      },
+      "highlights": {
+        "en": [
+          "Grade A+ / A with zero warnings",
+          "TLS 1.3 negotiated with TLS_AES_128_GCM_SHA256",
+          "Valid Let's Encrypt YR2 certificate (Nov 3, 2026 – Feb 1, 2027)"
+        ],
+        "fr": [
+          "Note A+ / A sans avertissement",
+          "TLS 1.3 négocié avec TLS_AES_128_GCM_SHA256",
+          "Certificat Let's Encrypt YR2 valide (3 nov. 2026 – 1er févr. 2027)"
+        ]
+      },
+      "historicalResults": []
+    },
+    {
+      "id": "dependency-audit",
+      "provider": "npm Dependency Audit",
+      "category": "cybersecurity",
+      "score": 0,
+      "maxScore": 0,
+      "metricDisplay": { "en": "0 Prod", "fr": "0 Prod" },
+      "grade": "4 Mod Dev",
+      "assessmentDate": "2026-12-02T00:56:55Z",
+      "testedUrl": "Local workspace lockfiles",
+      "productionCommit": "Local Post-Fix",
+      "evidenceLink": null,
+      "assessmentScope": {
+        "en": "Local npm dependency audit across production runtime trees (--omit=dev) and full trees in both the frontend and API lockfiles.",
+        "fr": "Audit npm local des dépendances de production (--omit=dev) et des arbres complets du frontal et du serveur."
+      },
+      "verificationStatus": "local_post_fix",
+      "knownLimitations": {
+        "en": "After applying safe non-breaking updates (6 → 4 moderate dev advisories), remaining 4 moderate items sit exclusively inside offline build tooling and never ship in browser or API runtime bundles.",
+        "fr": "Après mise à jour compatible sans rupture (6 → 4 avis modérés dev), les 4 avis restants concernent uniquement les outils de compilation hors ligne, jamais le code en production."
+      },
+      "highlights": {
+        "en": [
+          "0 vulnerabilities in production runtime (npm audit --omit=dev)",
+          "0 vulnerabilities across API server production & dev trees",
+          "Applied safe dev patch fixes (6 → 4 moderate build-only advisories; 0 high/critical)"
+        ],
+        "fr": [
+          "0 vulnérabilité dans les dépendances de production",
+          "0 vulnérabilité dans les dépendances du serveur API",
+          "Correctifs sûrs appliqués (6 → 4 avis modérés de compilation; 0 élevé/critique)"
+        ]
+      },
+      "historicalResults": [
+        {
+          "date": "2026-12-02T00:31:56Z",
+          "label": { "en": "Initial workspace audit", "fr": "Audit initial du dépôt" },
+          "score": "0 prod / 6 dev mod",
+          "grade": "Baseline",
+          "summary": {
+            "en": "Resolved 2 moderate build advisories cleanly without breaking upgrades; remaining 4 sit in offline asset-packaging tooling with major-version compatibility constraints.",
+            "fr": "2 avis modérés résolus sans rupture de compatibilité; 4 avis restants isolés aux outils de génération hors ligne."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lighthouse-mobile",
+      "provider": "Google Lighthouse (Mobile)",
+      "category": "performance",
+      "score": 98,
+      "maxScore": 100,
+      "grade": "98 / 100",
+      "assessmentDate": "2026-12-02T00:33:18Z",
+      "testedUrl": "https://www.parjadm.ca/",
+      "productionCommit": "b276db9",
+      "evidenceLink": null,
+      "assessmentScope": {
+        "en": "Fresh Chromium Lighthouse mobile run (390x844, simulated throttling) measuring Performance (98), Accessibility (100), Best Practices (92), SEO (100), and Core Web Vitals.",
+        "fr": "Exécution Lighthouse mobile Chromium en direct (390x844) mesurant Performance (98), Accessibilité (100), Bonnes pratiques (92), SEO (100) et Web Vitals."
+      },
+      "verificationStatus": "verified",
+      "knownLimitations": {
+        "en": "Google PageSpeed Insights public API returned HTTP 429 quota exceeded; measured directly via official Lighthouse CLI against live production.",
+        "fr": "L'API publique PageSpeed Insights a retourné HTTP 429 (quota dépassé); mesuré directement via Lighthouse CLI officiel sur la production."
+      },
+      "highlights": {
+        "en": [
+          "Performance: 98 · Accessibility: 100 · Best Practices: 92 · SEO: 100",
+          "LCP: 2.0 s · FCP: 1.7 s · Speed Index: 1.7 s",
+          "TBT: 100 ms · CLS: 0 (zero layout shift)"
+        ],
+        "fr": [
+          "Performance : 98 · Accessibilité : 100 · Bonnes pratiques : 92 · SEO : 100",
+          "LCP : 2,0 s · FCP : 1,7 s · Indice de vitesse : 1,7 s",
+          "TBT : 100 ms · CLS : 0 (aucun décalage visuel)"
+        ]
+      },
+      "historicalResults": []
+    },
+    {
+      "id": "lighthouse-desktop",
+      "provider": "Google Lighthouse (Desktop)",
+      "category": "performance",
+      "score": 91,
+      "maxScore": 100,
+      "grade": "91 / 100",
+      "assessmentDate": "2026-12-02T00:33:26Z",
+      "testedUrl": "https://www.parjadm.ca/",
+      "productionCommit": "b276db9",
+      "evidenceLink": null,
+      "assessmentScope": {
+        "en": "Fresh Chromium Lighthouse desktop run (1350x940) measuring Performance (91), Accessibility (100), Best Practices (96), SEO (100), and Core Web Vitals.",
+        "fr": "Exécution Lighthouse bureau Chromium en direct (1350x940) mesurant Performance (91), Accessibilité (100), Bonnes pratiques (96), SEO (100)."
+      },
+      "verificationStatus": "verified",
+      "knownLimitations": {
+        "en": "Lab synthetic simulation; supplemented by consent-gated first-party Web Vitals metrics cleanly disabled before opt-in.",
+        "fr": "Simulation synthétique en laboratoire; complétée par des métriques Web Vitals internes désactivées par défaut avant consentement."
+      },
+      "highlights": {
+        "en": [
+          "Performance: 91 · Accessibility: 100 · Best Practices: 96 · SEO: 100",
+          "LCP: 1.6 s · FCP: 1.2 s · Speed Index: 1.2 s",
+          "TBT: 30 ms · CLS: 0.006"
+        ],
+        "fr": [
+          "Performance : 91 · Accessibilité : 100 · Bonnes pratiques : 96 · SEO : 100",
+          "LCP : 1,6 s · FCP : 1,2 s · Indice de vitesse : 1,2 s",
+          "TBT : 30 ms · CLS : 0,006"
+        ]
+      },
+      "historicalResults": []
+    },
+    {
+      "id": "wave",
+      "provider": "WebAIM WAVE Accessibility",
+      "category": "accessibility",
+      "score": null,
+      "maxScore": null,
+      "metricDisplay": { "en": "N/A", "fr": "S.O." },
+      "grade": "404 Proxy",
+      "assessmentDate": "2026-12-02T00:32:00Z",
+      "testedUrl": "https://www.parjadm.ca/ (404 fallback proxy render)",
+      "productionCommit": "b276db9",
+      "evidenceLink": "https://wave.webaim.org/report#/https://www.parjadm.ca",
+      "assessmentScope": {
+        "en": "External WAVE proxy evaluation attempted on Dec 2, 2026 UTC; proxy rendered the fallback 404 route instead of the live homepage body, so automated WAVE output is marked Inconclusive.",
+        "fr": "Tentative d'analyse WAVE le 2 déc. 2026 UTC; le proxy a rendu la page de repli 404 plutôt que l'accueil réel, rendant le score non concluant."
+      },
+      "verificationStatus": "inconclusive",
+      "knownLimitations": {
+        "en": "Because WAVE evaluated a fallback 404 document rather than landing content, raw proxy counts cannot be treated as a verified accessibility score. Requires manual re-test on live routes post-deploy.",
+        "fr": "Le proxy ayant évalué un document de repli 404 au lieu du contenu réel, le résultat ne constitue pas une validation d'accessibilité. Réanalyse manuelle requise après déploiement."
+      },
+      "highlights": {
+        "en": [
+          "Marked Inconclusive — WAVE proxy rendered a fallback 404 page instead of live homepage content",
+          "Raw proxy result excluded from verified accessibility achievements",
+          "Accessibility verification relies on live Lighthouse (100) + local axe-core WCAG 2.2 AA (0 viol.) until re-tested"
+        ],
+        "fr": [
+          "Marqué Non concluant — le proxy WAVE a rendu une page 404 de repli au lieu de l'accueil",
+          "Résultat brut exclu des réussites d'accessibilité vérifiées",
+          "Vérification fondée sur Lighthouse (100 en ligne) et axe-core WCAG 2.2 AA (0 violation locale) en attendant une réanalyse"
+        ]
+      },
+      "historicalResults": [
+        {
+          "date": "2026-12-02T00:32:00Z",
+          "label": { "en": "Inconclusive fallback 404 proxy run", "fr": "Exécution non concluante sur page de repli 404" },
+          "score": "Inconclusive (raw chrome only)",
+          "grade": "Invalid Target",
+          "summary": {
+            "en": "WAVE proxy saw the 404 fallback shell rather than homepage main content; requires clean live re-run after deploying updates.",
+            "fr": "Le proxy WAVE a inspecté la coquille 404 plutôt que le contenu principal; réanalyse propre requise après déploiement."
+          }
+        }
+      ]
+    },
+    {
+      "id": "axe-core",
+      "provider": "axe-core WCAG 2.2 AA",
+      "category": "accessibility",
+      "score": 100,
+      "maxScore": 100,
+      "metricDisplay": { "en": "0 Viol.", "fr": "0 Viol." },
+      "grade": "WCAG 2.2 AA",
+      "assessmentDate": "2026-12-02T00:34:40Z",
+      "testedUrl": "https://www.parjadm.ca (baseline) → Local Build",
+      "productionCommit": "Local Post-Fix (Pending Deploy)",
+      "evidenceLink": null,
+      "assessmentScope": {
+        "en": "Automated wcag2a, wcag2aa, wcag21a, wcag21aa, and wcag22aa rule checks across representative English & French routes in Dark and Light themes.",
+        "fr": "Contrôles automatisés wcag2a/aa, wcag21aa et wcag22aa sur les pages représentatives en anglais et français, thèmes sombre et clair."
+      },
+      "verificationStatus": "local_post_fix",
+      "knownLimitations": {
+        "en": "Live production (b276db9) exhibited LanguageSwitcher label-content-name-mismatch (2 nodes) and /privacy button contrast (3.43:1). Both are remediated locally; full screen-reader usability requires human review.",
+        "fr": "La production actuelle (b276db9) présentait un écart label/nom sur le sélecteur de langue et un contraste de bouton à 3,43:1 sur /privacy. Tous deux corrigés localement."
+      },
+      "highlights": {
+        "en": [
+          "Fixed LanguageSwitcher WCAG 2.5.3 label mismatch (EN — English / FR — Français)",
+          "Upgraded /privacy primary CTA contrast from 3.43:1 to >= 5.48:1",
+          "Verified 0 WCAG 2.2 AA rule violations across tested routes and themes"
+        ],
+        "fr": [
+          "Sélecteur de langue conforme à WCAG 2.5.3 (EN — English / FR — Français)",
+          "Contraste du bouton principal sur /privacy porté de 3,43:1 à >= 5,48:1",
+          "0 violation WCAG 2.2 AA détectée sur l'ensemble des pages et thèmes testés"
+        ]
+      },
+      "historicalResults": [
+        {
+          "date": "2026-12-02T00:33:38Z",
+          "label": { "en": "Live production baseline (b276db9)", "fr": "Référence en production (b276db9)" },
+          "score": "3 serious findings",
+          "grade": "Needs Fix",
+          "summary": {
+            "en": "2 label-content-name-mismatch nodes on LanguageSwitcher + 1 contrast ratio violation (3.43:1) on /privacy.",
+            "fr": "2 nœuds label-content-name-mismatch sur LanguageSwitcher + 1 violation de contraste (3,43:1) sur /privacy."
+          }
+        }
+      ]
+    }
+  ],
+  "engineeringMetrics": {
+    "lastVerifiedDate": "2026-12-02T01:00:00Z",
+    "unitTestFiles": 37,
+    "unitTestsPassed": 152,
+    "serverTestsPassed": 67,
+    "e2eTestsPassed": 37,
+    "totalTestsPassed": 256,
+    "eslintWarnings": 0,
+    "i18nKeysMatched": 557,
+    "prerenderedPages": 44,
+    "htmlVerificationChecks": 52,
+    "pwaPrecacheKiB": 652,
+    "pwaBudgetKiB": 700,
+    "viewportsVerified": ["1280x800", "796x734", "390x844"]
+  },
+  "lighthouseAndVitals": {
+    "fetchDate": "2026-12-02T00:33:26Z",
+    "mobile": {
+      "performance": 98,
+      "accessibility": 100,
+      "bestPractices": 92,
+      "seo": 100,
+      "fcp": "1.7 s",
+      "lcp": "2.0 s",
+      "tbt": "100 ms",
+      "cls": "0",
+      "si": "1.7 s"
+    },
+    "desktop": {
+      "performance": 91,
+      "accessibility": 100,
+      "bestPractices": 96,
+      "seo": 100,
+      "fcp": "1.2 s",
+      "lcp": "1.6 s",
+      "tbt": "30 ms",
+      "cls": "0.006",
+      "si": "1.2 s"
+    }
+  },
+  "cybersecurityControls": [
+    {
+      "id": "tls-transport",
+      "title": { "en": "HTTPS & TLS 1.3 Transport Security", "fr": "HTTPS et sécurité de transport TLS 1.3" },
+      "grade": "A+ / A",
+      "summary": {
+        "en": "Strict TLS 1.3 negotiation with AEAD ciphers (TLS_AES_128_GCM_SHA256), Let's Encrypt YR2 certificates, upgrade-insecure-requests CSP, and HSTS (max-age=63072000; includeSubDomains; preload on www).",
+        "fr": "Négociation TLS 1.3 stricte (TLS_AES_128_GCM_SHA256), certificats Let's Encrypt YR2, directive upgrade-insecure-requests et HSTS (max-age=63072000; includeSubDomains)."
+      }
+    },
+    {
+      "id": "csp-headers",
+      "title": { "en": "Content Security Policy & Hardened Headers", "fr": "Content Security Policy et en-têtes durcis" },
+      "grade": "115/100 A+",
+      "summary": {
+        "en": "Enforces explicit origin allowlists for script-src, connect-src, frame-src, and media-src without 'unsafe-inline' scripts or 'unsafe-eval', SHA-256 inline consent initialization hash, object-src 'none', frame-ancestors 'self', nosniff, and scoped Permissions-Policy.",
+        "fr": "Listes d'origines explicites sans script 'unsafe-inline' ni 'unsafe-eval', empreinte SHA-256 d'initialisation, object-src 'none', frame-ancestors 'self', nosniff et Permissions-Policy ciblée."
+      }
+    },
+    {
+      "id": "owasp-controls",
+      "title": { "en": "OWASP Top 10 & API Security Architecture", "fr": "Architecture de sécurité OWASP Top 10 et API" },
+      "grade": "Active",
+      "summary": {
+        "en": "Enforces strict same-origin validation on state-changing routes, request size limits, automated redaction of sensitive tokens/emails in error logs, bounded database pools, and privacy-preserving abuse rate limiting.",
+        "fr": "Validation stricte d'origine sur les routes mutantes, limites de charge utile, caviardage automatique des journaux d'erreurs, pools bornés et limitation de débit respectueuse de la vie privée."
+      }
+    },
+    {
+      "id": "auth-protections",
+      "title": { "en": "Authentication & Session Protection", "fr": "Authentification et protection des sessions" },
+      "grade": "Strict",
+      "summary": {
+        "en": "Privileged endpoints enforce HttpOnly, SameSite=Strict, Secure host-scoped cookies over HTTPS with cryptographic verification, optional multi-factor authentication, brute-force throttling, and immutable audit logging.",
+        "fr": "Les points d'accès protégés imposent des témoins HttpOnly, SameSite=Strict, Secure vérifiés cryptographiquement, authentification multifacteur optionnelle, limitation anti-force brute et journalisation d'audit."
+      }
+    },
+    {
+      "id": "dependency-security",
+      "title": { "en": "Dependency Vulnerability Management", "fr": "Gestion des vulnérabilités de dépendances" },
+      "grade": "0 Prod",
+      "summary": {
+        "en": "Zero known advisories in production dependencies (--omit=dev) across both portfolio frontend runtime and API server, verified alongside lockfile checks prior to build approval.",
+        "fr": "Zéro vulnérabilité connue dans les dépendances de production du frontal et du serveur API, vérifiée automatiquement sur les fichiers de verrouillage."
+      }
+    },
+    {
+      "id": "vulnerability-disclosure",
+      "title": { "en": "Responsible Vulnerability Disclosure", "fr": "Divulgation responsable des vulnérabilités" },
+      "grade": "30-Day SLA",
+      "summary": {
+        "en": "Security researchers and visitors can report suspected security or privacy issues confidentially via the encrypted Contact page without public disclosure of sensitive details, targeting initial triage and response within 30 days.",
+        "fr": "Les chercheurs et visiteurs peuvent signaler tout enjeu de sécurité ou de confidentialité via le formulaire Contact sécurisé, avec prise en charge visée sous 30 jours."
+      }
+    }
+  ],
+  "improvementTimeline": [
+    {
+      "date": "2026-11-30",
+      "stage": "Baseline Audit",
+      "category": "privacy",
+      "title": { "en": "Identified Pre-Consent Trackers & Storage", "fr": "Identification des traceurs et stockages pré-consentement" },
+      "before": { "en": "Cookiebot High Risk (19/100 internal score); adsbygoogle.js + 4 third-party requests; duplicate telemetry; un-gated localStorage.", "fr": "Risque élevé Cookiebot (19/100); adsbygoogle.js + 4 requêtes tierces; télémétrie en double; localStorage non filtré." },
+      "action": { "en": "Audited every route, network beacon, HTTP header, and browser storage write prior to any code modification.", "fr": "Audit complet de chaque route, requête réseau, en-tête HTTP et écriture locale avant toute modification." },
+      "after": { "en": "Full inventory of 14 first/third-party mechanisms mapped into an explicit remediation plan.", "fr": "Inventaire complet de 14 mécanismes documentés dans un plan de correction structuré." }
+    },
+    {
+      "date": "2026-12-01",
+      "stage": "Consent & Header Hardening",
+      "category": "cybersecurity",
+      "title": { "en": "Zero-Tracker CMP, Tight CSP & No-Referrer Defaults", "fr": "CMP sans traceur, CSP stricte et en-têtes no-referrer" },
+      "before": { "en": "1 Alphabet tracker in Blacklight; broad connect-src/frame-src https: permissions; strict-origin-when-cross-origin everywhere.", "fr": "1 traceur Alphabet dans Blacklight; CSP permissive; strict-origin-when-cross-origin global." },
+      "action": { "en": "Replaced pre-consent AdSense tag with passive meta verification, moved inline CSS out to static/Shadow DOM sheets, tightened CSP/Permissions-Policy, and built bilingual ConsentBanner + Preferences modal.", "fr": "Remplacement du script AdSense par méta passive, styles déplacés vers feuilles/Shadow DOM, CSP/Permissions-Policy resserrées et création du bandeau de consentement bilingue." },
+      "after": { "en": "Deployed commit 4e4f034 / b276db9: Blacklight 0 ad trackers, Webbkoll 0 cookies & 2 CDN requests, Observatory A+ (115/100), SecurityHeaders A+.", "fr": "En production (4e4f034 / b276db9) : Blacklight 0 traceur, Webbkoll 0 témoin et 2 requêtes CDN, Observatory A+ (115/100), SecurityHeaders A+." }
+    },
+    {
+      "date": "2026-12-01",
+      "stage": "Legal Clarity & AdSense CMP Bridge",
+      "category": "privacy",
+      "title": { "en": "Bilingual Terms, IAB TCF v2.4 Readiness & Deadlock Guard", "fr": "Conditions bilingues, compatibilité TCF v2.4 et anti-blocage" },
+      "before": { "en": "Missing /terms link flagged by SitePrivacyScore (75/100); mobile chat FAB overlapped consent banner; TCF adapter lacked v2.4 & non-EEA continuity guards.", "fr": "Absence de page /terms; chevauchement mobile bandeau/chat; adaptateur TCF sans contrôles v2.4 ni continuité hors EEE." },
+      "action": { "en": "Added /terms & /fr/terms, verified Toronto (Ontario, Canada) + PIPEDA disclosures against server handlers, restored essential security_storage: 'granted', added IAB TCF v2.4 + timeout fallback, and stacked mobile banner clearance.", "fr": "Ajout de /terms et /fr/terms, alignement juridique Toronto (Ontario) / LPRPDE, maintien de security_storage : 'granted', ajout TCF v2.4 et dégagement mobile sans chevauchement." },
+      "after": { "en": "Zero mobile/tablet/desktop overlap; non-deadlocking TCF v2.4 + non-EEA consent bridge ready locally (pending deployment).", "fr": "Zéro chevauchement sur mobile/tablette/bureau; passerelle TCF v2.4 sans blocage validée localement (en attente de déploiement)." }
+    },
+    {
+      "date": "2026-12-02",
+      "stage": "Accessibility & Public Trust Centre",
+      "category": "accessibility",
+      "title": { "en": "WCAG 2.2 AA Remediation & Enterprise Trust Centre", "fr": "Corrections WCAG 2.2 AA et Centre de confiance public" },
+      "before": { "en": "Live axe-core found LanguageSwitcher label mismatch and /privacy CTA button 3.43:1 contrast ratio.", "fr": "axe-core en ligne signalait un écart label/nom sur le sélecteur de langue et un bouton à 3,43:1 sur /privacy." },
+      "action": { "en": "Fixed WCAG 2.5.3 label parity on LanguageSwitcher, upgraded /privacy CTA contrast (>= 5.48:1), built lazy-loaded bilingual Trust Centre (/trust, /fr/trust), audit:trust CLI, and CI assessment workflow.", "fr": "Correction WCAG 2.5.3 sur LanguageSwitcher, contraste rehaussé (>= 5,48:1), création du Centre de confiance (/trust, /fr/trust), script audit:trust et flux CI." },
+      "after": { "en": "0 axe-core WCAG 2.2 AA violations locally across verified routes & themes while keeping PWA precache under 700 KiB.", "fr": "0 violation WCAG 2.2 AA localement sur les routes et thèmes vérifiés, avec précache PWA sous les 700 Kio." }
+    }
+  ],
+  "documentedExceptions": [
+    {
+      "id": "pending-deploy-and-hsts-hold",
+      "title": { "en": "Local Updates Pending Deploy & HSTS Preload Hold", "fr": "Déploiement en attente et gel de préchargement HSTS" },
+      "status": { "en": "Approval Required", "fr": "Approbation requise" },
+      "summary": {
+        "en": "Latest Trust Centre, /terms, TCF v2.4, and WCAG 2.2 AA remediations are verified locally only until deployment approval. Apex parjadm.ca currently serves Vercel's 307 redirect without includeSubDomains, and hstspreload.org submission remains strictly held pending separate approval.",
+        "fr": "Les dernières améliorations sont validées localement jusqu'à votre approbation de déploiement. Le domaine nu parjadm.ca retourne encore 307 sans includeSubDomains et aucune soumission hstspreload.org n'est effectuée sans accord distinct."
+      }
+    },
+    {
+      "id": "essential-security-storage",
+      "title": { "en": "Consent Mode v2 security_storage: 'granted'", "fr": "Maintien de security_storage : 'granted' dans Consent Mode v2" },
+      "status": { "en": "Intentional Security Design", "fr": "Choix de sécurité intentionnel" },
+      "summary": {
+        "en": "All 6 optional categories default strictly to 'denied'. Only security_storage defaults to 'granted' so strictly necessary security/auth defenses remain functional; static scanners matching that keyword trigger a false positive which we decline to game by weakening security.",
+        "fr": "Les 6 catégories optionnelles sont à 'denied' par défaut. Seul security_storage reste à 'granted' pour la sécurité essentielle; ce choix n'est pas affaibli pour manipuler les analyseurs."
+      }
+    },
+    {
+      "id": "adsense-dynamic-sri",
+      "title": { "en": "Dynamic AdSense Script SRI Exception", "fr": "Exception SRI sur les scripts AdSense dynamiques" },
+      "status": { "en": "Architectural Exception", "fr": "Exception architecturale" },
+      "summary": {
+        "en": "When advertising is explicitly enabled after consent, static SRI hashes cannot pin unversioned Google scripts without breaking Google runtime rollouts; mitigated with TLS 1.3, tight script-src origin allowlists, crossOrigin=\"anonymous\", and consent gating.",
+        "fr": "Lorsque la publicité consentie est activée, un hachage SRI statique casserait les mises à jour dynamiques Google; atténué par TLS 1.3, CSP ciblée, crossOrigin et filtrage par consentement."
+      }
+    },
+    {
+      "id": "gated-external-scanners",
+      "title": { "en": "Bot Checks, Email Gates & API Quotas on External Tools", "fr": "Captchas, courriels requis et quotas sur outils externes" },
+      "status": { "en": "Manual Verification Required", "fr": "Vérification manuelle requise" },
+      "summary": {
+        "en": "SitePrivacyScore presented a bot-check challenge; Cookiebot and Noru gate detailed reports behind email submission; Piwik PRO requires email + Google reCAPTCHA; Google PSI API hit HTTP 429 quota (supplemented by official Lighthouse CLI). No automated check bypassed any gate.",
+        "fr": "SitePrivacyScore impose une vérification anti-robot; Cookiebot et Noru exigent un courriel; Piwik PRO exige courriel + reCAPTCHA; l'API PSI a atteint son quota 429 (complétée par Lighthouse CLI officiel)."
+      }
+    },
+    {
+      "id": "style-src-attr-and-editorial-referrer",
+      "title": { "en": "CSP style-src-attr & Editorial Route Referrer Policy", "fr": "CSP style-src-attr et référent sur pages éditoriales" },
+      "status": { "en": "Scoped Exceptions", "fr": "Exceptions ciblées" },
+      "summary": {
+        "en": "All inline <style> blocks are banned (0 <style> elements across tested routes). style-src-attr 'unsafe-inline' applies only to dynamic React element style props. Global Referrer-Policy is no-referrer, with strict-origin-when-cross-origin scoped strictly to blog/guide routes for Giscus comments and future AdSense verification.",
+        "fr": "Les balises <style> internes sont proscrites (0 balise détectée). style-src-attr couvre uniquement les attributs dynamiques React. Referrer-Policy vaut no-referrer partout sauf sur les pages éditoriales (strict-origin-when-cross-origin pour Giscus/AdSense)."
+      }
+    }
+  ]
+}

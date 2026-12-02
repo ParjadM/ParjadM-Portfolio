@@ -12,6 +12,8 @@ import { ExplorePage } from '../src/pages/ExplorePage.jsx'
 import { AlgorithmMemorizerPage } from '../src/pages/AlgorithmMemorizerPage.jsx'
 import { MockInterviewPage } from '../src/pages/MockInterviewPage.jsx'
 import { PrivacyPage } from '../src/pages/PrivacyPage.jsx'
+import { TermsPage } from '../src/pages/TermsPage.jsx'
+import { TrustPage } from '../src/pages/TrustPage.jsx'
 import { BrowserLabsGuide } from '../src/pages/BrowserLabsGuide.jsx'
 import { NotFoundPage } from '../src/pages/NotFoundPage.jsx'
 import { SEO } from '../src/components/SEO.jsx'
@@ -22,7 +24,7 @@ const pages = {
   home: HomeSection, about: AboutSection, projects: ProjectsSection, lqft: LQFTBenchmarkPage,
   cameraFx: CameraFxPage, qaLab: QaLabPage, contact: ContactSection, stats: StatsPage,
   explore: ExplorePage, algoMem: AlgorithmMemorizerPage, interview: MockInterviewPage,
-  privacy: PrivacyPage, browserLabsGuide: BrowserLabsGuide, missing: NotFoundPage,
+  privacy: PrivacyPage, terms: TermsPage, trust: TrustPage, browserLabsGuide: BrowserLabsGuide, missing: NotFoundPage,
 }
 
 // The terminal, desktop, cinematic and external feed need browser APIs. Use

@@ -69,6 +69,7 @@ test.describe('Security smoke', () => {
           analytics_storage: 'denied',
           functionality_storage: 'denied',
           personalization_storage: 'denied',
+          security_storage: 'granted',
         }),
       ])
     }
@@ -103,7 +104,7 @@ test.describe('Security smoke', () => {
       await route.fulfill({ response, headers })
     })
 
-    for (const route of ['/', '/fr', '/projects', '/blog', '/privacy', '/os', '/cli', '/camera-fx', '/qa-lab', '/algorithm-memorizer', '/tech-news', '/stats', '/guides/browser-labs']) {
+    for (const route of ['/', '/fr', '/projects', '/blog', '/privacy', '/terms', '/fr/terms', '/trust', '/fr/trust', '/os', '/cli', '/camera-fx', '/qa-lab', '/algorithm-memorizer', '/tech-news', '/stats', '/guides/browser-labs']) {
       await page.goto(route)
       await page.waitForTimeout(250)
 

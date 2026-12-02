@@ -17,6 +17,7 @@
     "test:e2e": "playwright test",
     "test:smoke": "node scripts/smoke-test.mjs",
     "test:lighthouse": "lhci autorun",
+    "audit:trust": "node scripts/audit-trust.mjs",
     "generate:assets": "node scripts/generate-assets.mjs",
     "preview": "vite preview"
   },

@@ -11,6 +11,7 @@ import {
   getConsentState,
   hasConsent,
   installConsentRuntime,
+  isExternalAdvertisingCmpActive,
   openPreferences,
   rejectAll,
   savePreferences,
@@ -33,9 +34,12 @@ describe('consentManager', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     __resetConsentForTests();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     delete navigator.globalPrivacyControl;
+    delete window.__tcfapi;
   });
 
   it('denies all non-essential categories by default with banner open', () => {
@@ -161,5 +165,58 @@ describe('consentManager', () => {
     expect(localStorage.getItem('google_auto_fc_cmp_setting')).toBeNull();
     expect(localStorage.getItem('google_experiment_mod44')).toBeNull();
     cleanup();
+  });
+
+  it('suppresses duplicate banners in active EEA TCF mode and restores non-EEA/timed-out controls without deadlock', () => {
+    expect(isExternalAdvertisingCmpActive({ VITE_ADSENSE_ENABLED: 'false', VITE_ADSENSE_CMP_MODE: 'google-privacy-messaging' }, {})).toBe(false);
+    expect(isExternalAdvertisingCmpActive({ VITE_ADSENSE_ENABLED: 'true', VITE_ADSENSE_CMP_MODE: 'google-privacy-messaging' }, {})).toBe(true);
+    expect(isExternalAdvertisingCmpActive({ VITE_ADSENSE_ENABLED: 'true' }, { __tcfapi: () => {} })).toBe(true);
+
+    vi.useFakeTimers();
+    let tcfCallback;
+    window.__tcfapi = (cmd, _ver, cb) => {
+      if (cmd === 'addEventListener') tcfCallback = cb;
+    };
+    vi.stubEnv('VITE_ADSENSE_ENABLED', 'true');
+    vi.stubEnv('VITE_ADSENSE_CMP_MODE', 'google-privacy-messaging');
+    __resetConsentForTests();
+    const cleanup = installConsentRuntime();
+
+    expect(getConsentState().externalCmpActive).toBe(true);
+    expect(getConsentState().bannerOpen).toBe(false);
+
+    // Active EEA visitor: Google TCF owns the banner (zero duplicate banner).
+    tcfCallback({
+      listenerId: 1,
+      gdprApplies: true,
+      eventStatus: 'tcloaded',
+      tcfPolicyVersion: 5,
+      disclosedVendors: { 755: true },
+      purpose: { consents: { 1: true, 2: true, 7: true, 9: true, 10: true } },
+      vendor: { consents: { 755: true } },
+    }, true);
+    expect(getConsentState().externalCmpActive).toBe(true);
+    expect(getConsentState().bannerOpen).toBe(false);
+    expect(getAdvertisingConsent()).toBe('granted');
+
+    // Non-EEA visitor: European message doesn't apply -> first-party ConsentBanner opens & governs Marketing.
+    tcfCallback({ listenerId: 1, gdprApplies: false, eventStatus: 'tcloaded' }, true);
+    expect(getConsentState().externalCmpActive).toBe(false);
+    expect(getConsentState().bannerOpen).toBe(true);
+    expect(getAdvertisingConsent()).toBe('blocked');
+    acceptAll();
+    expect(getAdvertisingConsent()).toBe('granted');
+    cleanup();
+
+    // Missing/stalled external CMP recovers automatically after initTimeout without blocking bannerOpen.
+    localStorage.clear();
+    delete window.__tcfapi;
+    __resetConsentForTests();
+    const cleanupTimeout = installConsentRuntime();
+    expect(getConsentState().bannerOpen).toBe(false);
+    vi.advanceTimersByTime(1600);
+    expect(getConsentState().externalCmpActive).toBe(false);
+    expect(getConsentState().bannerOpen).toBe(true);
+    cleanupTimeout();
   });
 });

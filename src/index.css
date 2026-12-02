@@ -379,6 +379,7 @@ html, #root {
     bottom: calc(var(--compact-chat-bottom) + 4rem);
   }
   .site-shell .site-pwa-prompt { bottom: var(--compact-prompt-bottom); }
+  .site-shell .consent-banner-panel { bottom: var(--compact-prompt-bottom); }
 }
 @media (max-width: 639px) {
   .responsive-content h2.text-4xl { font-size: 2rem; line-height: 1.15; letter-spacing: -.025em; }

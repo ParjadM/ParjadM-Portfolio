@@ -19,7 +19,9 @@ export const Footer = React.memo(function Footer({ theme }) {
         { name: t('nav.Projects'), path: '/projects' },
         { name: t('nav.Explore'), path: '/explore' },
         { name: t('nav.Contact'), path: '/contact' },
-        { name: t('footer.privacy'), path: '/privacy' }
+        { name: t('footer.trust'), path: '/trust' },
+        { name: t('footer.privacy'), path: '/privacy' },
+        { name: t('footer.terms'), path: '/terms' }
     ];
 
     const socialLinks = [

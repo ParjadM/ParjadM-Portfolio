@@ -31,7 +31,9 @@ export function ConsentBanner({ theme = 'emerald' }) {
     <>
       {state.bannerOpen && (
         <aside
+          id="cookie-consent-banner"
           data-testid="consent-banner"
+          data-consent-cmp="self-hosted"
           role="region"
           aria-label={t('consent.banner.ariaLabel')}
           style={{
@@ -43,7 +45,7 @@ export function ConsentBanner({ theme = 'emerald' }) {
               ? { bottom: '4.25rem', right: '1rem', left: 'auto', width: 'min(24rem, calc(100vw - 2rem))' }
               : {}),
           }}
-          className="fixed bottom-24 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm lg:bottom-5 lg:right-24 rounded-2xl border p-4 shadow-2xl backdrop-blur-md transition-all"
+          className="consent-banner-panel fixed bottom-24 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm lg:bottom-5 lg:right-24 rounded-2xl border p-4 shadow-2xl backdrop-blur-md transition-all"
         >
           <div className="flex items-start justify-between gap-3">
             <h2 className="text-sm font-semibold leading-snug" style={{ color: 'var(--contrast-text)' }}>
@@ -65,6 +67,10 @@ export function ConsentBanner({ theme = 'emerald' }) {
             {t('consent.banner.description')}{' '}
             <LocalizedLink to="/privacy" className="underline underline-offset-2 hover:opacity-80">
               {t('footer.privacy')}
+            </LocalizedLink>
+            {' · '}
+            <LocalizedLink to="/terms" className="underline underline-offset-2 hover:opacity-80">
+              {t('footer.terms')}
             </LocalizedLink>
           </p>
 

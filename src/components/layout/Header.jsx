@@ -57,6 +57,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
         { name: t('nav.About'), path: '/about' },
         { name: t('nav.Projects'), path: '/projects' },
         { name: t('nav.Blog'), path: '/blog' },
+        { name: t('nav.Trust'), path: '/trust' },
         { name: t('nav.Contact'), path: '/contact' }
     ];
 
@@ -413,7 +414,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                                     <LocalizedLink
                                         key={item.name}
                                         to={item.path}
-                                        className={`relative z-10 px-4 py-2 rounded-full text-sm font-medium transition-colors duration-300 border border-transparent ${
+                                        className={`relative z-10 px-3 xl:px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors duration-300 border border-transparent ${
                                             isItemActive
                                             ? accent.navActiveText
                                             : 'text-gray-300 hover:text-white hover:bg-white/10'

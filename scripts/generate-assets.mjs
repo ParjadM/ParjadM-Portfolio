@@ -76,7 +76,7 @@ async function generateIcons() {
       create: { width: size, height: size, channels: 4, background: '#0f172a' },
     })
       .composite([{ input: artwork, top: pad, left: pad }])
-      .png()
+      .png({ palette: true, quality: 92, compressionLevel: 9, effort: 10 })
       .toFile(path.join(iconsDir, out));
     console.log(`icon  ${out} (${size}x${size})`);
   }
@@ -132,9 +132,44 @@ async function generatePlaceholders() {
   console.log('lqip  imagePlaceholders.json');
 }
 
-await generateWebp();
-await generateIcons();
-await generateOgImage();
-await copyOgFont();
-await generatePlaceholders();
+export async function generatePrivacyLogo() {
+  const W = 600;
+  const H = 120;
+  const logo = await sharp(path.join(imagesDir, 'Logo.png'))
+    .resize(84, 84, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .toBuffer();
+
+  const svg = `
+  <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#0f172a"/>
+        <stop offset="100%" stop-color="#134e4a"/>
+      </linearGradient>
+    </defs>
+    <rect width="${W}" height="${H}" rx="12" fill="url(#bg)"/>
+    <rect x="0" y="${H - 4}" width="${W}" height="4" fill="#10b981"/>
+    <text x="128" y="64" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" fill="#ffffff">Parjad Minooei</text>
+    <text x="128" y="96" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#6ee7b7">parjadm.ca — Privacy &amp; Consent</text>
+  </svg>`;
+
+  await sharp(Buffer.from(svg))
+    .composite([{ input: logo, top: 18, left: 24 }])
+    .png({ compressionLevel: 9 })
+    .toFile(path.join(publicDir, 'privacy-logo.png'));
+  console.log('logo  privacy-logo.png (600x120)');
+}
+
+if (process.argv.includes('--privacy-logo')) {
+  await generatePrivacyLogo();
+} else if (process.argv.includes('--icons')) {
+  await generateIcons();
+} else {
+  await generateWebp();
+  await generateIcons();
+  await generateOgImage();
+  await generatePrivacyLogo();
+  await copyOgFont();
+  await generatePlaceholders();
+}
 console.log('Done.');

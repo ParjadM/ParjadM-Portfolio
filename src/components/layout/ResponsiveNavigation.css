@@ -56,10 +56,10 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding-inline: clamp(.625rem, 1.4vw, .875rem);
+    padding-inline: clamp(.45rem, 1vw, .75rem);
     border-radius: 999px;
     color: var(--contrast-muted);
-    font-size: .875rem;
+    font-size: clamp(.75rem, 1.3vw, .875rem);
     font-weight: 500;
     white-space: nowrap;
   }

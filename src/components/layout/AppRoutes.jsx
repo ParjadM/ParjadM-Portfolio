@@ -70,10 +70,14 @@ const ExplorePage = lazyNamed(() => import('../../pages/ExplorePage.jsx'), 'Expl
 const AlgorithmMemorizerPage = lazyNamed(() => import('../../pages/AlgorithmMemorizerPage.jsx'), 'AlgorithmMemorizerPage');
 
 const PrivacyPage = lazyNamed(() => import('../../pages/PrivacyPage.jsx'), 'PrivacyPage');
+const TermsPage = lazyNamed(() => import('../../pages/TermsPage.jsx'), 'TermsPage');
+const TrustPage = lazyNamed(() => import('../../pages/TrustPage.jsx'), 'TrustPage');
 const BrowserLabsGuide = lazyNamed(() => import('../../pages/BrowserLabsGuide.jsx'), 'BrowserLabsGuide');
 
 const ROUTE_COMPONENTS = {
   privacy: PrivacyPage,
+  terms: TermsPage,
+  trust: TrustPage,
   browserLabsGuide: BrowserLabsGuide,
   home: HomeSection,
   about: AboutSection,

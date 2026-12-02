@@ -21,7 +21,7 @@ export const LanguageSwitcher = ({ onLanguageChange }) => {
           to={`${localizePath(location.pathname, language)}${location.search}${location.hash}`}
           replace
           lang={language}
-          aria-label={t(language === 'fr' ? 'language.french' : 'language.english')}
+          aria-label={`${language.toUpperCase()} — ${t(language === 'fr' ? 'language.french' : 'language.english')}`}
           aria-current={current === language ? 'page' : undefined}
           onClick={event => {
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
