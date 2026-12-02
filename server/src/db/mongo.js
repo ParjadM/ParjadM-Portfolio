@@ -48,7 +48,8 @@ const mongoPoolOptions = {
   minPoolSize: 0,
   maxIdleTimeMS: 60_000,
   maxConnecting: 2,
-  waitQueueTimeoutMS: 2_000,
+  // Model initialization shares this pool with the first requests after a cold start.
+  waitQueueTimeoutMS: 5_000,
   serverSelectionTimeoutMS: 5_000,
 }
 

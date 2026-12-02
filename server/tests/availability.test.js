@@ -72,7 +72,7 @@ test('concurrent startup requests share one connection attempt', async t => {
   assert.equal(options.minPoolSize, 0)
   assert.equal(options.maxIdleTimeMS, 60_000)
   assert.equal(options.maxConnecting, 2)
-  assert.equal(options.waitQueueTimeoutMS, 2_000)
+  assert.equal(options.waitQueueTimeoutMS, 5_000)
   assert.equal(options.serverSelectionTimeoutMS, 5_000)
   release()
   await Promise.all(requests)
