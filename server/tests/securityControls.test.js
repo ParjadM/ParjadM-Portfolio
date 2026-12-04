@@ -2,11 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import mongoose from 'mongoose'
 import nodemailer from 'nodemailer'
-import { createApp } from '../src/app.js'
-import { Analytics, AnalyticsDaily, ContactMessage, DeviceStats, HourlyStats, AccessLog, RateLimit, Visitor, VisitorDay, VisitorDayPath } from '../src/db/mongo.js'
+import { config } from '../src/config.js'
+import { Analytics, AnalyticsDaily, ContactMessage, DeviceStats, HourlyStats, AccessLog, RateLimit, Visitor, VisitorDay, VisitorDayPath, WebVital } from '../src/db/mongo.js'
 import { parseArticleFields, parseProjectFields } from '../src/utils/adminContent.js'
 import { cacheGet, cacheSet, cacheInvalidate } from '../src/utils/microCache.js'
 import { cacheKeyFromQuery, parsePaginationQuery } from '../src/utils/pagination.js'
+
+// Keep a configured Redis client so this suite exercises the production setup.
+config.upstashRedisRestUrl = 'https://redis.example.invalid'
+config.upstashRedisRestToken = 'test-only'
+const { createApp } = await import('../src/app.js')
 
 const lean = value => ({ lean: async () => value })
 
@@ -44,13 +49,23 @@ test('first-party write policy preserves public reads and rejects external write
   assert.equal(connect.mock.callCount(), 0)
 })
 
-test('visit admission deduplicates repeated events and batches analytics writes', async t => {
+test('analytics records consented submissions and enforces limits when configured Redis is unavailable', async t => {
   process.env.MONGODB_URI = 'mongodb://test.invalid/mock'
   t.after(() => { delete process.env.MONGODB_URI })
   t.mock.method(mongoose, 'connect', async () => {})
+  const fetchRequest = globalThis.fetch
+  let redisRequests = 0
+  t.mock.method(globalThis, 'fetch', (url, options) => {
+    if (String(url).startsWith(config.upstashRedisRestUrl)) {
+      redisRequests++
+      return Promise.reject(new TypeError('fetch failed'))
+    }
+    return fetchRequest(url, options)
+  })
   const bucket = new Map()
+  let overLimit = false
   t.mock.method(RateLimit, 'findOneAndUpdate', ({ key }) => {
-    const count = (bucket.get(key) || 0) + 1
+    const count = overLimit ? 121 : (bucket.get(key) || 0) + 1
     bucket.set(key, count)
     return lean({ count, windowStart: new Date() })
   })
@@ -63,17 +78,33 @@ test('visit admission deduplicates repeated events and batches analytics writes'
   const deviceWrites = t.mock.method(DeviceStats, 'bulkWrite', async () => ({}))
   t.mock.method(HourlyStats, 'updateOne', async () => ({}))
   t.mock.method(AccessLog, 'create', async () => ({}))
+  const vitalWrites = t.mock.method(WebVital, 'create', async () => ({}))
   const { post } = await withServer(t)
 
   const body = { path: '/fr/blog/0123456789abcdef01234567', visitorId: 'fixture-visitor-id-for-tests' }
   const first = await post('/api/metrics/visit', body)
+  assert.equal(first.status, 200)
   assert.deepEqual(await first.json(), { ok: true, pageviews: 1, uniqueVisitors: 1 })
   const next = await post('/api/metrics/visit', body)
   assert.deepEqual(await next.json(), { ok: true, duplicate: true })
+
+  const vital = { ...body, name: 'LCP', value: 35, rating: 'good' }
+  const vitalResponse = await post('/api/metrics/vitals', vital)
+  assert.equal(vitalResponse.status, 200)
+
+  overLimit = true
+  for (const [endpoint, payload] of [['visit', body], ['vitals', vital]]) {
+    const limited = await post(`/api/metrics/${endpoint}`, payload)
+    assert.equal(limited.status, 429)
+    assert.equal(limited.headers.get('retry-after'), '60')
+  }
+
+  assert.equal(redisRequests, 0)
   assert.equal(globalUpdates.mock.callCount(), 1)
   assert.equal(preSeed.mock.callCount(), 0)
   assert.equal(dailyWrites.mock.callCount(), 1)
   assert.equal(deviceWrites.mock.callCount(), 1)
+  assert.equal(vitalWrites.mock.callCount(), 1)
   assert.equal(dailyWrites.mock.calls[0].arguments[0][1].updateOne.filter.key, 'path:/blog')
 })
 
