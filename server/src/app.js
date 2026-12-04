@@ -8,7 +8,7 @@ import blogPages from './routes/blogPages.js'
 import { databaseRetryAfter, getDatabaseStatus, initDatabase } from './db/index.js'
 import projectsRouter from './routes/projects.js'
 import contactRouter from './routes/contact.js'
-import metricsRouter, { admitMetricsWrite } from './routes/metrics.js'
+import metricsRouter, { validateMetricsWrite } from './routes/metrics.js'
 import clickupRouter from './routes/clickup.js'
 import githubRouter from './routes/github.js'
 import leetcodeRouter from './routes/leetcode.js'
@@ -63,7 +63,7 @@ export async function createApp() {
   })
   app.use('/api/github-stats', githubRouter)
   app.use('/api/leetcode-stats', leetcodeRouter)
-  app.use('/api/metrics', admitMetricsWrite)
+  app.use('/api/metrics', validateMetricsWrite)
 
   // Wait for the shared database client before any database-backed handler runs.
   app.use(async (req, res, next) => {

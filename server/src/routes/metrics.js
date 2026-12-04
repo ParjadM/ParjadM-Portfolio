@@ -2,12 +2,11 @@ import { Router } from 'express'
 import { currentEngine } from '../db/index.js'
 import { Analytics, Visitor, AnalyticsDaily, VisitorDay, VisitorDayPath, DeviceStats, HourlyStats, AccessLog, WebVital } from '../db/mongo.js'
 import { parseUserAgent } from '../utils/userAgent.js'
-import { redisClient } from '../db/redis.js'
 import { admitTelemetry, telemetryBucket, telemetryPath, telemetryVisitor } from '../utils/telemetry.js'
 const router = Router()
 const vitalNames = ['CLS', 'INP', 'LCP', 'FCP', 'TTFB']
 
-export async function admitMetricsWrite(req, res, next) {
+export function validateMetricsWrite(req, res, next) {
   const type = req.path.toLowerCase().replace(/\/$/, '')
   if (req.method !== 'POST' || !['/visit', '/vitals'].includes(type)) return next()
   const { name, value, path, visitorId } = req.body || {}
@@ -18,16 +17,7 @@ export async function admitMetricsWrite(req, res, next) {
     return res.status(400).json({ error: 'Invalid metrics submission' })
   }
   req.metricsWrite = { visitorId: safeVisitor, path: safePath }
-  if (!redisClient) return next()
-  try {
-    const admission = await admitTelemetry(req, type.slice(1), safeVisitor, safePath)
-    if (admission === 0) return res.set('Retry-After', '60').status(429).json({ error: 'Too many requests' })
-    if (admission === 2) return res.json({ ok: true, duplicate: true })
-    req.metricsWrite.admitted = true
-    return next()
-  } catch {
-    return res.set('Cache-Control', 'no-store').status(503).json({ available: false, error: 'Metrics temporarily unavailable' })
-  }
+  return next()
 }
 
 // POST /api/metrics/visit { visitorId?: string }
@@ -38,9 +28,9 @@ router.post('/visit', async (req, res) => {
       return res.status(503).json({ available: false, error: 'Metrics temporarily unavailable' })
     }
 
-    const { visitorId, path: requestPath, admitted } = req.metricsWrite
+    const { visitorId, path: requestPath } = req.metricsWrite
     const path = telemetryBucket(requestPath)
-    const admission = admitted ? 1 : await admitTelemetry(req, 'visit', visitorId, requestPath)
+    const admission = await admitTelemetry(req, 'visit', visitorId, requestPath)
     if (admission === 0) return res.set('Retry-After', '60').status(429).json({ error: 'Too many requests' })
     if (admission === 2) return res.json({ ok: true, duplicate: true })
     const today = new Date().toISOString().slice(0, 10)
@@ -172,8 +162,8 @@ router.post('/vitals', async (req, res) => {
     if (currentEngine !== 'mongo') return res.json({ ok: true })
 
     const { name, value, rating } = req.body || {}
-    const { path, visitorId, admitted } = req.metricsWrite
-    if (!admitted && await admitTelemetry(req, 'vitals') === 0) return res.set('Retry-After', '60').status(429).json({ error: 'Too many requests' })
+    const { path, visitorId } = req.metricsWrite
+    if (await admitTelemetry(req, 'vitals') === 0) return res.set('Retry-After', '60').status(429).json({ error: 'Too many requests' })
 
     await WebVital.create({
       name,
