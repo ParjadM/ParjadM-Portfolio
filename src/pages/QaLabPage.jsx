@@ -150,10 +150,11 @@ export const QaLabPage = ({ theme }) => {
           </section>
 
           <section className="rounded-[1.75rem] border border-[var(--qa-line)] bg-[var(--qa-panel)] backdrop-blur-xl p-5 md:p-7 max-lg:rounded-2xl">
-            <h2 className="text-lg font-semibold mb-2">{t('qaLab.runTitle')}</h2>
+            <h2 id="qa-lab-local-heading" className="text-lg font-semibold mb-2">{t('qaLab.runTitle')}</h2>
             <p className="text-sm text-[var(--qa-muted)] mb-4">{t('qaLab.runBody')}</p>
             <a className="inline-block mb-4 text-sm text-white underline underline-offset-4 max-lg:inline-flex max-lg:min-h-11 max-lg:items-center" href="https://github.com/ParjadM/ParjadM-Portfolio">{t('qaLab.source')}</a>
-            <pre className="overflow-x-auto rounded-xl bg-black/50 border border-white/10 p-4 text-xs md:text-sm text-teal-100/90 font-mono leading-relaxed">
+            <pre tabIndex={0} aria-labelledby="qa-lab-local-heading" role="region" className="overflow-x-auto rounded-xl bg-black/50 border border-white/10 p-4 text-xs md:text-sm text-teal-100/90 font-mono leading-relaxed">
+<code>
 {`npm ci
 npm --prefix server ci
 npx playwright install chromium
@@ -166,6 +167,7 @@ npm run test:e2e
 npm run test:smoke
 npx lhci collect
 npx lhci assert`}
+</code>
             </pre>
           </section>
         </div>

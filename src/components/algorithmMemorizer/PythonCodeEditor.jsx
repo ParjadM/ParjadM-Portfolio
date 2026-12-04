@@ -54,10 +54,12 @@ export function PythonCodeEditor({
   placeholder = '',
   className = '',
   ariaLabel = 'Python editor',
+  keyboardHint = '',
 }) {
   const hostRef = useRef(null)
   const viewRef = useRef(null)
   const editableComp = useRef(new Compartment())
+  const accessibilityComp = useRef(new Compartment())
   const placeholderComp = useRef(new Compartment())
   const onChangeRef = useRef(onChange)
   const lockedRef = useRef(locked)
@@ -128,6 +130,7 @@ export function PythonCodeEditor({
       keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
       EditorState.tabSize.of(TAB_SIZE),
       editableComp.current.of(EditorView.editable.of(!readOnly)),
+      accessibilityComp.current.of(EditorView.contentAttributes.of({ 'aria-label': ariaLabel, 'aria-description': keyboardHint })),
       placeholderComp.current.of(
         cmPlaceholder(shadowCode ? '' : (placeholder || 'Write your Python solution…')),
       ),
@@ -306,6 +309,15 @@ export function PythonCodeEditor({
   }, [readOnly])
 
   useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: accessibilityComp.current.reconfigure(EditorView.contentAttributes.of({
+        'aria-label': ariaLabel,
+        'aria-description': keyboardHint,
+      })),
+    })
+  }, [ariaLabel, keyboardHint])
+
+  useEffect(() => {
     const view = viewRef.current
     if (!view) return
     const text = shadowCode ? '' : (placeholder || 'Write your Python solution…')
@@ -326,9 +338,6 @@ export function PythonCodeEditor({
       <div
         ref={hostRef}
         className="cm-editor relative z-10 h-full min-h-[280px] bg-transparent [&_.cm-editor]:bg-transparent [&_.cm-scroller]:bg-transparent [&_.cm-content]:bg-transparent"
-        role="textbox"
-        aria-label={ariaLabel}
-        aria-multiline="true"
       />
     </div>
   )

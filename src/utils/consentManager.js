@@ -56,6 +56,7 @@ const listeners = new Set();
 
 let initialized = false;
 let preferencesOpen = false;
+let preferencesTrigger = null;
 let bannerDismissedInMemory = false;
 let externalCmpRegionState = null;
 let lastRawJson;
@@ -257,6 +258,7 @@ function commitDecision(nextCategories, method, { clearProgressCookie = false } 
 
   bannerDismissedInMemory = true;
   preferencesOpen = false;
+  preferencesTrigger = null;
 
   const shouldClearCookie = clearProgressCookie || (prev.preferences && !normalized.preferences);
   purgeDisabledStorage(normalized, { clearProgressCookie: shouldClearCookie });
@@ -296,13 +298,21 @@ export function withdrawConsent() {
   commitDecision(DEFAULT_CATEGORIES, 'withdrawn', { clearProgressCookie: true });
 }
 
-export function openPreferences() {
+export function openPreferences(event) {
+  if (!preferencesOpen && typeof document !== 'undefined') {
+    preferencesTrigger = event?.currentTarget ?? document.activeElement;
+  }
   preferencesOpen = true;
   notify();
 }
 
+export function getPreferencesTrigger() {
+  return preferencesTrigger;
+}
+
 export function closePreferences() {
   preferencesOpen = false;
+  preferencesTrigger = null;
   notify();
 }
 
@@ -359,6 +369,7 @@ export function installConsentRuntime() {
 export function __resetConsentForTests() {
   initialized = false;
   preferencesOpen = false;
+  preferencesTrigger = null;
   bannerDismissedInMemory = false;
   externalCmpRegionState = null;
   lastRawJson = undefined;

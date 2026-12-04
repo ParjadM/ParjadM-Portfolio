@@ -101,8 +101,7 @@ export const BlogSection = ({ theme }) => {
                 {featuredPost && (
                     <Reveal className="blog-featured mb-12">
                         <h2 className="blog-list-title text-2xl font-bold text-white mb-6 text-center">{t('blog.featured')}</h2>
-                        <LocalizedLink to={`/blog/${featuredPost.id}`} className="block" aria-labelledby={`post-title-${featuredPost.id}`}>
-                            <GlassCard theme={theme} className="p-0 md:p-0 group cursor-pointer hover:scale-[1.01] transition-transform duration-300 overflow-hidden">
+                            <GlassCard theme={theme} className="linked-card p-0 md:p-0 group cursor-pointer hover:scale-[1.01] transition-transform duration-300 overflow-hidden">
                                 {featuredPost.image && (
                                   <div className="blog-card-cover w-full aspect-[21/9] overflow-hidden bg-black/20 flex items-center justify-center">
                                     <img src={featuredPost.image} alt="" className="w-full h-full object-contain" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
@@ -115,8 +114,8 @@ export const BlogSection = ({ theme }) => {
                                     </span>
                                     <span className="text-gray-400 text-xs">{featuredPost.readTime} • {formatDate(featuredPost.date, i18n.language)}</span>
                                 </div>
-                                <h3 id={`post-title-${featuredPost.id}`} lang="en" className="text-2xl font-bold text-white mb-3 group-hover:text-gray-200 transition-colors duration-300">
-                                    {featuredPost.title}
+                                <h3 lang="en" className="text-2xl font-bold text-white mb-3 group-hover:text-gray-200 transition-colors duration-300">
+                                    <LocalizedLink to={`/blog/${featuredPost.id}`} className="stretched-card-link">{featuredPost.title}</LocalizedLink>
                                 </h3>
                                 <p lang="en" className="text-gray-300 text-base mb-4 leading-relaxed">
                                     {featuredPost.excerpt}
@@ -130,7 +129,6 @@ export const BlogSection = ({ theme }) => {
                                 </div>
                                 </div>
                             </GlassCard>
-                        </LocalizedLink>
                     </Reveal>
                 )}
 
@@ -151,8 +149,7 @@ export const BlogSection = ({ theme }) => {
                         {loading && Array.from({ length: 6 }, (_, i) => <BlogCardSkeleton key={`skeleton-${i}`} />)}
                         {!loading && gridPosts.map(post => (
                             <Reveal key={post.id}>
-                            <LocalizedLink to={`/blog/${post.id}`} className="block" aria-labelledby={`post-title-${post.id}`}>
-                            <GlassCard theme={theme} className="p-0 group cursor-pointer hover:-translate-y-1 transition-transform duration-300 overflow-hidden">
+                            <GlassCard theme={theme} className="linked-card p-0 group cursor-pointer hover:-translate-y-1 transition-transform duration-300 overflow-hidden">
                                 {post.image && (
                                   <div className="blog-card-cover w-full aspect-video overflow-hidden bg-black/20 flex items-center justify-center">
                                     <img src={post.image} alt="" className="w-full h-full object-contain" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
@@ -165,8 +162,8 @@ export const BlogSection = ({ theme }) => {
                                     </span>
                                     <span className="text-gray-400 text-xs">{post.readTime}</span>
                                 </div>
-                                <h3 id={`post-title-${post.id}`} lang="en" className="text-lg font-bold text-white mb-3 group-hover:text-gray-200 transition-colors duration-300">
-                                    {post.title}
+                                <h3 lang="en" className="text-lg font-bold text-white mb-3 group-hover:text-gray-200 transition-colors duration-300">
+                                    <LocalizedLink to={`/blog/${post.id}`} className="stretched-card-link">{post.title}</LocalizedLink>
                                 </h3>
                                 <p lang="en" className="text-gray-300 text-sm mb-4 leading-relaxed">
                                     {post.excerpt}
@@ -186,7 +183,6 @@ export const BlogSection = ({ theme }) => {
                                 </div>
                                 </div>
                             </GlassCard>
-                            </LocalizedLink>
                             </Reveal>
                         ))}
                     </div>

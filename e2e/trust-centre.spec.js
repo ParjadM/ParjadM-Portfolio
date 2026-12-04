@@ -54,7 +54,11 @@ test.describe('Trust Centre & WCAG 2.2 AA Verification', () => {
     });
     expect(trackers).toEqual([]);
 
-    // Expand technical details inside an AssessmentCard & open privacy modal from Trust Centre
+    await expect(page.getByTestId('assessment-card-blacklight')).toBeHidden();
+    const privacyChecks = page.locator('summary').filter({ hasText: /^Privacy checks$/ });
+    await privacyChecks.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('assessment-card-blacklight')).toBeVisible();
     await page.getByTestId('assessment-card-blacklight').locator('summary').click();
     await expect(page.getByTestId('assessment-card-blacklight').locator('details')).toHaveAttribute('open', '');
 
@@ -62,6 +66,7 @@ test.describe('Trust Centre & WCAG 2.2 AA Verification', () => {
     await page.getByTestId('trust-open-preferences').click();
     await expect(page.getByTestId('consent-preferences-modal')).toBeVisible();
     await page.getByTestId('consent-modal-close').click();
+    await expect(page.getByTestId('trust-open-preferences')).toBeFocused();
 
     // French Trust Centre navigation & localization via More dropdown
     await page.goto('/fr');
@@ -86,6 +91,31 @@ test.describe('Trust Centre & WCAG 2.2 AA Verification', () => {
     await expect(mobileTrustLink).toHaveAttribute('aria-current', 'page');
     await expect(mobileTrustLink.locator('svg')).toBeVisible();
     await page.keyboard.press('Escape');
+  });
+
+  test('uses the same localized footer links and reachable controls at small widths', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 812 });
+    for (const { routes, base, label } of [
+      { routes: ['/', '/blog', '/trust'], base: '', label: 'Footer navigation' },
+      { routes: ['/fr', '/fr/contact', '/fr/trust'], base: '/fr', label: 'Navigation du pied de page' },
+    ]) {
+      for (const route of routes) {
+        await page.goto(route);
+        const footer = page.getByRole('contentinfo');
+        await expect(footer).toHaveCount(1);
+        const links = await footer.getByRole('navigation', { name: label }).getByRole('link').evaluateAll(elements => elements.map(link => link.getAttribute('href')));
+        expect(links).toEqual(['/', '/about', '/projects', '/blog', '/explore', '/contact', '/trust', '/privacy', '/terms'].map(path => path === '/' && base ? base : base + path));
+        await expect(footer.getByTestId('footer-cookie-settings')).toBeVisible();
+        expect(await footer.evaluate(element => element.scrollWidth <= innerWidth)).toBe(true);
+      }
+    }
+    await page.getByTestId('consent-reject-all').click();
+    const settings = page.getByTestId('footer-cookie-settings');
+    await settings.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('consent-preferences-modal')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(settings).toBeFocused();
   });
 
   test('passes WCAG 2.2 AA axe-core checks across Trust Centre and core pages in dark and light themes and responsive viewports', async ({ browser }) => {

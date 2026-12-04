@@ -23,7 +23,7 @@ export function getFocusableElements(container) {
  * while `active` is true. Tab wraps around, Escape calls onEscape, and focus
  * is restored to the previously focused element when the trap deactivates.
  */
-export function useFocusTrap(active, onEscape) {
+export function useFocusTrap(active, onEscape, returnFocusTo) {
   const containerRef = useRef(null);
   const onEscapeRef = useRef(onEscape);
   onEscapeRef.current = onEscape;
@@ -33,7 +33,7 @@ export function useFocusTrap(active, onEscape) {
     const container = containerRef.current;
     if (!container) return undefined;
 
-    const previouslyFocused = document.activeElement;
+    const previouslyFocused = returnFocusTo ?? document.activeElement;
 
     const focusables = getFocusableElements(container);
     if (focusables.length > 0) {
@@ -69,15 +69,16 @@ export function useFocusTrap(active, onEscape) {
     document.addEventListener('keydown', handleKeyDown, true);
     return () => {
       document.removeEventListener('keydown', handleKeyDown, true);
-      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+      const target = previouslyFocused?.isConnected ? previouslyFocused : document.getElementById('main-content');
+      if (typeof target?.focus === 'function') {
         try {
-          previouslyFocused.focus({ preventScroll: true });
+          target.focus({ preventScroll: true });
         } catch {
-          previouslyFocused.focus();
+          target.focus();
         }
       }
     };
-  }, [active]);
+  }, [active, returnFocusTo]);
 
   return containerRef;
 }

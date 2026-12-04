@@ -29,14 +29,14 @@ export function renderPage(template, pathname, element, { pattern = '*', pageDat
       <StaticRouter location={pathname}>
         <I18nextProvider i18n={languages[locale]}>
           <PublicPageData.Provider value={pageData}>
-            <div className="site-shell prerendered-page" data-theme="emerald">
+            <div className={`site-shell prerendered-page${fullscreen ? '' : ' site-page-shell'}`} data-theme="emerald">
               {!fullscreen && <Header theme="emerald" />}
-              <main id="main-content" className={fullscreen ? '' : 'responsive-content pt-[4.75rem] sm:pt-20 md:pt-24'}>
+              <main id="main-content" tabIndex={-1} className={fullscreen ? '' : 'responsive-content pt-[4.75rem] sm:pt-20 md:pt-24'}>
                 <Routes>
                   <Route path={pattern} element={element} />
                 </Routes>
               </main>
-              {!fullscreen && <Footer theme="emerald" />}
+              {!fullscreen && <Footer />}
             </div>
           </PublicPageData.Provider>
         </I18nextProvider>

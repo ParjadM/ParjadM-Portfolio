@@ -9,6 +9,16 @@
   outline-offset: 2px;
 }
 
+html:has(.site-page-shell) {
+  scroll-padding-block-start: 7rem;
+}
+
+@media (max-width: 1023px) {
+  html:has(.site-page-shell) {
+    scroll-padding-block: calc(6rem + env(safe-area-inset-top, 0px)) calc(9rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* Custom cursor — hide native pointer on desktop when active */
 @media (min-width: 768px) {
   body.custom-cursor-active,

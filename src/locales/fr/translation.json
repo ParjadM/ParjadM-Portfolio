@@ -350,12 +350,15 @@
   },
   "footer": {
     "navigation": "Navigation du pied de page",
+    "pages": "Pages",
+    "siteInformation": "Confidentialité et confiance",
+    "newTab": "(s’ouvre dans un nouvel onglet)",
     "trust": "Centre de confiance",
     "privacy": "Confidentialité",
     "terms": "Conditions d'utilisation",
     "cookieSettings": "Paramètres des témoins et de confidentialité",
     "adChoices": "Choix de confidentialité publicitaire",
-    "desc": "Ingénieur logiciel passionné par la création d'applications web belles et fonctionnelles, axées sur l'expérience utilisateur.",
+    "desc": "Portfolio en génie logiciel",
     "rights": "© {{year}} Tous droits réservés."
   },
   "notFound": {
@@ -518,6 +521,7 @@
     "progressNote": "Les résultats sont déclarés par ce navigateur. Un témoin distinct rend les tentatives accessibles pendant 180 jours. Effacer les données du site rompt ce lien.",
     "easyHint": "Le mode Facile affiche un guide estompé dans l'éditeur — tapez par-dessus ; le mode Difficile masque le guide.",
     "editorLabel": "Éditeur de solution Python",
+    "editorKeyboardHint": "La touche Tab indente le code. Appuyez sur Échap, puis sur Tab, pour quitter l’éditeur.",
     "testResults": "Résultats des tests",
     "history": "Tentatives récentes",
     "hiddenTest": "Test caché",
@@ -665,6 +669,9 @@
   },
   "a11y": {
     "terminalCommand": "Commande du terminal",
+    "terminalOutput": "Sortie du terminal",
+    "codeBlock": "Bloc de code",
+    "dataTable": "Tableau de données",
     "skipToContent": "Aller au contenu principal",
     "primaryNavigation": "Principale",
     "shortcuts": "Raccourcis",

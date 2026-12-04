@@ -57,7 +57,7 @@ export function ConsentBanner({ theme = 'emerald' }) {
               onClick={closeBanner}
               aria-label={t('consent.banner.close')}
               style={{ color: 'var(--contrast-muted)' }}
-              className="rounded-lg px-2 py-0.5 text-xs font-semibold hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              className="min-h-8 min-w-8 shrink-0 rounded-lg text-sm font-semibold hover:bg-white/10"
             >
               ×
             </button>
@@ -93,7 +93,7 @@ export function ConsentBanner({ theme = 'emerald' }) {
                 borderColor: 'var(--contrast-border)',
                 color: 'var(--contrast-text)',
               }}
-              className="rounded-xl border bg-white/5 px-3 py-2 text-xs font-semibold hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              className="min-h-11 rounded-xl border bg-white/5 px-3 py-2 text-xs font-semibold hover:bg-white/10"
             >
               {t('consent.actions.rejectAll')}
             </button>
@@ -101,7 +101,7 @@ export function ConsentBanner({ theme = 'emerald' }) {
               type="button"
               data-testid="consent-accept-all"
               onClick={acceptAll}
-              className={`rounded-xl px-3 py-2 text-xs font-semibold text-white shadow focus:outline-none focus:ring-2 focus:ring-emerald-300 ${accent.btnPrimary}`}
+              className={`theme-action min-h-11 rounded-xl px-3 py-2 text-xs font-semibold text-white shadow ${accent.btnPrimary}`}
             >
               {t('consent.actions.acceptAll')}
             </button>
@@ -112,7 +112,7 @@ export function ConsentBanner({ theme = 'emerald' }) {
             data-testid="consent-customize"
             onClick={openPreferences}
             style={{ color: 'var(--contrast-accent)' }}
-            className="mt-2 w-full rounded-lg py-1.5 text-center text-xs font-medium underline underline-offset-2 hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            className="mt-2 min-h-11 w-full rounded-lg py-1.5 text-center text-xs font-medium underline underline-offset-2 hover:bg-white/5"
           >
             {t('consent.actions.customize')}
           </button>

@@ -6,6 +6,7 @@ import { TRACKER_INVENTORY } from '../utils/trackerInventory.js';
 import {
   acceptAll,
   closePreferences,
+  getPreferencesTrigger,
   rejectAll,
   savePreferences,
   withdrawConsent,
@@ -17,7 +18,7 @@ export function ConsentPreferencesModal({ state, theme = 'emerald' }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('fr') ? 'fr' : 'en';
   const accent = getAccent(theme);
-  const dialogRef = useFocusTrap(true, closePreferences);
+  const dialogRef = useFocusTrap(true, closePreferences, getPreferencesTrigger());
   const [showInventory, setShowInventory] = useState(false);
   const [draft, setDraft] = useState({
     preferences: Boolean(state.categories?.preferences),
@@ -86,7 +87,7 @@ export function ConsentPreferencesModal({ state, theme = 'emerald' }) {
               borderColor: 'var(--contrast-border)',
               color: 'var(--contrast-text)',
             }}
-            className="rounded-lg border px-2.5 py-1 text-xs font-semibold hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            className="min-h-11 min-w-11 shrink-0 rounded-lg border px-2.5 text-sm font-semibold hover:bg-white/10"
           >
             ✕
           </button>
@@ -133,7 +134,7 @@ export function ConsentPreferencesModal({ state, theme = 'emerald' }) {
                     <label htmlFor={switchId} className="text-sm font-semibold cursor-pointer">
                       {t(`consent.categories.${categoryKey}.title`)}
                     </label>
-                    <p className="mt-0.5 text-xs leading-relaxed" style={{ color: 'var(--contrast-muted)' }}>
+                    <p id={`${switchId}-description`} className="mt-0.5 text-xs leading-relaxed" style={{ color: 'var(--contrast-muted)' }}>
                       {t(`consent.categories.${categoryKey}.description`)}
                     </p>
                   </div>
@@ -144,6 +145,7 @@ export function ConsentPreferencesModal({ state, theme = 'emerald' }) {
                     data-testid={`consent-toggle-${categoryKey}`}
                     aria-checked={enabled}
                     aria-label={t(`consent.categories.${categoryKey}.title`)}
+                    aria-describedby={`${switchId}-description`}
                     onClick={() => toggleCategory(categoryKey)}
                     className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400 ${
                       enabled
@@ -168,20 +170,24 @@ export function ConsentPreferencesModal({ state, theme = 'emerald' }) {
             type="button"
             data-testid="consent-inventory-toggle"
             onClick={() => setShowInventory((prev) => !prev)}
+            aria-expanded={showInventory}
+            aria-controls="consent-tracker-inventory"
             style={{ color: 'var(--contrast-accent)' }}
-            className="text-xs font-semibold underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            className="min-h-11 text-start text-sm font-semibold underline underline-offset-2"
           >
             {showInventory ? t('consent.modal.hideInventory') : t('consent.modal.showInventory')} ({TRACKER_INVENTORY.length})
           </button>
 
-          {showInventory && (
-            <div
+            <ul
+              id="consent-tracker-inventory"
               data-testid="consent-inventory-list"
+              hidden={!showInventory}
+              role="list"
               style={{ borderColor: 'var(--contrast-border)' }}
-              className="mt-2.5 max-h-56 overflow-y-auto rounded-xl border bg-black/20 p-3 space-y-2.5"
+              className="mt-2.5 rounded-xl border bg-black/20 p-3 space-y-2.5 [overflow-wrap:anywhere]"
             >
               {TRACKER_INVENTORY.map((item) => (
-                <div
+                <li
                   key={item.name}
                   style={{ borderColor: 'var(--contrast-border)' }}
                   className="border-b pb-2 last:border-b-0 last:pb-0 text-xs"
@@ -196,10 +202,9 @@ export function ConsentPreferencesModal({ state, theme = 'emerald' }) {
                     {item.provider} · {item.type} · {item.duration}
                   </p>
                   <p className="mt-0.5 text-[11px]">{item.purpose[locale] || item.purpose.en}</p>
-                </div>
+                </li>
               ))}
-            </div>
-          )}
+            </ul>
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t pt-4" style={{ borderColor: 'var(--contrast-border)' }}>
@@ -212,7 +217,7 @@ export function ConsentPreferencesModal({ state, theme = 'emerald' }) {
                 borderColor: 'var(--contrast-border)',
                 color: 'var(--contrast-text)',
               }}
-              className="rounded-xl border bg-white/5 px-3.5 py-2 text-xs font-semibold hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              className="min-h-11 rounded-xl border bg-white/5 px-3.5 py-2 text-sm font-semibold hover:bg-white/10"
             >
               {t('consent.actions.rejectAll')}
             </button>
@@ -221,7 +226,7 @@ export function ConsentPreferencesModal({ state, theme = 'emerald' }) {
                 type="button"
                 data-testid="consent-withdraw-btn"
                 onClick={withdrawConsent}
-                className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-2 text-xs font-semibold hover:bg-rose-500/25 focus:outline-none focus:ring-2 focus:ring-rose-400"
+                className="min-h-11 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-2 text-sm font-semibold hover:bg-rose-500/25"
               >
                 {t('consent.actions.withdraw')}
               </button>
@@ -237,7 +242,7 @@ export function ConsentPreferencesModal({ state, theme = 'emerald' }) {
                 borderColor: 'var(--contrast-border)',
                 color: 'var(--contrast-text)',
               }}
-              className="rounded-xl border bg-white/10 px-3.5 py-2 text-xs font-semibold hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              className="min-h-11 rounded-xl border bg-white/10 px-3.5 py-2 text-sm font-semibold hover:bg-white/15"
             >
               {t('consent.actions.savePreferences')}
             </button>
@@ -245,7 +250,7 @@ export function ConsentPreferencesModal({ state, theme = 'emerald' }) {
               type="button"
               data-testid="consent-modal-accept-all"
               onClick={acceptAll}
-              className={`rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow focus:outline-none focus:ring-2 focus:ring-emerald-300 ${accent.btnPrimary}`}
+              className={`theme-action min-h-11 rounded-xl px-3.5 py-2 text-sm font-semibold text-white shadow ${accent.btnPrimary}`}
             >
               {t('consent.actions.acceptAll')}
             </button>

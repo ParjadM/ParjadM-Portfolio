@@ -41,11 +41,11 @@ export const AdminLoginPage = ({ theme }) => {
   const gradientClass = getAccent(theme).gradientBtn;
 
   return (
-    <section className="min-h-screen flex items-center justify-center py-20 px-4 bg-gray-950">
+    <section lang="en" className="min-h-screen flex items-center justify-center py-20 px-4 bg-gray-950">
       <SEO title="Admin Login — Parjad Minooei" description="Private admin area." noindex canonicalPath="/admin/login" englishOnly />
       <div className="container mx-auto max-w-md w-full">
         <GlassCard className="p-8" theme={theme}>
-          <h2 className="text-3xl font-bold text-white mb-6 text-center">Admin Login</h2>
+          <h1 className="text-3xl font-bold text-white mb-6 text-center">Admin Login</h1>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label htmlFor="admin-username" className="block text-sm text-gray-300 mb-2">Username</label>

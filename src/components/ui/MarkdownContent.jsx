@@ -1,6 +1,7 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { useTranslation } from 'react-i18next';
 import { indexArticleHeadings } from '../../utils/extractHeadings.js';
 
 const components = {
@@ -11,9 +12,7 @@ const components = {
   ul: ({ node, ...props }) => <ul className="mb-4 list-disc pl-6 space-y-2" {...props} />,
   ol: ({ node, ...props }) => <ol className="mb-4 list-decimal pl-6 space-y-2" {...props} />,
   a: ({ node, ...props }) => <a className="text-emerald-400 hover:text-emerald-300 underline" {...props} />,
-  pre: ({ node, ...props }) => <pre className="markdown-pre mb-4 rounded-lg border border-white/10 bg-black/50" {...props} />,
   code: ({ node, className, ...props }) => <code className={`markdown-code ${className || ''}`} {...props} />,
-  table: ({ children }) => <div className="markdown-table"><table>{children}</table></div>,
   img: ({ node, ...props }) => <img alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" {...props} />,
   blockquote: ({ node, ...props }) => <blockquote className="border-l-4 border-emerald-500 pl-4 italic text-gray-400 mb-4" {...props} />,
 };
@@ -37,12 +36,18 @@ function structureArticleHeadings({ title }) {
 
 export const MarkdownContent = ({ content, className = '', lang, articleTitle, onHeadings }) => {
   const container = useRef(null);
+  const { t } = useTranslation();
+  const markdownComponents = useMemo(() => ({
+    ...components,
+    pre: ({ node, ...props }) => <pre {...props} role="region" tabIndex={0} aria-label={t('a11y.codeBlock', { lng: lang })} className="markdown-pre mb-4 rounded-lg border border-white/10 bg-black/50" />,
+    table: ({ children }) => <div className="markdown-table" role="region" tabIndex={0} aria-label={t('a11y.dataTable', { lng: lang })}><table>{children}</table></div>,
+  }), [t, lang]);
   useLayoutEffect(() => {
     if (onHeadings) onHeadings(indexArticleHeadings(container.current));
   }, [articleTitle, content, onHeadings]);
   return (
     <div ref={container} lang={lang} className={`reading-content text-gray-300 leading-7 ${className}`}>
-      <ReactMarkdown remarkPlugins={articleTitle ? [remarkGfm, [structureArticleHeadings, { title: articleTitle }]] : [remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={articleTitle ? [remarkGfm, [structureArticleHeadings, { title: articleTitle }]] : [remarkGfm]} components={markdownComponents}>
         {content || ''}
       </ReactMarkdown>
     </div>
