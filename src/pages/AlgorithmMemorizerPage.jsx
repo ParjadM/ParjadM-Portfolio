@@ -434,6 +434,7 @@ export const AlgorithmMemorizerPage = ({ theme }) => {
                   </div>
                 )}
 
+                <p className="text-sm text-gray-400">{t('algoMem.editorKeyboardHint')}</p>
                 <PythonCodeEditor
                   value={code}
                   onChange={setCode}
@@ -442,6 +443,7 @@ export const AlgorithmMemorizerPage = ({ theme }) => {
                   shadowCode={mode === 'easy' ? (detail?.skeleton || '') : ''}
                   placeholder={mode === 'easy' ? '' : undefined}
                   ariaLabel={t('algoMem.editorLabel')}
+                  keyboardHint={t('algoMem.editorKeyboardHint')}
                   className="min-h-[320px]"
                 />
 

@@ -3,8 +3,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { useFocusTrap } from './useFocusTrap.js';
 
-const TrapPanel = ({ active, onEscape }) => {
-    const trapRef = useFocusTrap(active, onEscape);
+const TrapPanel = ({ active, onEscape, returnFocusTo }) => {
+    const trapRef = useFocusTrap(active, onEscape, returnFocusTo);
     return (
         <div ref={trapRef} data-testid="panel">
             <button type="button">First</button>
@@ -65,5 +65,15 @@ describe('useFocusTrap', () => {
         rerender(<TrapPanel active={false} onEscape={() => {}} />);
         expect(document.activeElement).toBe(outside);
         outside.remove();
+    });
+
+    it('restores the opener when focus moved while the dialog was loading', () => {
+        const outside = render(<><button type="button">Open settings</button><button type="button">Page action</button></>);
+        const opener = outside.getByRole('button', { name: 'Open settings' });
+        outside.getByRole('button', { name: 'Page action' }).focus();
+
+        const panel = render(<TrapPanel active onEscape={() => {}} returnFocusTo={opener} />);
+        panel.unmount();
+        expect(document.activeElement).toBe(opener);
     });
 });

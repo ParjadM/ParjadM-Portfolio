@@ -107,6 +107,7 @@ export const CliMode = ({ theme }) => {
     return (
         <section className={`min-h-screen flex items-center justify-center py-24 px-4 bg-black relative ${isExiting ? 'animate-crt-off' : 'animate-fade-in'}`}>
             <SEO titleKey="seo.cliTitle" descriptionKey="seo.cliDesc" />
+            <h1 className="sr-only">{t('explore.links.cli.label')}</h1>
             <BackgroundBlobs theme="terminal" darkMode customBlobClasses={{ blob1: 'bg-green-500/10', blob2: 'bg-emerald-400/10', blob3: 'bg-lime-500/10' }} />
             <div className="container mx-auto max-w-4xl z-10 flex flex-col h-full">
                 <div className="mb-6 flex justify-between items-center">
@@ -123,10 +124,12 @@ export const CliMode = ({ theme }) => {
                         <div className="flex-1 text-center text-xs text-gray-400 font-sans tracking-widest uppercase">guest@parjadm-os</div>
                     </div>
                     <div className="p-6 h-[60vh] overflow-y-auto flex flex-col scrollbar-thin scrollbar-thumb-green-500/50" onClick={() => document.getElementById('cli-input')?.focus()}>
-                        <div className="flex-1 space-y-2 text-sm md:text-base">
+                        <div role="log" aria-label={t('a11y.terminalOutput')} className="flex-1 space-y-2 break-words text-sm md:text-base">
                             {history.map((entry, idx) => (
                                 <div key={idx} className={`${entry.type === 'error' ? 'text-red-400' : entry.type === 'user' ? 'text-white font-bold' : 'text-green-400'}`}>
-                                    {entry.animated && !reducedMotion && entry.type !== 'user' ? <TypewriterText text={entry.text} speed={10} /> : <span className="whitespace-pre-wrap">{entry.text}</span>}
+                                    {entry.animated && !reducedMotion && entry.type !== 'user' ? (
+                                        <><span aria-hidden="true"><TypewriterText text={entry.text} speed={10} /></span><span className="sr-only">{entry.text}</span></>
+                                    ) : <span className="whitespace-pre-wrap">{entry.text}</span>}
                                 </div>
                             ))}
                             <div ref={bottomRef} />

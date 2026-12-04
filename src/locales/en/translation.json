@@ -350,12 +350,15 @@
   },
   "footer": {
     "navigation": "Footer navigation",
+    "pages": "Pages",
+    "siteInformation": "Privacy & trust",
+    "newTab": "(opens in a new tab)",
     "trust": "Trust Centre",
     "privacy": "Privacy policy",
     "terms": "Terms of service",
     "cookieSettings": "Privacy & cookie settings",
     "adChoices": "Advertising privacy choices",
-    "desc": "Software Engineer passionate about creating beautiful, functional web applications with a focus on user experience.",
+    "desc": "Software engineering portfolio",
     "rights": "© {{year}} All rights reserved."
   },
   "notFound": {
@@ -518,6 +521,7 @@
     "progressNote": "Results are reported by this browser. A separate progress cookie keeps attempts available for 180 days. Clearing site data breaks that link.",
     "easyHint": "Easy mode shows faded guide code in the editor — type over it; Hard mode hides the guide.",
     "editorLabel": "Python solution editor",
+    "editorKeyboardHint": "Tab indents your code. Press Escape, then Tab, to leave the editor.",
     "testResults": "Test results",
     "history": "Recent attempts",
     "hiddenTest": "Hidden test",
@@ -665,6 +669,9 @@
   },
   "a11y": {
     "terminalCommand": "Terminal command",
+    "terminalOutput": "Terminal output",
+    "codeBlock": "Code block",
+    "dataTable": "Data table",
     "skipToContent": "Skip to main content",
     "primaryNavigation": "Primary",
     "shortcuts": "Shortcuts",

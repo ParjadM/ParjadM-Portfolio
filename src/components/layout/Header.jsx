@@ -393,7 +393,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
 
     return (
         <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
-            <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-black focus:text-white focus:px-3 focus:py-2 focus:rounded">
+            <a href="#main-content" className="site-skip-link sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-20 focus:px-4 focus:py-3 focus:rounded">
                 {t('a11y.skipToContent')}
             </a>
 

@@ -77,9 +77,13 @@
   background: var(--contrast-field);
   color: var(--contrast-text);
 }
-:is(.site-shell, .theme-popover) :is(a, button, input, textarea, select, summary):focus-visible {
+:is(.site-shell, .theme-popover) :is(a, button, input, textarea, select, summary, [tabindex="0"]):focus-visible {
   outline: 2px solid var(--contrast-accent);
   outline-offset: 3px;
+}
+.site-skip-link:focus {
+  color: var(--contrast-text);
+  background: var(--contrast-surface);
 }
 .site-shell :is(.theme-action, .primary-button),
 .site-shell .theme-action .text-white {
@@ -295,17 +299,12 @@
   ) {
   border-color: var(--contrast-border);
 }
-/* Gradient headings must remain clipped, including footer rules that reset background. */
+/* Keep the background clipped to gradient headings. */
 .site-shell .bg-clip-text {
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-}
-.site-shell .site-footer h2 {
-  background-image: none;
-  color: var(--contrast-accent);
-  -webkit-text-fill-color: currentColor;
 }
 /* Keep header hover decoration from washing out small language labels. */
 .site-shell header .glass-card > div:not(:last-child) {

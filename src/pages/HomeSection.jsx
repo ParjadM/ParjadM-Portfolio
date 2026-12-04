@@ -136,17 +136,16 @@ export const HomeSection = ({ theme }) => {
                 : { to: internal ? url : '/projects' };
               return (
               <Reveal key={project.id || project.title}>
-                <CardLink {...destination} aria-label={project.title} className="block h-full">
-                  <GlassCard className="p-0 flex flex-col overflow-hidden h-full cursor-pointer">
+                  <GlassCard className="linked-card p-0 flex flex-col overflow-hidden h-full cursor-pointer">
                     <div className="w-full aspect-video bg-gradient-to-br from-white/5 to-white/10 overflow-hidden">
                       {project.image ? (
-                        <img src={project.image} alt={project.title} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+                        <img src={project.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-500 text-sm font-semibold">{project.title}</div>
+                        <div aria-hidden="true" className="w-full h-full flex items-center justify-center text-gray-500 text-sm font-semibold">{project.title}</div>
                       )}
                     </div>
                     <div className="home-card-copy p-6 flex flex-col flex-grow">
-                      <h3 className="text-xl font-bold text-white mb-2">{project.title}</h3>
+                      <h3 className="text-xl font-bold text-white mb-2"><CardLink {...destination} className="stretched-card-link">{project.title}</CardLink></h3>
                       <div className="home-project-tags flex flex-wrap gap-2 mb-3 min-h-[1.75rem]">
                         {(project.tags || []).slice(0, 3).map((tag) => (
                           <span key={tag} className={`${tagClasses} text-xs font-semibold px-2.5 py-1 rounded-full`}>{tag}</span>
@@ -155,7 +154,6 @@ export const HomeSection = ({ theme }) => {
                       <p className="text-gray-300 text-sm line-clamp-3">{project.description}</p>
                     </div>
                   </GlassCard>
-                </CardLink>
               </Reveal>
               );
             })}
@@ -195,16 +193,14 @@ export const HomeSection = ({ theme }) => {
           <div className="home-post-grid grid grid-cols-1 md:grid-cols-2 gap-6">
             {latestPosts.map((post) => (
               <Reveal key={post.id}>
-                <LocalizedLink to={`/blog/${post.id}`} className="block h-full">
-                  <GlassCard className="home-card-copy p-6 h-full cursor-pointer">
+                  <GlassCard className="linked-card home-card-copy p-6 h-full cursor-pointer">
                     <div className="home-post-meta flex items-center justify-between mb-3">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${tagClasses}`}>{post.category || 'personal'}</span>
                       <span className="text-gray-400 text-xs">{formatDate(post.date, i18n.language)}</span>
                     </div>
-                    <h3 className="text-lg font-bold text-white mb-2 line-clamp-2">{post.title}</h3>
-                    <p className="text-gray-300 text-sm line-clamp-3">{post.excerpt}</p>
+                    <h3 lang="en" className="text-lg font-bold text-white mb-2 line-clamp-2"><LocalizedLink to={`/blog/${post.id}`} className="stretched-card-link">{post.title}</LocalizedLink></h3>
+                    <p lang="en" className="text-gray-300 text-sm line-clamp-3">{post.excerpt}</p>
                   </GlassCard>
-                </LocalizedLink>
               </Reveal>
             ))}
           </div>

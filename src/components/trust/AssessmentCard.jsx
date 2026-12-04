@@ -1,14 +1,6 @@
 import React from 'react';
 import { ExternalLink, ChevronDown } from 'lucide-react';
-import { ScoreGauge } from './ScoreGauge.jsx';
 import { StatusBadge } from './StatusBadge.jsx';
-
-const CATEGORY_LABELS = {
-  privacy: { en: 'Privacy', fr: 'Confidentialité' },
-  cybersecurity: { en: 'Cybersecurity', fr: 'Cybersécurité' },
-  performance: { en: 'Performance', fr: 'Performance' },
-  accessibility: { en: 'Accessibility', fr: 'Accessibilité' },
-};
 
 function formatDate(iso, locale) {
   try {
@@ -40,11 +32,11 @@ function pickLocalized(value, locale) {
   return value[locale] || value.en;
 }
 
-/** Enterprise assessment card showing verified score, findings, scope, and expandable evidence. */
+/** Shows a dated assessment and the details needed to interpret its result. */
 export function AssessmentCard({ item, locale = 'en', accentHex = 'var(--contrast-accent)' }) {
-  const categoryName = CATEGORY_LABELS[item.category]?.[locale] || item.category;
-  const displayLabel = pickLocalized(item.metricDisplay, locale) || null;
-  const gradeLabel = pickLocalized(item.grade, locale) || null;
+  const score = item.maxScore > 0 && typeof item.score === 'number' ? `${item.score}/${item.maxScore}` : null;
+  const grade = pickLocalized(item.grade, locale);
+  const result = pickLocalized(item.metricDisplay, locale) || score || grade;
   const highlights = item.highlights?.[locale] || item.highlights?.en || [];
   const scope = item.assessmentScope?.[locale] || item.assessmentScope?.en;
   const limitations = item.knownLimitations?.[locale] || item.knownLimitations?.en;
@@ -52,37 +44,23 @@ export function AssessmentCard({ item, locale = 'en', accentHex = 'var(--contras
   const detailsLabel = locale === 'fr' ? 'Détails techniques et historique' : 'Technical details & history';
   const viewReportLabel = locale === 'fr' ? 'Rapport externe' : 'External report';
   const dateLabel = DATE_LABELS[item.verificationStatus]?.[locale] || DATE_LABELS.verified[locale];
-  const isIncomplete = item.verificationStatus === 'manual_verification_required' || item.verificationStatus === 'inconclusive';
 
   return (
     <article
-      style={{ backgroundColor: 'var(--contrast-surface)', borderColor: 'var(--surface-border)' }}
-      className="flex flex-col justify-between rounded-2xl border p-5 sm:p-6 shadow-lg transition-all"
+      style={{ backgroundColor: 'var(--contrast-surface-elevated)', borderColor: 'var(--surface-border)' }}
+      className="flex min-w-0 flex-col justify-between rounded-xl border p-4"
       data-testid={`assessment-card-${item.id}`}
     >
       <div>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-gray-300">
-                {categoryName}
-              </span>
-              <StatusBadge status={item.verificationStatus} locale={locale} />
-              {(item.secondaryStatuses || []).map((tag) => (
-                <StatusBadge key={`${item.id}-${tag}`} status={tag} locale={locale} />
-              ))}
-            </div>
-            <h3 className="text-lg font-bold text-white leading-snug">{item.provider}</h3>
+        <div className="space-y-2">
+          <h3 className="text-lg font-semibold text-white leading-snug">{item.provider}</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={item.verificationStatus} locale={locale} />
+            {(item.secondaryStatuses || []).map((tag) => (
+              <StatusBadge key={`${item.id}-${tag}`} status={tag} locale={locale} />
+            ))}
           </div>
-
-          <ScoreGauge
-            score={item.score}
-            maxScore={item.maxScore}
-            displayLabel={displayLabel}
-            grade={gradeLabel}
-            accentHex={accentHex}
-            muted={isIncomplete}
-          />
+          {result && <div className="text-sm font-semibold text-white">{result}</div>}
         </div>
 
         <ul className="mt-4 space-y-2 text-sm text-gray-300">
@@ -106,7 +84,8 @@ export function AssessmentCard({ item, locale = 'en', accentHex = 'var(--contras
               href={item.evidenceLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold underline underline-offset-4 hover:opacity-80"
+              aria-label={`${viewReportLabel} · ${item.provider}`}
+              className="inline-flex min-h-11 items-center gap-1 font-semibold underline underline-offset-4"
               style={{ color: 'var(--contrast-accent)' }}
             >
               <span>{viewReportLabel}</span>
@@ -115,12 +94,12 @@ export function AssessmentCard({ item, locale = 'en', accentHex = 'var(--contras
           )}
         </div>
 
-        <details className="group rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold text-gray-200 select-none">
+        <details className="group rounded-lg border border-white/10 bg-white/[0.03] px-3 text-sm">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold text-gray-200">
             <span>{detailsLabel}</span>
             <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
-          <div className="mt-3 space-y-2.5 border-t border-white/10 pt-2.5 leading-relaxed text-gray-300">
+          <div className="space-y-2.5 border-t border-white/10 py-2.5 leading-relaxed text-gray-300">
             <p>
               <strong className="text-white">{locale === 'fr' ? 'Cible :' : 'Target:'}</strong>{' '}
               <code>{item.testedUrl}</code> ·{' '}

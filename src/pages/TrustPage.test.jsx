@@ -54,18 +54,19 @@ describe('TrustPage and trustAssessments dataset', () => {
     expect(serialized).not.toMatch(/JWT_SECRET|SMTP_PASS|ADMIN_PASSWORD|MONGO_URI/i);
   });
 
-  it('renders all 7 sections in English, filters privacy cards cleanly, and triggers consent preferences', () => {
+  it('shows the plain-language summary and keeps dated evidence behind disclosures', () => {
     const prefSpy = vi.spyOn(consentManager, 'openPreferences').mockImplementation(() => {});
     renderTrust('/trust');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Trust Centre' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '1. Executive Overview' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '2. Privacy & Data Protection' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '3. Cybersecurity Controls' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '4. Engineering & Automated Testing' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '5. Performance & Accessibility' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '6. Continuous Improvement History' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '7. Evidence, Methodology & Exceptions' })).toBeInTheDocument();
+    for (const name of ['Privacy', 'Security', 'Accessibility', 'Audit results']) {
+      expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
+    }
+
+    const privacySummary = screen.getByText('Privacy checks').closest('summary');
+    expect(privacySummary.parentElement).not.toHaveAttribute('open');
+    fireEvent.click(privacySummary);
+    expect(privacySummary.parentElement).toHaveAttribute('open');
 
     expect(screen.getByTestId('assessment-card-blacklight')).toBeInTheDocument();
     expect(screen.getByTestId('assessment-card-siteprivacyscore')).toBeInTheDocument();
@@ -76,10 +77,6 @@ describe('TrustPage and trustAssessments dataset', () => {
     expect(screen.getByTestId('assessment-card-dependency-audit')).toHaveTextContent(/Verified Locally/i);
     expect(screen.getByTestId('assessment-card-axe-core')).toHaveTextContent(/Verified Live/i);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Verified Live' }));
-    expect(screen.getByTestId('assessment-card-blacklight')).toBeInTheDocument();
-    expect(screen.queryByTestId('assessment-card-siteprivacyscore')).toBeNull();
-
     fireEvent.click(screen.getByTestId('trust-open-preferences'));
     expect(prefSpy).toHaveBeenCalledOnce();
   });
@@ -87,7 +84,8 @@ describe('TrustPage and trustAssessments dataset', () => {
   it('renders localized French copy cleanly on /fr/trust', () => {
     renderTrust('/fr/trust');
     expect(screen.getByRole('heading', { level: 1, name: 'Centre de confiance' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '1. Aperçu exécutif' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '4. Ingénierie et tests automatisés' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Vos choix de confidentialité' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Résultats des audits' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Signaler un obstacle à l’accessibilité' })).toHaveAttribute('href', '/fr/contact');
   });
 });
