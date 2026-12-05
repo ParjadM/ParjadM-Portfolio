@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { adminJson } from '../../utils/adminApi.js';
 import { SEO } from '../../components/SEO.jsx';
 import { AdminProvider } from './AdminContext.jsx';
-import { AdminLayout } from './AdminLayout.jsx';
+import { AdminLayout, TABS } from './AdminLayout.jsx';
 import { AdminPanelSkeleton } from './components/AdminSkeleton.jsx';
 
 function lazyAdmin(factory, name) {
@@ -31,10 +31,15 @@ const AdminAlgorithmMemorizer = lazyAdmin(() => import('./AdminAlgorithmMemorize
 
 function AdminDashboardContent({ theme }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') || 'home';
+  const requestedTab = searchParams.get('tab');
+  const activeTab = TABS.find(({ id }) => id === requestedTab)?.id ?? 'home';
   const [dbStatus, setDbStatus] = useState(null);
 
-  const setTab = (tab) => setSearchParams({ tab }, { replace: true });
+  const setTab = (tab) => {
+    if (tab === activeTab) return;
+    setSearchParams({ tab }, { replace: true });
+    window.scrollTo(0, 0);
+  };
 
   useEffect(() => {
     adminJson('/api/admin/db-status').then(setDbStatus).catch(() => {});

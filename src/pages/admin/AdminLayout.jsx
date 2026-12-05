@@ -1,34 +1,152 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAdmin } from './AdminContext.jsx';
 import { getAdminLoginPath } from '../../utils/i18nRouting.js';
+import { SITE_NAME } from '../../config/site.js';
 import {
   LayoutDashboard, FileText, FolderKanban, BarChart3, Bot, DollarSign,
-  MessageSquare, Store, Mail, Image, ScrollText, LogOut, ExternalLink, Code2,
+  MessageSquare, Store, Mail, Image, ScrollText, LogOut, ExternalLink, Code2, Menu, X,
 } from 'lucide-react';
+import './AdminLayout.css';
 
-const TABS = [
-  { id: 'home', label: 'Overview', icon: LayoutDashboard },
-  { id: 'blog', label: 'Blog', icon: FileText },
-  { id: 'projects', label: 'Projects', icon: FolderKanban },
-  { id: 'algorithms', label: 'Algorithms', icon: Code2 },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3, wide: true },
-  { id: 'contact', label: 'Contact', icon: Mail, badgeKey: 'unreadContacts' },
-  { id: 'app_store', label: 'App Store', icon: Store, badgeKey: 'pendingApps' },
-  { id: 'ai', label: 'AI Context', icon: Bot },
-  { id: 'ai_cost', label: 'AI Cost', icon: DollarSign },
-  { id: 'interview_ai', label: 'Interview AI', icon: MessageSquare },
-  { id: 'media', label: 'Media', icon: Image },
-  { id: 'audit', label: 'Audit log', icon: ScrollText },
+const NAVIGATION_GROUPS = [
+  {
+    label: '',
+    tabs: [{ id: 'home', label: 'Overview', icon: LayoutDashboard, wide: true }],
+  },
+  {
+    label: 'Content',
+    tabs: [
+      { id: 'blog', label: 'Blog', icon: FileText },
+      { id: 'projects', label: 'Projects', icon: FolderKanban },
+      { id: 'algorithms', label: 'Algorithms', icon: Code2 },
+      { id: 'media', label: 'Media', icon: Image },
+    ],
+  },
+  {
+    label: 'Operations',
+    tabs: [
+      { id: 'analytics', label: 'Analytics', icon: BarChart3, wide: true },
+      { id: 'contact', label: 'Contact', icon: Mail, badgeKey: 'unreadContacts', badgeLabel: 'unread' },
+      { id: 'app_store', label: 'App Store', icon: Store, badgeKey: 'pendingApps', badgeLabel: 'pending' },
+      { id: 'audit', label: 'Audit log', icon: ScrollText },
+    ],
+  },
+  {
+    label: 'AI',
+    tabs: [
+      { id: 'ai', label: 'AI Context', icon: Bot },
+      { id: 'ai_cost', label: 'AI Cost', icon: DollarSign },
+      { id: 'interview_ai', label: 'Interview AI', icon: MessageSquare },
+    ],
+  },
 ];
+const TABS = NAVIGATION_GROUPS.flatMap(({ tabs }) => tabs);
+
+function AdminBrand({ compact = false }) {
+  return (
+    <div className="admin-brand">
+      <span className="admin-brand-mark" aria-hidden="true">pm<span>.</span></span>
+      <span className="admin-brand-label">
+        <span className={compact ? 'sr-only' : undefined}>{SITE_NAME}</span>
+        <span>Admin</span>
+      </span>
+    </div>
+  );
+}
+
+function AdminNavigation({ activeTab, badges, onSelect }) {
+  return (
+    <nav className="admin-navigation" aria-label="Admin navigation">
+      {NAVIGATION_GROUPS.map(({ label, tabs }) => (
+        <div className="admin-navigation-group" key={label}>
+          {label && <p className="admin-navigation-label">{label}</p>}
+          <ul>
+            {tabs.map(({ id, label: tabLabel, icon: Icon, badgeKey, badgeLabel }) => {
+              const badge = badges[badgeKey] || 0;
+
+              return (
+                <li key={id}>
+                  <button
+                    type="button"
+                    className="admin-navigation-link"
+                    aria-current={activeTab === id ? 'page' : undefined}
+                    onClick={() => onSelect(id)}
+                  >
+                    <Icon size={18} aria-hidden="true" />
+                    <span>{tabLabel}</span>
+                    {badge > 0 && (
+                      <span className="admin-navigation-badge">
+                        {badge}<span className="sr-only"> {badgeLabel}</span>
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function AdminNavigationFooter({ showSiteLink, logoutError, onLogout }) {
+  return (
+    <div className="admin-navigation-footer">
+      {showSiteLink && (
+        <Link to="/" className="admin-navigation-link">
+          <ExternalLink size={18} aria-hidden="true" /> Back to site
+        </Link>
+      )}
+      <button type="button" onClick={onLogout} className="admin-navigation-link">
+        <LogOut size={18} aria-hidden="true" /> Log out
+      </button>
+      {logoutError && <p role="alert" className="admin-logout-error">{logoutError}</p>}
+    </div>
+  );
+}
 
 export const AdminLayout = ({ children, activeTab = 'home', setTab }) => {
   const navigate = useNavigate();
   const { badges, refreshBadges } = useAdmin();
   const [logoutError, setLogoutError] = useState('');
-  const isWide = TABS.find((t) => t.id === activeTab)?.wide;
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const drawerRef = useRef(null);
+  const mainRef = useRef(null);
+  const previousTab = useRef(null);
+  const currentTab = TABS.find(({ id }) => id === activeTab) ?? TABS[0];
 
-  useEffect(() => { refreshBadges(); }, [refreshBadges]);
+  useEffect(() => {
+    const isFirstTab = previousTab.current === null;
+    const enteredOverview = currentTab.id === 'home' && previousTab.current !== 'home';
+    previousTab.current = currentTab.id;
+    if (isFirstTab || enteredOverview) refreshBadges();
+  }, [currentTab.id, refreshBadges]);
+
+  useEffect(() => {
+    const tablet = window.matchMedia?.('(min-width: 768px)');
+    if (!tablet) return undefined;
+    const closeOnResize = (event) => {
+      if (event.matches && drawerRef.current?.open) drawerRef.current.close();
+    };
+    tablet.addEventListener('change', closeOnResize);
+    return () => tablet.removeEventListener('change', closeOnResize);
+  }, []);
+
+  const openMenu = () => {
+    drawerRef.current.showModal();
+    setIsMenuOpen(true);
+  };
+
+  const selectTab = (id) => {
+    if (drawerRef.current.open) {
+      drawerRef.current.close();
+      mainRef.current.focus({ preventScroll: true });
+    }
+    if (id === activeTab) return;
+    setTab?.(id);
+  };
 
   const handleLogout = async () => {
     setLogoutError('');
@@ -44,48 +162,70 @@ export const AdminLayout = ({ children, activeTab = 'home', setTab }) => {
     setLogoutError('Could not log out. Try again.');
   };
 
+  const navigation = <AdminNavigation activeTab={currentTab.id} badges={badges} onSelect={selectTab} />;
+
   return (
-    <div className="min-h-screen bg-gray-950 text-white flex flex-col lg:flex-row">
-      <aside className="lg:w-56 shrink-0 border-b lg:border-b-0 lg:border-r border-white/10 bg-gray-900/80 backdrop-blur-xl">
-        <div className="p-4 flex items-center justify-between lg:block">
-          <div>
-            <h1 className="font-bold text-lg">Admin</h1>
-            <Link to="/" className="text-xs text-gray-400 hover:text-emerald-400 flex items-center gap-1 mt-1">
-              <ExternalLink className="w-3 h-3" /> Back to site
-            </Link>
-          </div>
-          <button type="button" onClick={handleLogout} className="lg:hidden p-2 rounded-lg bg-white/10" aria-label="Log out">
-            <LogOut className="w-5 h-5" />
-          </button>
-        </div>
-        {logoutError && <p role="alert" className="px-4 pb-2 text-sm text-red-300">{logoutError}</p>}
-        <nav className="p-2 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-3 lg:pb-4">
-          {TABS.map(({ id, label, icon: Icon, badgeKey }) => {
-            const badge = badgeKey ? badges[badgeKey] : 0;
-            const active = activeTab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setTab?.(id)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm whitespace-nowrap transition-colors ${active ? 'bg-emerald-600/30 text-white' : 'text-gray-400 hover:bg-white/10 hover:text-white'}`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{label}</span>
-                {badge > 0 && (
-                  <span className="ml-auto px-1.5 py-0.5 rounded-full bg-amber-500/30 text-amber-200 text-[10px] font-bold">{badge}</span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-        <button type="button" onClick={handleLogout} className="hidden lg:flex items-center gap-2 mx-2 mb-4 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-white/10 hover:text-white">
-          <LogOut className="w-4 h-4" /> Log out
+    <div className="admin-shell">
+      <a href="#admin-main" className="admin-skip-link">Skip to admin content</a>
+      <header className="admin-mobile-header">
+        <AdminBrand compact />
+        <button
+          type="button"
+          className="admin-menu-button"
+          aria-haspopup="dialog"
+          aria-controls="admin-navigation-drawer"
+          aria-expanded={isMenuOpen}
+          onClick={openMenu}
+        >
+          <Menu size={20} aria-hidden="true" /> Menu
         </button>
+      </header>
+
+      <aside className="admin-sidebar">
+        <AdminBrand />
+        {navigation}
+        <AdminNavigationFooter
+          showSiteLink={currentTab.id !== 'home'}
+          logoutError={logoutError}
+          onLogout={handleLogout}
+        />
       </aside>
-      <main className={`flex-1 p-4 sm:p-6 lg:p-8 overflow-auto ${isWide ? 'max-w-none' : 'max-w-5xl'}`}>
+
+      <dialog
+        ref={drawerRef}
+        id="admin-navigation-drawer"
+        className="admin-drawer"
+        aria-labelledby="admin-drawer-title"
+        onClose={() => setIsMenuOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) drawerRef.current.close();
+        }}
+      >
+        <div className="admin-drawer-inner">
+          <header className="admin-drawer-header">
+            <h2 id="admin-drawer-title">Admin menu</h2>
+            <button
+              type="button"
+              className="admin-menu-button"
+              aria-label="Close menu"
+              onClick={() => drawerRef.current.close()}
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+          </header>
+          {navigation}
+          <AdminNavigationFooter showSiteLink logoutError={logoutError} onLogout={handleLogout} />
+        </div>
+      </dialog>
+
+      <div
+        id="admin-main"
+        className={`admin-main${currentTab.wide ? '' : ' admin-main--contained'}`}
+        ref={mainRef}
+        tabIndex={-1}
+      >
         {children}
-      </main>
+      </div>
     </div>
   );
 };

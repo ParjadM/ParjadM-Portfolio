@@ -13,11 +13,3 @@ export const AdminPanelSkeleton = () => (
     <div className="h-32 rounded-xl bg-white/5" />
   </div>
 );
-
-export const AdminOverviewSkeleton = () => (
-  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-pulse">
-    {Array.from({ length: 4 }, (_, i) => (
-      <div key={i} className="h-24 rounded-xl bg-white/5" />
-    ))}
-  </div>
-);
