@@ -1,0 +1,374 @@
+.admin-overview {
+  --overview-gap: clamp(0.875rem, 1.65vw, 1.5rem);
+  --overview-panel-padding: clamp(0.875rem, 1.7vw, 1.5rem);
+  display: grid;
+  gap: var(--overview-gap);
+}
+
+.admin-overview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-overview-header h1 {
+  font-size: clamp(2rem, 3.5vw, 3.375rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.admin-overview-site-link {
+  display: none;
+  align-items: center;
+  gap: 0.625rem;
+  flex: none;
+  padding: 0.625rem 0.875rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.admin-overview-site-link svg,
+.admin-overview-text-button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+
+.admin-overview-metrics,
+.admin-overview-panels {
+  display: grid;
+  gap: var(--overview-gap);
+}
+
+.admin-overview-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.65vw, 1.5rem);
+}
+
+.admin-overview-panel,
+.admin-overview-metric {
+  min-width: 0;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.625rem;
+  background: var(--admin-surface);
+}
+
+.admin-overview-panel {
+  padding: var(--overview-panel-padding);
+}
+
+.admin-overview-metric {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem 0.75rem;
+  padding: clamp(0.55rem, 1.65vw, 1.5rem);
+  text-align: start;
+}
+
+.admin-overview-metric > svg {
+  display: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.admin-overview-metric-label {
+  color: var(--admin-muted);
+  font-size: clamp(0.75rem, 1.4vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.25;
+  min-height: 2.5em;
+}
+
+.admin-overview-metric-value {
+  font-size: clamp(1.25rem, 3.6vw, 3rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.admin-overview-count-placeholder {
+  display: inline-block;
+  width: min(2.5em, 100%);
+  height: 1.1em;
+  border-radius: 0.25rem;
+  background: var(--admin-border);
+}
+
+.admin-overview-section-title {
+  color: var(--admin-text);
+  font-size: clamp(1.2rem, 2vw, 1.75rem);
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.admin-attention-list {
+  margin-top: clamp(0.65rem, 2vw, 1.5rem);
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-attention-item {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: clamp(0.4rem, 1.15vw, 1rem);
+  width: 100%;
+  min-height: clamp(2.75rem, 5vw, 4rem);
+  padding: 0.5rem 0.125rem;
+  border-bottom: 1px solid var(--admin-border);
+  text-align: start;
+  font-size: clamp(0.8125rem, 1.35vw, 1.075rem);
+  line-height: 1.3;
+}
+
+.admin-attention-item svg {
+  width: clamp(1.05rem, 1.7vw, 1.5rem);
+  height: auto;
+}
+
+.admin-attention-item .admin-attention-chevron {
+  width: 1rem;
+}
+
+.admin-attention-count {
+  color: var(--admin-muted);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-attention-count.is-positive {
+  color: var(--admin-attention);
+}
+
+.admin-attention-count.admin-overview-count-placeholder {
+  width: 1ch;
+}
+
+.admin-traffic-panel {
+  display: grid;
+  align-content: start;
+  align-items: center;
+  grid-template-areas: 'title period' 'plot plot' 'link link';
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.375rem 0.75rem;
+}
+
+.admin-traffic-panel h2 { grid-area: title; }
+
+.admin-traffic-period {
+  grid-area: period;
+  color: var(--admin-muted);
+  font-size: 0.875rem;
+}
+
+.admin-traffic-content {
+  grid-area: plot;
+  min-width: 0;
+  min-height: clamp(10rem, 18vw, 15rem);
+  margin-top: 0.875rem;
+}
+
+.admin-traffic-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+  color: var(--admin-muted);
+  padding-block: 1rem;
+  font-size: 0.9375rem;
+}
+
+.admin-traffic-chart {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: clamp(7.5rem, 16vw, 13.25rem) auto;
+  gap: 0.75rem 0.5rem;
+  padding-block: 0.45rem 0.25rem;
+  color: var(--admin-muted);
+  font-size: clamp(0.6875rem, 1vw, 0.875rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-traffic-values {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: end;
+}
+
+.admin-traffic-values span { line-height: 0; }
+
+.admin-traffic-plot { position: relative; }
+
+.admin-traffic-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.admin-traffic-area { fill: var(--admin-accent); opacity: 0.14; }
+
+.admin-traffic-gridline {
+  stroke: var(--admin-border);
+  vector-effect: non-scaling-stroke;
+}
+
+.admin-traffic-trend {
+  fill: none;
+  stroke: var(--admin-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.admin-traffic-point {
+  position: absolute;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--admin-accent);
+}
+
+.admin-traffic-dates {
+  display: grid;
+  grid-column: 2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.admin-traffic-dates span:not(:first-child, :nth-child(4), :last-child) { visibility: hidden; }
+
+.admin-overview-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--admin-accent);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.admin-traffic-link {
+  grid-area: link;
+  justify-self: start;
+}
+
+.admin-overview-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.25rem var(--overview-panel-padding);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.625rem;
+  color: var(--admin-muted);
+}
+
+.admin-quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.2vw, 0.875rem);
+  margin-top: clamp(0.75rem, 1.8vw, 1.25rem);
+}
+
+.admin-quick-action {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: start;
+}
+
+.admin-quick-action svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.admin-quick-action:disabled { opacity: 0.65; cursor: wait; }
+
+.admin-overview :is(.admin-overview-site-link, .admin-overview-metric, .admin-attention-item, .admin-quick-action:not(:disabled)):hover {
+  background: color-mix(in srgb, var(--admin-surface) 92%, var(--admin-accent));
+}
+
+@media (min-width: 768px) {
+  .admin-overview-site-link { display: inline-flex; }
+
+  .admin-overview-metric {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    padding: clamp(0.875rem, 1.7vw, 1.5rem);
+  }
+
+  .admin-overview-metric > svg {
+    display: block;
+    width: clamp(1.125rem, 1.8vw, 1.5rem);
+    height: auto;
+  }
+
+  .admin-overview-metric-value { grid-column: 2; }
+
+  .admin-traffic-panel {
+    grid-template-areas: 'title period link' 'plot plot plot';
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 1rem;
+  }
+
+  .admin-traffic-link {
+    border-inline-start: 1px solid var(--admin-border);
+    padding-inline-start: 1rem;
+  }
+
+  .admin-traffic-dates span:not(:first-child, :nth-child(4), :last-child) { visibility: visible; }
+
+  .admin-quick-actions-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+  .admin-quick-action {
+    grid-column: span 2;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.65rem;
+    min-height: clamp(4.5rem, 8vw, 6.5rem);
+    padding: 0.75rem 0.375rem;
+    text-align: center;
+    font-size: clamp(0.875rem, 1.25vw, 1.0625rem);
+  }
+
+  .admin-quick-action svg { width: 1.55rem; height: 1.55rem; }
+  .admin-quick-action:nth-child(n+4) { grid-column: span 3; }
+}
+
+@media (768px <= width < 1200px) {
+  .admin-overview { --overview-gap: 1.125rem; --overview-panel-padding: 1.25rem; }
+  .admin-overview-header h1 { font-size: clamp(2.25rem, 4.5vw, 3rem); }
+  .admin-overview-metric-label { font-size: 0.875rem; }
+  .admin-overview-section-title { font-size: 1.4375rem; }
+  .admin-attention-item { min-height: 3.25rem; font-size: 0.9375rem; }
+  .admin-traffic-chart { grid-template-rows: clamp(10rem, 18vw, 13.25rem) auto; }
+  .admin-quick-action { min-height: 5.25rem; }
+}
+
+@media (min-width: 1200px) {
+  .admin-overview-panels { grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr); }
+  .admin-overview-metric-label { min-height: auto; }
+  .admin-quick-actions-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .admin-quick-action:nth-child(n) { grid-column: auto; }
+}

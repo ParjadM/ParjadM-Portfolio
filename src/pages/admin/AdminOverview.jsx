@@ -1,51 +1,87 @@
 import React, { useEffect, useState } from 'react';
-import { adminJson } from '../../utils/adminApi.js';
-import { AdminOverviewSkeleton } from './components/AdminSkeleton.jsx';
+import { Link } from 'react-router-dom';
+import { CalendarDays, ChevronRight, ExternalLink, Eye, Mail, Store, TriangleAlert, Users } from 'lucide-react';
+import { useAdmin } from './AdminContext.jsx';
 import { AdminQuickActions } from './AdminQuickActions.jsx';
+import { AdminTrafficPanel } from './AdminTrafficPanel.jsx';
+import './AdminOverview.css';
 
-export const AdminOverview = ({ onNavigate }) => {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+const trafficMetrics = [
+  { key: 'pageviews', label: 'Total pageviews', icon: Eye },
+  { key: 'uniqueVisitors', label: 'Unique visitors', icon: Users },
+  { key: 'todayPageviews', label: 'Today’s pageviews', icon: CalendarDays },
+];
+
+const attentionItems = [
+  { key: 'pendingApps', label: 'Pending app submissions', tab: 'app_store', icon: Store },
+  { key: 'unreadContacts', label: 'Unread contact messages', tab: 'contact', icon: Mail },
+  { key: 'openErrors', label: 'Open client errors', tab: 'analytics', icon: TriangleAlert },
+];
+
+const countFormatter = new Intl.NumberFormat('en-CA');
+const tabletQuery = '(min-width: 768px)';
+
+function Count({ value, loading, className }) {
+  if (loading) return <span className={`${className} admin-overview-count-placeholder`} aria-hidden="true" />;
+  return <span className={className}>{Number.isFinite(value) ? countFormatter.format(value) : '—'}</span>;
+}
+
+export function AdminOverview({ onNavigate }) {
+  const { overview: { data, loading }, refreshBadges } = useAdmin();
+  const [phoneLayout, setPhoneLayout] = useState(() => typeof window !== 'undefined' && !window.matchMedia(tabletQuery).matches);
 
   useEffect(() => {
-    adminJson('/api/admin/overview')
-      .then(setData)
-      .catch(() => setData(null))
-      .finally(() => setLoading(false));
+    const query = window.matchMedia(tabletQuery);
+    const updateLayout = () => setPhoneLayout(!query.matches);
+    updateLayout();
+    query.addEventListener('change', updateLayout);
+    return () => query.removeEventListener('change', updateLayout);
   }, []);
 
-  if (loading) return <AdminOverviewSkeleton />;
-  if (!data) return <div className="text-gray-400">Could not load overview.</div>;
-
-  const cards = [
-    { label: 'Total pageviews', value: data.pageviews, tab: 'analytics' },
-    { label: 'Unique visitors', value: data.uniqueVisitors, tab: 'analytics' },
-    { label: "Today's pageviews", value: data.todayPageviews, tab: 'analytics' },
-    { label: 'Pending app submissions', value: data.pendingApps, tab: 'app_store', highlight: data.pendingApps > 0 },
-    { label: 'Unread contact messages', value: data.unreadContacts, tab: 'contact', highlight: data.unreadContacts > 0 },
-    { label: 'Open client errors', value: data.openErrors, tab: 'analytics', highlight: data.openErrors > 0 },
+  const panels = [
+    <AdminTrafficPanel key="traffic" onOpenAnalytics={() => onNavigate('analytics')} />,
+    <section key="attention" className="admin-overview-panel" aria-labelledby="admin-attention-title">
+      <h2 id="admin-attention-title" className="admin-overview-section-title">Needs attention</h2>
+      <ul className="admin-attention-list" aria-busy={loading}>
+        {attentionItems.map(({ key, label, tab, icon: Icon }) => (
+          <li key={key}>
+            <button type="button" className="admin-attention-item" onClick={() => onNavigate(tab)}>
+              <Icon aria-hidden="true" />
+              <span>{label}</span>
+              <Count value={data?.[key]} loading={loading} className={data?.[key] > 0 ? 'admin-attention-count is-positive' : 'admin-attention-count'} />
+              <ChevronRight className="admin-attention-chevron" aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>,
   ];
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h3 className="text-xl text-white font-bold mb-1">Overview</h3>
-        <p className="text-sm text-gray-400">Quick snapshot of site health and pending work.</p>
-      </div>
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        {cards.map((c) => (
-          <button
-            key={c.label}
-            type="button"
-            onClick={() => onNavigate?.(c.tab)}
-            className={`text-left p-4 rounded-xl border transition-colors hover:bg-white/10 ${c.highlight ? 'border-amber-500/40 bg-amber-500/5' : 'border-white/10 bg-white/5'}`}
-          >
-            <div className="text-xs text-gray-400 uppercase tracking-wide mb-1">{c.label}</div>
-            <div className="text-2xl font-bold text-white">{c.value}</div>
+    <div className="admin-overview">
+      <header className="admin-overview-header">
+        <h1>Overview</h1>
+        <Link to="/" className="admin-overview-site-link">
+          <ExternalLink aria-hidden="true" /> Back to site
+        </Link>
+      </header>
+      {!loading && !data && (
+        <div className="admin-overview-feedback" role="status">
+          <span>Could not load overview.</span>
+          <button type="button" className="admin-overview-text-button" onClick={refreshBadges}>Retry overview</button>
+        </div>
+      )}
+      <section aria-label="Site traffic totals" aria-busy={loading} className="admin-overview-metrics">
+        {trafficMetrics.map(({ key, label, icon: Icon }) => (
+          <button key={key} type="button" className="admin-overview-metric" onClick={() => onNavigate('analytics')}>
+            <Icon aria-hidden="true" />
+            <span className="admin-overview-metric-label">{label}</span>
+            <Count value={data?.[key]} loading={loading} className="admin-overview-metric-value" />
           </button>
         ))}
-      </div>
+      </section>
+      <div className="admin-overview-panels">{phoneLayout ? panels.reverse() : panels}</div>
       <AdminQuickActions />
     </div>
   );
-};
+}
