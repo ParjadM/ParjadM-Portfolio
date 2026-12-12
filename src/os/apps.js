@@ -17,6 +17,7 @@ export const APP_IDS = {
   projects: 'projects',
   blog: 'blog',
   taskmanager: 'taskmanager',
+  appstore: 'appstore',
   github: 'github',
 };
 
@@ -48,6 +49,8 @@ export const APP_ALIASES = {
   blog: 'blog',
   taskmanager: 'taskmanager',
   tasks: 'taskmanager',
+  appstore: 'appstore',
+  store: 'appstore',
 };
 
 export const APP_META = [
@@ -69,6 +72,7 @@ export const APP_META = [
   { id: 'projects', title: 'Projects', aliases: ['projects'] },
   { id: 'blog', title: 'Blog', aliases: ['blog'] },
   { id: 'taskmanager', title: 'Task Manager', aliases: ['taskmanager', 'tasks'] },
+  { id: 'appstore', title: 'App Store', aliases: ['appstore', 'store'] },
   { id: 'github', title: 'GitHub', aliases: ['github'], external: 'https://github.com/ParjadM' },
 ];
 

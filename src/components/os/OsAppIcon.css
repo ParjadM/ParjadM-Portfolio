@@ -1,0 +1,42 @@
+.os-app-icon {
+  --icon-tint: 113 197 237;
+  display: inline-grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  vertical-align: middle;
+  border-radius: 24%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at top left, #e3f7ff4d, transparent 38%),
+    linear-gradient(170deg, rgb(var(--icon-tint) / .22), transparent 50%),
+    radial-gradient(ellipse at bottom, rgb(var(--icon-tint) / .18), transparent 65%),
+    #03121de8;
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / .48),
+    inset 0 0 0 1px rgb(var(--icon-tint) / .34),
+    inset 0 0 10px rgb(var(--icon-tint) / .18),
+    0 4px 12px #0005;
+}
+
+.os-app-icon[data-app="filesystem"] { --icon-tint: 255 178 60; }
+.os-app-icon[data-app="terminal"] { --icon-tint: 0 255 148; }
+.os-app-icon[data-app="appstore"] { --icon-tint: 0 156 255; }
+.os-app-icon[data-app="assistant"] { --icon-tint: 0 255 207; }
+
+.os-app-icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 3px #000a);
+}
+
+.os-app-icon > .lucide {
+  width: 58%;
+  height: 58%;
+}
+
+.os-app-icon__light {
+  filter: drop-shadow(0 0 5px rgb(var(--icon-tint) / .85));
+}

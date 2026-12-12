@@ -1,0 +1,51 @@
+.os-terminal {
+    container-type: size;
+    width: 100%;
+    height: 100%;
+    color: #f5fcff;
+    cursor: text;
+    user-select: text;
+}
+
+.os-terminal-scroll {
+    height: 100%;
+    padding: 16px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.os-terminal [data-entry] { white-space: pre-wrap; }
+.os-terminal [data-entry="error"] { color: #fda4af; }
+.os-terminal [data-entry="version"] { color: #00fdd8; font-weight: 600; }
+
+.os-terminal form {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 1ch;
+    margin-top: .5em;
+}
+
+.os-terminal input {
+    flex: 1 1 10ch;
+    min-width: 0;
+    font: inherit;
+    background: transparent;
+    caret-color: #00fdd8;
+}
+
+.os-terminal-widget .os-terminal-scroll {
+    padding: 8cqh 6.5cqw;
+    font-size: clamp(15px, min(12cqh, 7.25cqw), 22px);
+    line-height: 1.4;
+}
+
+.os-terminal-widget [data-entry="version"] { margin-top: 4cqh; }
+.os-terminal-widget form { margin-top: 6cqh; }
+.os-terminal-widget input:placeholder-shown:not(:focus) {
+    background: linear-gradient(#00fdd8, #00fdd8) left center / .5em .95em no-repeat;
+}

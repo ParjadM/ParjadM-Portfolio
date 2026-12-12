@@ -1,0 +1,18 @@
+.os-boot {
+  background: radial-gradient(ellipse at center, #04242c, #01060d 64%);
+  font-size: clamp(1.8rem, 7vw, 3.25rem);
+}
+
+.os-boot-line {
+  margin-top: .55em;
+  height: 2px;
+  background: linear-gradient(90deg, #14ffba, #00dfff, #7365ff);
+  box-shadow: 0 0 14px #00dfff80;
+  transform-origin: left;
+  animation: os-boot-progress ease-out both;
+}
+
+@keyframes os-boot-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

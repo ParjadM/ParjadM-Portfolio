@@ -1,27 +1,34 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Bot, Send, User, Loader2 } from 'lucide-react';
+import { Bot, Send, User, Loader2, Mic, Square } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { getAccent } from '../../utils/themeTokens.js';
 
-export const AIAssistantApp = ({ theme }) => {
+export const AIAssistantApp = ({ theme, voice }) => {
+    const { t } = useTranslation();
     const accentTokens = getAccent(theme);
     const [messages, setMessages] = useState([
-        { role: 'model', parts: [{ text: "Hi there! I'm Parjad's AI assistant. How can I help you today?" }] }
+        { role: 'model', parts: [{ text: t('chatbot.greetingOsCli') }] }
     ]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const messagesEndRef = useRef(null);
 
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    };
+    const lastResult = useRef(null);
 
     useEffect(() => {
-        scrollToBottom();
+        if (!voice.result || voice.result === lastResult.current) return;
+        lastResult.current = voice.result;
+        const { text } = voice.result;
+        setInput(draft => draft ? `${draft} ${text}` : text);
+    }, [voice.result]);
+
+    useEffect(() => {
+        messagesEndRef.current?.scrollIntoView?.({ block: 'nearest' });
     }, [messages]);
 
     const handleSend = async (e) => {
         e?.preventDefault();
-        if (!input.trim() || isLoading) return;
+        if (!input.trim() || isLoading || voice.listening) return;
 
         const userText = input.trim();
         setInput('');
@@ -58,13 +65,13 @@ export const AIAssistantApp = ({ theme }) => {
             } else {
                 setMessages(prev => [
                     ...prev,
-                    { role: 'model', parts: [{ text: `Error: ${data.error || 'Failed to connect'}` }] }
+                    { role: 'model', parts: [{ text: data.error || t('chatbot.replyFailed') }] }
                 ]);
             }
         } catch (err) {
             setMessages(prev => [
                 ...prev,
-                { role: 'model', parts: [{ text: 'Sorry, I am currently offline or unable to reach the server.' }] }
+                { role: 'model', parts: [{ text: t('chatbot.replyFailed') }] }
             ]);
         } finally {
             setIsLoading(false);
@@ -72,7 +79,7 @@ export const AIAssistantApp = ({ theme }) => {
     };
 
     const handleKeyDown = (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
+        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
             handleSend();
         }
@@ -82,20 +89,20 @@ export const AIAssistantApp = ({ theme }) => {
     const getThemeIconColor = () => accentTokens.text;
 
     return (
-        <div className="flex flex-col h-full w-full bg-gray-900 text-gray-200">
+        <div className="flex flex-col h-full w-full bg-[#05111c] text-gray-200">
             {/* Header */}
-            <div className={`p-4 border-b border-white/5 flex items-center space-x-3 bg-gray-950`}>
+            <div className="px-4 py-2 border-b border-white/10 flex items-center space-x-3 bg-[#06141e]">
                 <div className={`p-2 rounded-lg ${getThemeColor()}`}>
                     <Bot className="w-5 h-5" />
                 </div>
                 <div>
-                    <h2 className="font-bold text-white tracking-wide">Desktop Assistant</h2>
-                    <p className="text-xs text-gray-400">Powered by Gemini</p>
+                    <h2 className="font-bold text-white tracking-wide">{t('chatbot.title')}</h2>
+                    <p className="text-xs text-gray-400">Gemini</p>
                 </div>
             </div>
 
             {/* Chat History */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 min-h-16 overflow-y-auto p-4 space-y-4" role="log" aria-label={t('chatbot.conversation')}>
                 {messages.map((msg, idx) => {
                     const isUser = msg.role === 'user';
                     return (
@@ -104,7 +111,7 @@ export const AIAssistantApp = ({ theme }) => {
                                 {isUser ? <User className="w-4 h-4 text-gray-300" /> : <Bot className={`w-4 h-4 ${getThemeIconColor()}`} />}
                             </div>
                             <div className={`max-w-[75%] px-4 py-2 rounded-2xl ${isUser ? 'bg-white/10 text-white rounded-tr-none' : 'bg-gray-800 text-gray-200 rounded-tl-none border border-white/5'}`}>
-                                <p className="whitespace-pre-wrap text-sm leading-relaxed">{msg.parts[0].text}</p>
+                                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{msg.parts[0].text}</p>
                             </div>
                         </div>
                     );
@@ -115,8 +122,8 @@ export const AIAssistantApp = ({ theme }) => {
                             <Bot className={`w-4 h-4 ${getThemeIconColor()}`} />
                         </div>
                         <div className="px-4 py-3 rounded-2xl bg-gray-800 text-gray-200 rounded-tl-none border border-white/5 flex items-center space-x-2">
-                            <Loader2 className="w-4 h-4 animate-spin text-gray-400" />
-                            <span className="text-sm text-gray-400">Thinking...</span>
+                            <Loader2 className="w-4 h-4 motion-safe:animate-spin text-gray-400" />
+                            <span className="text-sm text-gray-400">…</span>
                         </div>
                     </div>
                 )}
@@ -124,21 +131,37 @@ export const AIAssistantApp = ({ theme }) => {
             </div>
 
             {/* Input Area */}
-            <div className="p-4 bg-gray-950 border-t border-white/5">
-                <form onSubmit={handleSend} className="relative flex items-center">
-                    <textarea 
+            <div className="p-3 bg-[#06141e] border-t border-white/10">
+                <p role="status" className="text-xs text-emerald-200 mb-2 empty:hidden">
+                    {voice.listening ? t('os.listening') : voice.error}
+                </p>
+                <form onSubmit={handleSend} className="flex items-center gap-1">
+                    {voice.supported && (
+                        <button
+                            type="button"
+                            onClick={voice.toggle}
+                            aria-label={voice.label}
+                            aria-pressed={voice.listening}
+                            title={voice.label}
+                            className="grid place-items-center w-11 h-11 shrink-0 rounded-full text-teal-300 hover:bg-teal-400/10 aria-pressed:bg-red-500/20 aria-pressed:text-red-200"
+                        >
+                            {voice.listening ? <Square size={16} fill="currentColor" /> : <Mic size={20} />}
+                        </button>
+                    )}
+                    <textarea
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={handleKeyDown}
-                        placeholder="Ask me anything..."
-                        className="w-full bg-gray-900 border border-gray-700 rounded-xl pl-4 pr-12 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gray-500 resize-none overflow-hidden"
-                        rows={1}
-                        style={{ minHeight: '44px', maxHeight: '120px' }}
+                        aria-label={t('chatbot.message')}
+                        placeholder={t('chatbot.placeholder')}
+                        className="min-w-0 flex-1 bg-black/25 border border-slate-600 rounded-xl px-3 py-3 text-sm text-white placeholder-gray-400 focus:border-teal-300 resize-none"
+                        rows={input.length > 40 ? 3 : 1}
                     />
                     <button 
                         type="submit"
-                        disabled={!input.trim() || isLoading}
-                        className={`absolute right-2 p-2 rounded-lg transition-colors ${!input.trim() || isLoading ? 'text-gray-600' : 'text-white hover:bg-white/10'}`}
+                        aria-label={t('chatbot.send')}
+                        disabled={!input.trim() || isLoading || voice.listening}
+                        className="grid place-items-center w-11 h-11 shrink-0 rounded-full text-teal-300 hover:bg-white/10 disabled:text-gray-500"
                     >
                         <Send className="w-4 h-4" />
                     </button>

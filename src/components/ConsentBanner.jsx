@@ -42,7 +42,14 @@ export function ConsentBanner({ theme = 'emerald' }) {
             borderColor: 'var(--toast-border)',
             color: 'var(--contrast-text)',
             ...(isOsRoute
-              ? { bottom: '4.25rem', right: '1rem', left: 'auto', width: 'min(24rem, calc(100vw - 2rem))' }
+              ? {
+                  bottom: 'calc(76px + max(3dvh, env(safe-area-inset-bottom)))',
+                  maxHeight: 'calc(94dvh - 88px - env(safe-area-inset-bottom))',
+                  overflowY: 'auto',
+                  right: '1rem',
+                  left: 'auto',
+                  width: 'min(24rem, calc(100vw - 2rem))',
+                }
               : {}),
           }}
           className="consent-banner-panel fixed bottom-24 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm lg:bottom-5 lg:right-24 rounded-2xl border p-4 shadow-2xl backdrop-blur-md transition-all"

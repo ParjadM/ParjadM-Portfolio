@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Monitor, Image as ImageIcon, Settings as SettingsIcon, Shield, Cpu, HardDrive, Terminal } from 'lucide-react';
+import { Check, Monitor, Image as ImageIcon, Settings as SettingsIcon, Shield, Cpu, HardDrive, Terminal } from 'lucide-react';
+import ring from '../../assets/os/clock-ring.webp';
 import { getAchievements } from '../../os/achievements.js';
 import { openPreferences } from '../../utils/consentManager.js';
 import { clearNonConsentBrowserStorage } from '../../utils/consentStorage.js';
@@ -10,27 +11,28 @@ export const SettingsApp = ({ theme, osState }) => {
     const [customUrl, setCustomUrl] = useState(wallpaper && wallpaper.startsWith('http') ? wallpaper : '');
 
     return (
-        <div className="os-settings flex h-full w-full bg-gray-900 text-gray-200">
-            {/* Sidebar */}
-            <div className="w-1/3 max-w-[200px] border-r border-white/10 bg-gray-800/50 p-4 space-y-2">
-                <h2 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4 px-2">Settings</h2>
-                
-                <button onClick={() => setActiveTab('personalization')} className={`w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === 'personalization' ? 'bg-white/10 text-white' : 'hover:bg-white/5 text-gray-400'}`}>
-                    <Monitor className={`w-4 h-4 ${activeTab === 'personalization' ? 'text-blue-400' : 'text-gray-500'}`} />
-                    <span>Personalization</span>
-                </button>
-                <button onClick={() => setActiveTab('system')} className={`w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === 'system' ? 'bg-white/10 text-white' : 'hover:bg-white/5 text-gray-400'}`}>
-                    <SettingsIcon className={`w-4 h-4 ${activeTab === 'system' ? 'text-gray-400' : 'text-gray-500'}`} />
-                    <span>System</span>
-                </button>
-                <button onClick={() => setActiveTab('privacy')} className={`w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === 'privacy' ? 'bg-white/10 text-white' : 'hover:bg-white/5 text-gray-400'}`}>
-                    <Shield className={`w-4 h-4 ${activeTab === 'privacy' ? 'text-emerald-500' : 'text-gray-500'}`} />
-                    <span>Privacy</span>
-                </button>
+        <div className="os-settings flex flex-col h-full w-full bg-[#06111b] text-gray-200">
+            <div className="flex shrink-0 gap-1 overflow-auto border-b border-white/10 bg-white/5 p-2">
+                {[
+                    { id: 'personalization', label: 'Personalization', Icon: Monitor },
+                    { id: 'system', label: 'System', Icon: SettingsIcon },
+                    { id: 'privacy', label: 'Privacy', Icon: Shield },
+                ].map(({ id, label, Icon }) => (
+                    <button
+                        key={id}
+                        type="button"
+                        onClick={() => setActiveTab(id)}
+                        aria-pressed={activeTab === id}
+                        className="flex grow items-center justify-center gap-2 min-h-11 px-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5 aria-pressed:bg-cyan-400/10 aria-pressed:text-cyan-200"
+                    >
+                        <Icon className="hidden sm:block w-4 h-4" />
+                        {label}
+                    </button>
+                ))}
             </div>
 
             {/* Content Area */}
-            <div className="flex-1 p-8 overflow-y-auto">
+            <div key={activeTab} className="flex-1 min-h-0 min-w-0 p-5 lg:p-6 overflow-y-auto">
                 <div className="max-w-2xl mx-auto space-y-8">
                     
                     {activeTab === 'personalization' && (
@@ -48,8 +50,9 @@ export const SettingsApp = ({ theme, osState }) => {
                             Desktop Background
                         </h3>
                         
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-[repeat(auto-fit,minmax(max(30%,7rem),1fr))] gap-3">
                             {[
+                                { id: 'orbit', name: 'Orbit', type: 'image' },
                                 { id: 'blobs', name: 'Fluid Blobs', preview: 'bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500' },
                                 { id: 'solid', name: 'Solid Dark', preview: 'bg-gray-950' },
                                 { id: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2064&auto=format&fit=crop', name: 'Abstract Liquid', type: 'image' },
@@ -57,38 +60,46 @@ export const SettingsApp = ({ theme, osState }) => {
                                 { id: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=2070&auto=format&fit=crop', name: 'Cyber Neon', type: 'image' },
                                 { id: 'https://images.unsplash.com/photo-1506744626753-140285396207?q=80&w=2070&auto=format&fit=crop', name: 'Mountain Lake', type: 'image' }
                             ].map(wp => (
-                                <div 
+                                <button
+                                    type="button"
                                     key={wp.id}
                                     onClick={() => setWallpaper(wp.id)}
-                                    className={`cursor-pointer group relative rounded-xl overflow-hidden aspect-video border-2 transition-all ${wallpaper === wp.id ? 'border-blue-500 ring-4 ring-blue-500/20' : 'border-white/10 hover:border-white/30'}`}
+                                    aria-pressed={wallpaper === wp.id}
+                                    className="relative rounded-xl overflow-hidden w-full aspect-video min-h-20 bg-black border-2 border-white/10 hover:border-white/40 aria-pressed:border-cyan-300 focus-visible:outline-offset-2 focus-visible:outline-cyan-200"
                                 >
                                     {wp.type === 'image' ? (
-                                        <img src={wp.id} alt={wp.name} referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                        <img src={wp.id === 'orbit' ? ring : wp.id} alt="" referrerPolicy="no-referrer"
+                                            onError={event => { event.currentTarget.hidden = true; }}
+                                            className={`absolute inset-0 w-full h-full ${wp.id === 'orbit' ? 'object-contain pb-4' : 'object-cover'}`} />
                                     ) : (
-                                        <div className={`absolute inset-0 ${wp.preview} opacity-80 group-hover:scale-105 transition-transform duration-500`} />
+                                        <span className={`absolute inset-0 ${wp.preview} opacity-80`} />
                                     )}
-                                    <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                                        <span className="font-medium text-white drop-shadow-md text-xs sm:text-sm text-center px-1">{wp.name}</span>
-                                    </div>
-                                </div>
+                                    <span className="absolute inset-x-0 bottom-0 bg-black/75 py-1 px-1 text-xs sm:text-sm font-medium text-white">{wp.name}</span>
+                                    {wallpaper === wp.id && <Check aria-hidden="true" className="absolute top-1 right-1 rounded-full bg-cyan-300 text-black w-5 h-5 p-0.5" />}
+                                </button>
                             ))}
                         </div>
 
-                        <div className="mt-4 flex space-x-2">
-                            <input 
+                        <form className="mt-4 flex gap-2" onSubmit={(event) => {
+                            event.preventDefault();
+                            if (customUrl.trim()) setWallpaper(customUrl.trim());
+                        }}>
+                            <input
                                 type="text"
-                                placeholder="Custom Image URL..."
+                                inputMode="url"
+                                aria-label="Custom image URL"
+                                placeholder="Custom image URL"
                                 value={customUrl}
                                 onChange={(e) => setCustomUrl(e.target.value)}
-                                className="flex-1 bg-gray-800/50 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500/50"
+                                className="min-w-0 flex-1 bg-gray-800/50 border border-white/20 rounded-lg px-3 py-2 text-base text-white focus:outline-cyan-300"
                             />
-                            <button 
-                                onClick={() => { if (customUrl) setWallpaper(customUrl); }}
-                                className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                            <button
+                                type="submit"
+                                className="min-h-11 bg-cyan-300 hover:bg-cyan-200 text-slate-950 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
                             >
                                 Apply
                             </button>
-                        </div>
+                        </form>
                     </div>
 
                     {/* Theme Accent Color */}
@@ -97,7 +108,7 @@ export const SettingsApp = ({ theme, osState }) => {
                             <Monitor className="w-4 h-4 mr-2" />
                             System Accent Color
                         </h3>
-                        <div className="flex space-x-4">
+                        <div className="flex flex-wrap gap-3">
                             {[
                                 { id: 'emerald', color: 'bg-emerald-500' },
                                 { id: 'blue', color: 'bg-blue-500' },
@@ -106,8 +117,11 @@ export const SettingsApp = ({ theme, osState }) => {
                             ].map(t => (
                                 <button
                                     key={t.id}
+                                    type="button"
+                                    aria-label={`${t.id} accent`}
+                                    aria-pressed={osTheme === t.id}
                                     onClick={() => setOsTheme(t.id)}
-                                    className={`w-10 h-10 rounded-full transition-all ${t.color} ${osTheme === t.id ? 'ring-4 ring-white/50 scale-110' : 'hover:scale-105 opacity-80 hover:opacity-100'}`}
+                                    className={`w-11 h-11 rounded-full ${t.color} aria-pressed:ring-2 aria-pressed:ring-white aria-pressed:ring-offset-2 aria-pressed:ring-offset-slate-900`}
                                     title={t.id}
                                 />
                             ))}
@@ -143,7 +157,7 @@ export const SettingsApp = ({ theme, osState }) => {
                                 <span className="text-gray-400">System Type</span>
                                 <span className="text-gray-200">WebOS 64-bit architecture</span>
                             </div>
-                            <div className="flex justify-between items-center pt-2 mt-2 border-t border-white/5">
+                            <div className="flex flex-wrap gap-2 justify-between items-center pt-2 mt-2 border-t border-white/5">
                                 <span className="text-gray-400 flex items-center"><HardDrive className="w-3.5 h-3.5 mr-1.5"/> Local Storage</span>
                                 <button 
                                     onClick={() => {
@@ -152,7 +166,7 @@ export const SettingsApp = ({ theme, osState }) => {
                                             window.location.reload();
                                         }
                                     }}
-                                    className="px-3 py-1 bg-red-500/20 text-red-400 hover:bg-red-500/30 rounded transition-colors text-xs font-medium"
+                                    className="min-h-11 px-3 py-1 bg-red-500/20 text-red-300 hover:bg-red-500/30 rounded transition-colors text-xs font-medium"
                                 >
                                     Format Drive
                                 </button>
@@ -193,7 +207,7 @@ export const SettingsApp = ({ theme, osState }) => {
                                     <button
                                         type="button"
                                         onClick={openPreferences}
-                                        className="rounded-lg border border-emerald-400/40 bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30"
+                                        className="min-h-11 rounded-lg border border-emerald-400/40 bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30"
                                     >
                                         Manage Cookie & Privacy Preferences
                                     </button>
