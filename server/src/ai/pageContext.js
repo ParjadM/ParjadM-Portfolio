@@ -1,7 +1,7 @@
 import { slugContext } from './normalize.js'
 import { currentEngine } from '../db/index.js'
 import { BlogPost, Project } from '../db/mongo.js'
-import { publicProjectDetails } from '../data/projectDescriptions.js'
+import { builtInProjectDetails, publicProjectDetails } from '../data/projectDescriptions.js'
 
 const PAGE_HINTS = {
   '/': 'The user is on the portfolio home page.',
@@ -11,7 +11,7 @@ const PAGE_HINTS = {
   '/projects/cameraFx': 'The user is on the Camera FX browser demo.',
   '/projects/qaLab': 'The user is on the QA Engineering Lab page.',
   '/algorithm-memorizer': 'The user is on the Algorithm Memorizer — timed Python algorithm practice with Pyodide tests.',
-  '/stats': 'The user is on the Stats page (GitHub, LeetCode, complexity analyzer).',
+  '/stats': 'Stats shows GitHub and LeetCode activity, ClickUp and a saved estimate for ranking LQFT results. The estimate assumes a comparison sort of N table rows and O(N) output space. There is no code submission form.',
   '/blog': 'The user is browsing the blog index.',
   '/contact': 'The user is on the Contact page.',
   '/interview': 'The user is on the Mock Interview page.',
@@ -19,11 +19,18 @@ const PAGE_HINTS = {
   '/os': 'The user is in the ParjadOS desktop environment.',
   '/tech-news': 'The user is reading curated tech news.',
   '/explore': 'The user is on the Explore page.',
+  '/guides/browser-labs': 'The visitor is reading the guide to the browser demos.',
+  '/trust': 'The visitor is on the Trust page.',
+  '/privacy': 'The visitor is reading the privacy notice.',
+  '/terms': 'The visitor is reading the site terms.',
+  '/intro': 'The visitor is watching the portfolio introduction.',
 }
 
+export const PUBLIC_AI_PATHS = [...Object.keys(PAGE_HINTS), '/blog/:id']
+
 export function publicAiPath(value) {
-  if (typeof value !== 'string' || value.length > 128) return ''
-  const path = value.replace(/^\/fr(?=\/|$)/, '') || '/'
+  if (typeof value !== 'string' || !value.startsWith('/') || value.length > 128) return ''
+  const path = value.replace(/^\/fr(?=\/|$)/, '').replace(/\/+$/, '') || '/'
   if (Object.hasOwn(PAGE_HINTS, path)) return path
   if (/^\/blog\/[0-9a-f]{24}$/i.test(path)) return '/blog/:id'
   return ''
@@ -32,6 +39,10 @@ export function publicAiPath(value) {
 export async function loadPublicPageContext(requested, locale) {
   const path = publicAiPath(requested?.pathname)
   const fallback = { type: 'page', pathname: path === '/blog/:id' ? '/blog' : path }
+  if (requested?.type === 'project') {
+    const project = builtInProjectDetails(path === '/projects' ? requested.id : path, locale)
+    if (project) return { ...fallback, type: 'project', ...project }
+  }
   const id = typeof requested?.id === 'string' && /^[0-9a-f]{24}$/i.test(requested.id) ? requested.id : ''
   if (currentEngine !== 'mongo' || !id) return fallback
 
@@ -138,7 +149,7 @@ export function getPageGreeting(pathname, pageContext) {
     return 'Hi! Reading a blog post? I can summarize or explain it in plain language.'
   }
   if (path === '/stats') {
-    return 'Hi! On the Stats page — ask about GitHub/LeetCode metrics or how the complexity analyzer works.'
+    return 'Hi! Ask about GitHub, LeetCode or the estimate for ranking LQFT results.'
   }
   if (path === '/interview') {
     return 'Hi! Ready to practice? I can explain how Mock Interview works or answer questions about Parjad.'

@@ -22,6 +22,7 @@ export function ProjectAskAi({ project, theme = 'green' }) {
     <button
       type="button"
       onClick={handleClick}
+      aria-haspopup="dialog"
       className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors ${accent}`}
       aria-label={t('chatbot.askProjectLabel', { title: project.title })}
     >

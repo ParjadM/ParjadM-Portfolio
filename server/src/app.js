@@ -21,7 +21,7 @@ import { buildRssFeed } from './routes/blog.js'
 import { buildSitemap } from './utils/sitemap.js'
 import { isAllowedApiOrigin } from './utils/requestOrigin.js'
 
-const privateApi = /^\/api\/(?:auth|admin)(?:\/|$)|^\/api\/algorithms\/(?:progress|attempts|session)(?:\/|$)/i
+const privateApi = /^\/api\/(?:auth|admin|ai\/usage|algorithms\/(?:progress|attempts|session))(?:\/|$)/i
 const publicCors = cors({ methods: ['GET', 'HEAD'] })
 const firstPartyCors = cors({ origin: true, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'] })
 const apiGroups = new Set(['auth', 'admin', 'blog', 'projects', 'contact', 'metrics', 'clickup', 'ai', 'apps', 'client-errors', 'og', 'algorithms', 'github-stats', 'leetcode-stats', 'health'])

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 // Keep recognition outside the lazy app so the widget can start it directly
 // from a click, and retain the first result until the editor mounts.
-export function useAssistantVoice(visible) {
+export function useAssistantVoice(visible, { continuous = false } = {}) {
     const { t, i18n } = useTranslation();
     const recognition = useRef(null);
     const [listening, setListening] = useState(false);
@@ -49,11 +49,13 @@ export function useAssistantVoice(visible) {
             const session = new SpeechRecognition();
             recognition.current = session;
             session.lang = i18n.language?.startsWith('fr') ? 'fr-CA' : 'en-CA';
-            session.continuous = false;
+            session.continuous = continuous;
             session.interimResults = false;
             session.onresult = event => {
                 if (recognition.current !== session) return;
-                const text = event.results[event.resultIndex][0].transcript.trim();
+                const text = Array.from(event.results).slice(event.resultIndex)
+                    .filter(result => result.isFinal !== false)
+                    .map(result => result[0]?.transcript?.trim()).filter(Boolean).join(' ');
                 if (text) setResult({ text });
             };
             session.onend = () => {

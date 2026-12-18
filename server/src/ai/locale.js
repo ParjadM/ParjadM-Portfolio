@@ -4,8 +4,6 @@ export function buildLanguageDirective(locale) {
 }
 
 export function normalizeLocale(locale) {
-  if (!locale) return 'en';
-  const value = String(locale).toLowerCase();
-  if (value.startsWith('fr')) return 'fr';
+  if (typeof locale === 'string' && /^fr(?:-|$)/i.test(locale)) return 'fr';
   return 'en';
 }

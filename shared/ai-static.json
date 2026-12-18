@@ -1,30 +1,78 @@
 {
   "topics": {
-    "lqft": "LQFT (Lazy Query Fenwick Tree) is a persistent data structure for range queries and point updates. The LQFT Benchmark page on this portfolio compares performance, memory density, and complexity against other approaches with interactive browser demos.",
-    "fenwick tree": "A Fenwick Tree (Binary Indexed Tree) supports point updates and prefix/range queries in O(log n) time with O(n) space. Parjad's LQFT Benchmark explores variants and practical trade-offs.",
-    "persistent data structure": "Persistent structures keep prior versions after updates. The LQFT Benchmark project demonstrates persistent-tree ideas with visual complexity and memory comparisons.",
-    "react": "Parjad builds interactive UIs with React 18, Vite, Tailwind CSS, and Framer Motion. Several portfolio projects use React on the frontend with Node/Express APIs.",
-    "node": "The portfolio backend uses Node.js and Express with MongoDB, Redis caching, and JWT admin auth.",
-    "mongodb": "MongoDB stores projects, blog posts, analytics, and the editable AI knowledge base used by this assistant.",
-    "mock interview": "The Mock Interview page at /interview lets recruiters ask technical questions to an AI playing Parjad in character. Rate limits apply to keep usage sustainable."
+    "lqft": "LQFT stands for Log-Quantum Fractal Tree. Parjad’s Python map uses a C extension and supports snapshots. You can change the map and still read an earlier state.",
+    "fenwick tree": "A Fenwick tree stores partial sums so that updates and prefix sum queries take O(log n) time and the tree uses O(n) space.",
+    "persistent data structure": "A persistent data structure keeps earlier versions accessible after an update. The LQFT map demonstrates this with snapshots.",
+    "react": "Parjad uses React 18 with Vite, Tailwind CSS and Framer Motion to build this portfolio.",
+    "node": "The portfolio runs an Express API on Node.js. MongoDB stores published content and Redis can cache public responses.",
+    "mongodb": "MongoDB stores projects, blog posts and the portfolio facts the assistant uses to answer questions.",
+    "mock interview": "At /interview you can practice asking an AI about Parjad’s work and request a debrief after several questions."
   },
   "pages": {
-    "/": "Home — overview of Parjad Minooei, featured sections, and links to projects, blog, stats, and contact.",
-    "/about": "About — background, experience, education, and personal story.",
-    "/projects": "Projects — portfolio work with descriptions, tech tags, GitHub links, and live demos.",
-    "/projects/lqftBenchmark": "LQFT Benchmark — interactive benchmark for persistent tree structures, CRUD demos, and complexity views.",
-    "/stats": "Stats — live GitHub and LeetCode metrics plus an AI-powered code complexity analyzer.",
-    "/blog": "Blog — technical articles and write-ups by Parjad.",
-    "/contact": "Contact — form and links to reach Parjad for hiring or collaboration.",
-    "/interview": "Mock Interview — practice technical interviews with an AI version of Parjad.",
-    "/cli": "CLI Mode — fullscreen retro terminal with filesystem, commands, and AI mode.",
-    "/os": "Desktop OS — ParjadOS GUI with apps, taskbar, notifications, and integrated site apps.",
-    "/tech-news": "Tech News — curated developer headlines from Hacker News."
+    "/": "Home introduces Parjad Minooei and links to his work, writing and contact details.",
+    "/about": "About covers Parjad’s background, education and interests. You can compare a job description with his skills here.",
+    "/projects": "Projects lists Parjad’s work. Use Ask AI on a project card for a description and the technologies it uses.",
+    "/projects/lqftBenchmark": "LQFT Benchmark compares JavaScript maps and trees. The results distinguish browser timings from modeled estimates.",
+    "/projects/cameraFx": "Camera FX uses MediaPipe to track your hands on your device. Try a pinch or save a frame with the effects applied.",
+    "/projects/qaLab": "The QA Engineering Lab connects portfolio risks to automated tests and shows how to run them.",
+    "/algorithm-memorizer": "Algorithm Memorizer lets you practice writing Python from memory. Pyodide runs your tests in a browser worker.",
+    "/stats": "Stats shows GitHub and LeetCode activity, a saved complexity estimate and the shared ClickUp counter.",
+    "/blog": "The blog lists Parjad’s articles. Open a post to read it or request a short summary or beginner explanation.",
+    "/contact": "The Contact page has a form and profile links for hiring and collaboration.",
+    "/interview": "Mock Interview lets you interview an AI simulating Parjad and request a debrief.",
+    "/cli": "CLI mode offers a terminal with portfolio commands. Type help for commands or ai help for assistant shortcuts.",
+    "/os": "ParjadOS is a browser desktop with apps, a terminal and an AI assistant.",
+    "/tech-news": "Tech Hub links to developer articles from DEV Community.",
+    "/explore": "Explore links to the portfolio’s projects, demos and tools.",
+    "/guides/browser-labs": "The browser labs guide walks through Python practice, benchmark results and camera effects.",
+    "/privacy": "The privacy notice describes site data, consent choices and how the AI tools handle prompts.",
+    "/terms": "The terms cover use of the portfolio and its interactive features.",
+    "/trust": "The Trust Centre explains the portfolio’s assessments and supporting evidence.",
+    "/intro": "The introduction plays the opening animation. Skip returns you to the home page."
   },
   "projects": {
-    "codequest": "CodeQuest is a coding education/game project showcasing interactive learning mechanics and polished UI.",
-    "binary 1010 generator": "Binary 1010 Generator is a utility project for generating and working with binary patterns.",
-    "spaceshooter": "SpaceShooter is a browser game project demonstrating game loops, input handling, and canvas or DOM rendering.",
-    "lqft benchmark": "LQFT Benchmark is an interactive browser benchmark inspired by Python app.py workflows — CRUD, comparison, memory density, and complexity views for persistent tree structures."
+    "codequest": "CodeQuest is a timed game with five JavaScript challenges. The first asks you to complete a greeting function.",
+    "binary 1010 generator": "Binary 1010 Generator converts text from a poem to binary placeholder text using ASP.NET.",
+    "spaceshooter": "SpaceShooter is an arcade game built with Phaser. Move with the arrow keys, fire with the space bar and collect shields.",
+    "lqft benchmark": "LQFT Benchmark compares JavaScript maps and trees in the browser. It labels measured operations and estimates memory per item."
+  },
+  "fr": {
+    "topics": {
+      "lqft": "LQFT signifie Log-Quantum Fractal Tree. La table Python de Parjad utilise une extension C et permet de consulter un instantané après avoir modifié la table.",
+      "fenwick tree": "Un arbre de Fenwick stocke des sommes partielles. Les mises à jour et les sommes de préfixes prennent un temps O(log n) et la structure occupe un espace O(n).",
+      "persistent data structure": "Une structure de données persistante conserve les versions antérieures après une modification. Les instantanés de LQFT en sont un exemple.",
+      "react": "Parjad utilise React 18 avec Vite, Tailwind CSS et Framer Motion pour ce portfolio.",
+      "node": "L’API du portfolio utilise Express sur Node.js. MongoDB stocke le contenu et Redis peut mettre les réponses publiques en cache.",
+      "mongodb": "MongoDB stocke les projets, les articles et les renseignements sur le portfolio que consulte l’assistant.",
+      "mock interview": "Sur /fr/interview, vous pouvez poser des questions à une IA sur le travail de Parjad et demander un bilan après quelques échanges."
+    },
+    "pages": {
+      "/": "L’accueil présente Parjad Minooei et donne accès à ses projets, à ses articles et à ses coordonnées.",
+      "/about": "La page À propos présente le parcours, la formation et les intérêts de Parjad. Vous pouvez y comparer une offre d’emploi à ses compétences.",
+      "/projects": "La page Projets présente les réalisations de Parjad. Sélectionnez Demander à l’IA sur une fiche pour découvrir le projet et les technologies utilisées.",
+      "/projects/lqftBenchmark": "Le banc d’essai LQFT compare des tables et des arbres JavaScript. Les résultats distinguent les mesures du navigateur des estimations.",
+      "/projects/cameraFx": "Camera FX utilise MediaPipe pour suivre vos mains sur votre appareil. Pincez les doigts ou enregistrez une image avec les effets.",
+      "/projects/qaLab": "Le labo d’assurance qualité associe les risques aux tests automatisés et explique comment les exécuter.",
+      "/algorithm-memorizer": "Exercez-vous à écrire des algorithmes Python de mémoire. Pyodide exécute les tests dans le navigateur.",
+      "/stats": "Les statistiques présentent l’activité GitHub et LeetCode, une estimation de complexité enregistrée et le compteur ClickUp.",
+      "/blog": "Le blogue réunit les articles de Parjad. Ouvrez un article pour demander un résumé ou une explication pour débutants.",
+      "/contact": "La page Contact propose un formulaire et des liens pour joindre Parjad.",
+      "/interview": "L’entrevue simulée permet d’interroger une IA qui joue le rôle de Parjad et de demander un bilan.",
+      "/cli": "Dans le terminal, tapez help pour afficher les commandes ou ai help pour les raccourcis de l’assistant.",
+      "/os": "ParjadOS est un bureau virtuel avec des applications, un terminal et un assistant IA.",
+      "/tech-news": "La veille technologique réunit des liens vers des articles de DEV Community.",
+      "/explore": "Explorez les projets, les démonstrations et les outils du portfolio.",
+      "/guides/browser-labs": "Le guide explique les exercices Python, les résultats du banc d’essai et les effets de caméra.",
+      "/privacy": "L’avis de confidentialité décrit les données, le consentement et le traitement des requêtes envoyées aux outils d’IA.",
+      "/terms": "Les conditions encadrent l’utilisation du portfolio et de ses fonctions interactives.",
+      "/trust": "Le centre de confiance présente les évaluations du portfolio et les éléments à l’appui.",
+      "/intro": "Cette page présente l’animation d’ouverture. Vous pouvez la passer pour revenir à l’accueil."
+    },
+    "projects": {
+      "codequest": "CodeQuest propose cinq défis JavaScript chronométrés. Le premier consiste à compléter une fonction de salutation.",
+      "binary 1010 generator": "Binary 1010 Generator convertit un poème en texte de remplissage binaire avec ASP.NET.",
+      "spaceshooter": "SpaceShooter est un jeu d’arcade développé avec Phaser. Déplacez-vous avec les flèches, tirez avec la barre d’espace et ramassez des boucliers.",
+      "lqft benchmark": "Le banc d’essai LQFT compare des tables et des arbres JavaScript dans le navigateur. Il indique les opérations mesurées et estime la mémoire par élément."
+    }
   }
 }

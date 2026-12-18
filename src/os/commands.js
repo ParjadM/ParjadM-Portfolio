@@ -6,7 +6,7 @@ import { resolveAppId, listAppsHelp, APP_META } from './apps.js';
 import { notify, setPendingLaunch } from './events.js';
 import { unlockAchievement } from './achievements.js';
 import { pushCommandHistory, pushRecentApp } from './session.js';
-import { CLI_AI_HELP, getCliPageSummary, getCliStaticAnswer } from './aiStatic.js';
+import { runStaticAiCommand } from './aiStatic.js';
 
 export const COMMAND_LIST = [
   'help', 'manual', 'ls', 'cd', 'pwd', 'cat', 'mkdir', 'touch', 'rm',
@@ -283,29 +283,9 @@ export async function executeCommand(rawCmd, ctx) {
       pushToHistory('system', 'Email wizard — enter your name:');
       break;
     case 'ai': {
-      const sub = (args[0] || '').toLowerCase();
-      if (sub === 'help') {
-        pushToHistory('system', CLI_AI_HELP);
-        break;
-      }
-      if (sub === 'explain') {
-        const topic = args.slice(1).join(' ').replace(/^["']|["']$/g, '');
-        if (!topic) {
-          pushToHistory('error', 'ai explain: missing topic. Example: ai explain lqft');
-          break;
-        }
-        const answer = getCliStaticAnswer(topic);
-        pushToHistory('system', answer || 'No static answer for that topic. Use plain `ai` for live chat.');
-        break;
-      }
-      if (sub === 'summarize') {
-        const path = args[1] || '/';
-        const summary = getCliPageSummary(path.startsWith('/') ? path : `/${path}`);
-        pushToHistory('system', summary || `No static summary for ${path}. Try /projects or /stats.`);
-        break;
-      }
-      setAiState?.({ active: true, messages: [] });
-      pushToHistory('system', 'AI mode — type "exit" to leave. Try `ai help` for zero-cost commands.');
+      if (runStaticAiCommand(args, pushToHistory, ctx.locale)) break;
+      setAiState?.({ active: true });
+      pushToHistory('system', 'AI mode — type "exit" to leave or "ai help" for offline commands.\nGoogle Gemini may process your messages. Avoid sharing sensitive information.');
       break;
     }
     case 'news':

@@ -5,17 +5,17 @@ import { requestBlogExplanation } from '../utils/blogExplanation.js';
 import { getAccent } from '../utils/themeTokens.js';
 
 export function BlogAiExplain({ postId, theme = 'green' }) {
-  const { t } = useTranslation();
-  const [tldr, setTldr] = useState('');
-  const [junior, setJunior] = useState('');
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage;
+  const [summaries, setSummaries] = useState({});
   const [loadingMode, setLoadingMode] = useState(null);
   const [error, setError] = useState('');
   const [retrying, setRetrying] = useState(false);
   const requestRef = useRef(null);
   useEffect(() => {
-    setTldr(''); setJunior(''); setError(''); setRetrying(false); setLoadingMode(null);
+    setSummaries({}); setError(''); setRetrying(false); setLoadingMode(null);
     return () => { requestRef.current?.abort(); requestRef.current = null; };
-  }, [postId]);
+  }, [postId, locale]);
 
   const accentTokens = getAccent(theme);
   const accent = accentTokens.text300;
@@ -26,20 +26,24 @@ export function BlogAiExplain({ postId, theme = 'green' }) {
   const resultPanel = accentTokens.resultPanel;
 
   const fetchExplain = async (mode) => {
-    if (requestRef.current || (mode === 'tldr' ? tldr : junior)) return;
+    if (requestRef.current) return;
+    if (summaries[mode]) {
+      setSummaries(prev => ({ ...prev, [mode]: { ...prev[mode], expanded: !prev[mode].expanded } }));
+      return;
+    }
     const controller = new AbortController();
     requestRef.current = controller;
     setLoadingMode(mode);
     setError('');
     setRetrying(false);
     try {
-      const data = await requestBlogExplanation({ postId, mode, signal: controller.signal, onRetry: () => setRetrying(true) });
+      const data = await requestBlogExplanation({ postId, mode, locale, signal: controller.signal, onRetry: () => setRetrying(true) });
       if (controller.signal.aborted) return;
-      if (mode === 'tldr') setTldr(data.reply);
-      else setJunior(data.reply);
+      setSummaries(prev => ({ ...prev, [mode]: { text: data.reply, expanded: true } }));
     } catch (err) {
       if (controller.signal.aborted) return;
-      setError(t(err.code === 'DATABASE_UNAVAILABLE' ? 'blog.aiExplain.unavailable' : 'blog.aiExplain.error'));
+      if (err.status === 429) setError(t('chatbot.busy'));
+      else setError(t(err.code === 'DATABASE_UNAVAILABLE' ? 'blog.aiExplain.unavailable' : 'blog.aiExplain.error'));
     } finally {
       if (requestRef.current === controller) {
         requestRef.current = null;
@@ -49,14 +53,14 @@ export function BlogAiExplain({ postId, theme = 'green' }) {
     }
   };
 
-  const ActionButton = ({ mode, icon: Icon, title, hint, active }) => (
+  const actionButton = (mode, Icon) => (
     <button
       type="button"
       onClick={() => fetchExplain(mode)}
-      disabled={!!loadingMode}
-      aria-pressed={active}
-      className={`group flex flex-1 min-w-[min(100%,14rem)] items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed ${
-        active ? btnActive : btnIdle
+      aria-disabled={!!loadingMode}
+      aria-expanded={!!summaries[mode]?.expanded}
+      className={`group flex flex-1 min-w-[min(100%,14rem)] items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all duration-300 aria-disabled:opacity-50 aria-disabled:cursor-wait ${
+        summaries[mode]?.expanded ? btnActive : btnIdle
       }`}
     >
       <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${accentBg} ${accent}`}>
@@ -64,9 +68,9 @@ export function BlogAiExplain({ postId, theme = 'green' }) {
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-semibold text-white leading-snug">
-          {loadingMode === mode ? t(`blog.aiExplain.loading.${mode}`) : title}
+          {loadingMode === mode ? t(`blog.aiExplain.loading.${mode}`) : t(`blog.aiExplain.${mode}Title`)}
         </span>
-        <span className="mt-0.5 block text-xs text-white/60 leading-relaxed">{hint}</span>
+        <span className="mt-0.5 block text-xs text-white/60 leading-relaxed">{t(`blog.aiExplain.${mode}Hint`)}</span>
       </span>
     </button>
   );
@@ -87,46 +91,29 @@ export function BlogAiExplain({ postId, theme = 'green' }) {
 
       <div className="p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
-          <ActionButton
-            mode="tldr"
-            icon={Zap}
-            title={t('blog.aiExplain.tldrTitle')}
-            hint={t('blog.aiExplain.tldrHint')}
-            active={!!tldr}
-          />
-          <ActionButton
-            mode="junior"
-            icon={GraduationCap}
-            title={t('blog.aiExplain.juniorTitle')}
-            hint={t('blog.aiExplain.juniorHint')}
-            active={!!junior}
-          />
+          {actionButton('tldr', Zap)}
+          {actionButton('junior', GraduationCap)}
         </div>
 
-        {retrying && <p role="status" className="text-sm text-gray-300">{t('blog.aiExplain.retrying')}</p>}
+        <p role="status" className={retrying ? 'text-sm text-gray-300' : 'sr-only'}>
+          {retrying ? t('blog.aiExplain.retrying') : loadingMode && t(`blog.aiExplain.loading.${loadingMode}`)}
+        </p>
         {error && (
           <p className="text-sm text-red-200 bg-red-950/30 border border-red-400/25 rounded-xl px-4 py-3" role="alert">
             {error}
           </p>
         )}
 
-        {tldr && (
-          <div className={`rounded-xl border px-4 py-4 ${resultPanel}`}>
-            <p className={`text-xs font-semibold uppercase tracking-wider ${accent} mb-2`}>
-              {t('blog.aiExplain.tldrResultLabel')}
-            </p>
-            <p className="text-sm text-white/90 leading-relaxed">{tldr}</p>
-          </div>
-        )}
-
-        {junior && (
-          <div className={`rounded-xl border px-4 py-4 ${resultPanel}`}>
-            <p className={`text-xs font-semibold uppercase tracking-wider ${accent} mb-2`}>
-              {t('blog.aiExplain.juniorResultLabel')}
-            </p>
-            <p className="text-sm text-white/90 leading-relaxed whitespace-pre-wrap">{junior}</p>
-          </div>
-        )}
+        <div aria-live="polite" className="space-y-4 break-words empty:hidden">
+          {['tldr', 'junior'].map(mode => summaries[mode]?.expanded && (
+            <div key={mode} className={`rounded-xl border px-4 py-4 ${resultPanel}`}>
+              <p className={`text-xs font-semibold uppercase tracking-wider ${accent} mb-2`}>
+                {t(`blog.aiExplain.${mode}ResultLabel`)}
+              </p>
+              <p className="text-sm text-white/90 leading-relaxed whitespace-pre-wrap">{summaries[mode].text}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

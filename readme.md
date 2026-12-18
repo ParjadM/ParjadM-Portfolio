@@ -7,7 +7,8 @@ Interactive full-stack portfolio at [parjadm.ca](https://parjadm.ca): React SPA,
 - **Bilingual site** — English and French (`/fr/*`) with hreflang, RSS, and dynamic sitemap
 - **Desktop OS & CLI** — Window manager, apps, terminal, session persistence, Alt+Tab switcher
 - **Blog** — Markdown posts, reading time, related posts, table of contents, per-post OG images, optional Giscus comments
-- **AI tools** — Site chatbot, mock interview, complexity analyzer, code review
+- **AI tools** — Portfolio chat, project questions, blog summaries, job fit checks, mock interviews and debriefs
+- **Stats** — GitHub and LeetCode activity and a saved estimate of the cost of ranking LQFT results. The optional `node scripts/analyze-project.js` command sends a description of the ranking algorithm to Gemini to refresh the English and French explanations.
 - **Admin dashboard** — Blog/projects CRUD, analytics, Core Web Vitals, client error monitoring
 - **PWA** — Service worker, install prompt, offline banner
 - **Security** — CSP headers, rate limiting, honeypots, client error reporting
@@ -41,7 +42,12 @@ npm run generate:assets  # WebP, PWA icons, OG image, blur placeholders
 
 | Variable | Purpose |
 |----------|---------|
-| `MONGODB_URI` | MongoDB connection string |
+| `MONGODB_URI` | MongoDB connection string. The API requires MongoDB to reserve quota before calling Gemini. |
+| `GEMINI_API_KEY` | Server-only key for generated replies. Keep this out of `VITE_*` variables. |
+| `AI_GEMINI_MODEL` | Optional model override. See `server/src/config/ai.js` for defaults. |
+| `AI_DAILY_CALL_LIMIT`, `AI_CONCURRENT_CALLS` | Shared daily attempts and concurrent calls. Failed provider attempts consume quota. |
+| `AI_CACHE_TTL_PUBLIC_SUMMARY` | Lifetime in seconds for public blog summaries. Set to 0 to disable reuse. |
+| `AI_STREAMING_ENABLED` | Set to `false` to return JSON from the streaming chat endpoint. |
 | `JWT_SECRET` | Admin auth |
 | `SMTP_USER`, `SMTP_PASS` | Contact form email |
 | `TO_EMAIL` | Contact form recipient |
@@ -49,6 +55,10 @@ npm run generate:assets  # WebP, PWA icons, OG image, blur placeholders
 | `ERROR_ALERT_EMAIL` | Email for error alerts (falls back to `TO_EMAIL`) |
 | `ERROR_ALERT_THRESHOLD` | Errors in window before alert (default `5`) |
 | `ERROR_ALERT_WINDOW_MINUTES` | Alert window (default `15`) |
+
+FAQ replies, static topics and built-in project overviews work without a Gemini key. The shared cache only holds public blog explanations, separated by article revision, style and language. The admin cache reset invalidates these explanations. Enter only public facts in the chat and interview knowledge editors.
+
+Run `npm run test:server` and `npm run test:unit` to exercise AI flows with local fixtures.
 
 ### Frontend (Vercel / `.env`)
 

@@ -8,13 +8,13 @@ import { buildAppRouteElements } from './AppRoutes.jsx';
 import { LocaleSync } from '../LocaleSync.jsx';
 import { Toast } from '../ui/Toast.jsx';
 import { OfflineBanner } from '../OfflineBanner.jsx';
+import { ChatbotLauncher } from '../ChatbotLauncher.jsx';
 import { NavigationEffects } from './NavigationEffects.jsx';
 import { getOrCreateVisitorId } from '../../utils/algorithmMemorizer/visitorId.js';
 import { getConsentState, getServerConsentState, subscribeConsent } from '../../utils/consentManager.js';
 import { applyRecordedVisit } from '../../utils/useVisitorCount.js';
 
 const CustomCursor = lazy(() => import('../CustomCursor.jsx').then((m) => ({ default: m.CustomCursor })));
-const ChatbotLauncher = lazy(() => import('../ChatbotLauncher.jsx').then((m) => ({ default: m.ChatbotLauncher })));
 const PwaInstallPrompt = lazy(() => import('../PwaInstallPrompt.jsx').then((m) => ({ default: m.PwaInstallPrompt })));
 const PwaUpdatePrompt = lazy(() => import('../PwaUpdatePrompt.jsx').then((m) => ({ default: m.PwaUpdatePrompt })));
 const ConsentBanner = lazy(() => import('../ConsentBanner.jsx'));
@@ -109,12 +109,8 @@ export const Layout = ({ themeId, setThemeId, cursorThemeId, setCursorThemeId, t
             {/* Mobile Bottom Navigation */}
             {!isFullscreenRoute && <BottomNav />}
             
-            {/* AI Chatbot */}
-            {!isFullscreenRoute && (
-                <Suspense fallback={null}>
-                    <ChatbotLauncher theme={themeConfig.accentPrefix} />
-                </Suspense>
-            )}
+            {/* Project buttons need the launcher immediately. The chat UI still loads on demand. */}
+            {!isFullscreenRoute && <ChatbotLauncher theme={themeConfig.accentPrefix} />}
             
             <NavigationEffects />
             <OfflineBanner />

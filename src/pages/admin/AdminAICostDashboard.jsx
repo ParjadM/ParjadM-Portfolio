@@ -9,28 +9,30 @@ function AiUsageChart({ data, theme }) {
   const height = 220;
   const padding = 32;
   const maxY = Math.max(1, ...data.map((d) => (d.gemini || 0) + (d.free || 0)));
-  const barWidth = Math.max(12, (width - padding * 2) / Math.max(data.length, 1) - 8);
+  const columnWidth = (width - padding * 2) / Math.max(data.length, 1);
+  const barWidth = columnWidth - 8;
+  const labelStep = Math.ceil(40 / columnWidth);
   const colorGemini = accentTokens.hex;
   const colorFree = '#64748b';
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto">
+    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto" role="group" aria-label="Daily responses in UTC">
       <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="rgba(255,255,255,0.2)" />
       {data.map((row, i) => {
-        const total = (row.gemini || 0) + (row.free || 0);
-        const x = padding + i * ((width - padding * 2) / Math.max(data.length, 1)) + 4;
+        const label = `${row.label}: ${row.gemini} Gemini, ${row.free} free`;
+        const x = padding + i * columnWidth + 4;
         const geminiH = ((row.gemini || 0) / maxY) * (height - padding * 2);
         const freeH = ((row.free || 0) / maxY) * (height - padding * 2);
         const baseY = height - padding;
         return (
-          <g key={row.label}>
+          <g key={row.label} role="img" aria-label={label}>
+            <title>{label}</title>
             <rect x={x} y={baseY - geminiH - freeH} width={barWidth} height={freeH} fill={colorFree} rx={2} />
             <rect x={x} y={baseY - geminiH} width={barWidth} height={geminiH} fill={colorGemini} rx={2} />
-            <text x={x + barWidth / 2} y={height - 8} textAnchor="middle" fontSize="10" fill="rgba(255,255,255,0.5)">
-              {row.label}
-            </text>
-            {total > 0 && (
-              <title>{`${row.label}: ${row.gemini} gemini, ${row.free} free`}</title>
+            {(data.length - i - 1) % labelStep === 0 && (
+              <text x={x + barWidth / 2} y={height - 8} textAnchor="middle" fontSize="10" fill="rgba(255,255,255,0.75)">
+                {row.label}
+              </text>
             )}
           </g>
         );
@@ -48,19 +50,29 @@ export const AdminAICostDashboard = ({ theme }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [range, setRange] = useState(7);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
     setLoading(true);
-    adminJson(`/api/admin/ai/stats?range=${range}`)
-      .then(setStats)
-      .catch(() => setError('Failed to load AI stats'))
-      .finally(() => setLoading(false));
-  }, [range]);
+    setError('');
+    adminJson(`/api/admin/ai/stats?range=${range}`, { signal })
+      .then((data) => { if (!signal.aborted) setStats(data); })
+      .catch(() => { if (!signal.aborted) setError('Failed to load AI stats'); })
+      .finally(() => { if (!signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [range, retry]);
 
   const accent = getAccent(theme).text;
 
   if (loading) return <AdminPanelSkeleton />;
-  if (error) return <div className="text-red-300">{error}</div>;
+  if (error) return (
+    <div className="space-y-3">
+      <p role="alert" className="text-red-300">{error}</p>
+      <button type="button" onClick={() => setRetry(n => n + 1)} className="px-4 py-2 rounded-lg bg-white/10 text-white">Retry</button>
+    </div>
+  );
   if (!stats) return null;
 
   const chartData = stats.series.map((row) => ({
@@ -74,9 +86,10 @@ export const AdminAICostDashboard = ({ theme }) => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-xl text-white font-bold">AI Cost Dashboard</h3>
-          <p className="text-sm text-gray-400">Model: {stats.model}</p>
+          <p className="text-sm text-gray-400">{stats.model} · Daily counts reset at midnight UTC.</p>
         </div>
         <select
+          aria-label="AI activity date range"
           value={range}
           onChange={(e) => setRange(Number(e.target.value))}
           className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white"
@@ -93,18 +106,18 @@ export const AdminAICostDashboard = ({ theme }) => {
           <div className={`text-2xl font-bold ${accent}`}>
             {stats.global.count}/{stats.global.limit}
           </div>
-          <div className="text-xs text-gray-500">Gemini calls today</div>
+          <div className="text-xs text-gray-400">Attempts today, including failed calls</div>
         </div>
         <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-          <div className="text-xs text-gray-400 uppercase">Today Gemini</div>
+          <div className="text-xs text-gray-400 uppercase">Gemini replies today</div>
           <div className="text-2xl font-bold text-white">{stats.today.gemini}</div>
         </div>
         <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-          <div className="text-xs text-gray-400 uppercase">Today free hits</div>
+          <div className="text-xs text-gray-400 uppercase">Free replies today</div>
           <div className="text-2xl font-bold text-white">{stats.today.free}</div>
         </div>
         <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-          <div className="text-xs text-gray-400 uppercase">Cache hit rate</div>
+          <div className="text-xs text-gray-400 uppercase">Blog cache hit rate today</div>
           <div className={`text-2xl font-bold ${accent}`}>{stats.today.cacheHitRate}%</div>
         </div>
       </div>
@@ -136,7 +149,7 @@ export const AdminAICostDashboard = ({ theme }) => {
         </div>
 
         <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-          <h4 className="text-white font-semibold mb-3">Top pages for AI requests</h4>
+          <h4 className="text-white font-semibold mb-3">Top pages for Gemini replies</h4>
           {stats.topTopics.length === 0 ? (
             <p className="text-sm text-gray-500">No topic data yet.</p>
           ) : (

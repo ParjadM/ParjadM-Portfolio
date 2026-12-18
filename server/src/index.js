@@ -1,8 +1,7 @@
-import dotenv from 'dotenv'
+// Load server/.env before the AI model, quotas and Redis config are evaluated.
+import 'dotenv/config'
 import { config } from './config.js'
 import { createApp } from './app.js'
-
-dotenv.config()
 
 const PORT = config.port
 const app = await createApp()

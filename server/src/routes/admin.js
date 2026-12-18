@@ -493,6 +493,7 @@ router.post('/projects/:id/feature', async (req, res) => {
 
 // --- AI Knowledge Management (Admin) ---
 router.get('/ai/stats', async (req, res) => {
+  if (currentEngine !== 'mongo') return res.status(503).json({ error: 'AI stats temporarily unavailable' })
   try {
     const range = typeof req.query.range === 'string' ? Number(req.query.range) : 7
     const stats = await getAdminAiStats(range)
@@ -503,7 +504,7 @@ router.get('/ai/stats', async (req, res) => {
 })
 
 router.get('/ai-knowledge', async (req, res) => {
-  if (currentEngine !== 'mongo') return res.json({ content: '' })
+  if (currentEngine !== 'mongo') return res.status(503).json({ error: 'AI knowledge requires MongoDB' })
   const key = req.query.key ?? 'global'
   if (key !== 'global' && key !== 'interview') return res.status(400).json({ error: 'Invalid knowledge key' })
   try {
@@ -515,7 +516,7 @@ router.get('/ai-knowledge', async (req, res) => {
 })
 
 router.put('/ai-knowledge', async (req, res) => {
-  if (currentEngine !== 'mongo') return res.status(400).json({ error: 'Not using MongoDB' })
+  if (currentEngine !== 'mongo') return res.status(503).json({ error: 'AI knowledge requires MongoDB' })
   const key = req.query.key ?? 'global'
   const { content } = req.body || {}
   if (key !== 'global' && key !== 'interview') return res.status(400).json({ error: 'Invalid knowledge key' })

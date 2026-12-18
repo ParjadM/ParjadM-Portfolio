@@ -1,18 +1,20 @@
-export async function consumeAiChatStream(response, { onMeta, onToken }) {
-  const contentType = response.headers.get('content-type') || ''
+function requestError(status) {
+  return Object.assign(new Error('Chat request failed'), { status })
+}
 
-  if (contentType.includes('application/json')) {
+export async function consumeAiChatStream(response, { onMeta, onToken } = {}) {
+  if (!response.ok) throw requestError(response.status)
+  const contentType = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
+
+  if (contentType === 'application/json') {
     const data = await response.json()
-    if (!response.ok) {
-      throw new Error(data.error || 'Stream request failed')
-    }
-    if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('Empty chat reply')
+    if (typeof data?.reply !== 'string' || !data.reply.trim()) throw new Error('Invalid chat reply')
     onMeta?.({ source: data.source || 'gemini' })
     onToken?.(data.reply)
     return { fullText: data.reply, source: data.source || 'gemini' }
   }
 
-  if (!response.ok || !response.body || !contentType.includes('text/event-stream')) {
+  if (!response.body || contentType !== 'text/event-stream') {
     throw new Error('Invalid chat response')
   }
 
@@ -21,6 +23,8 @@ export async function consumeAiChatStream(response, { onMeta, onToken }) {
   let buffer = ''
   let fullText = ''
   let source = 'gemini'
+  let receivedMeta = false
+  let complete = false
 
   const processEventBlock = (block) => {
     const lines = block.split('\n')
@@ -35,23 +39,21 @@ export async function consumeAiChatStream(response, { onMeta, onToken }) {
       }
     }
 
-    if (!dataLine) return
-
-    let payload
-    try {
-      payload = JSON.parse(dataLine)
-    } catch {
-      return
-    }
+    if (!['meta', 'token', 'error', 'done'].includes(eventName)) return
+    const payload = JSON.parse(dataLine)
 
     if (eventName === 'meta') {
+      receivedMeta = true
       source = payload.source || source
       onMeta?.(payload)
-    } else if (eventName === 'token' && payload.text) {
+    } else if (eventName === 'token') {
+      if (typeof payload?.text !== 'string') throw new Error('Invalid chat token')
       fullText += payload.text
       onToken?.(payload.text)
     } else if (eventName === 'error') {
-      throw new Error(payload.error || 'Stream error')
+      throw requestError(payload?.status)
+    } else if (eventName === 'done') {
+      complete = true
     }
   }
 
@@ -62,9 +64,18 @@ export async function consumeAiChatStream(response, { onMeta, onToken }) {
       buffer += decoder.decode(value, { stream: true })
       const blocks = buffer.split(/\r?\n\r?\n/)
       buffer = blocks.pop() || ''
-      for (const block of blocks) processEventBlock(block)
+      for (const block of blocks) {
+        processEventBlock(block)
+        if (complete) break
+      }
+      if (complete) {
+        await reader.cancel().catch(() => {})
+        break
+      }
     }
-    processEventBlock(buffer + decoder.decode())
+    if (!complete) processEventBlock(buffer + decoder.decode())
+    // Token-only streams end at EOF. Our server frames replies with meta and done.
+    if (receivedMeta && !complete) throw new Error('Incomplete chat reply')
     if (!fullText.trim()) throw new Error('Empty chat reply')
     return { fullText, source }
   } catch (error) {

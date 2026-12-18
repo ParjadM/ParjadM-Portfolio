@@ -1,7 +1,6 @@
 {
-  "timeWithConstant": "O(N log N + 5N + C)",
   "timeWithoutConstant": "O(N log N)",
-  "memoryWithConstant": "O(3N + K)",
   "memoryWithoutConstant": "O(N)",
-  "explanation": "The overall time complexity is governed by the LQFT Benchmark page and data sorting layers (projects and blog feeds) which perform sorting and comparison operations in O(N log N) time, while standard page views and API operations run in linear O(N) time. Memory complexity is bounded to O(N) because the application holds dataset instances (projects, blog posts, live logs, simulated trees, and chatbot contexts) in both React's local state/Virtual DOM and server-side MongoDB/Redis cache buffers."
+  "explanation": "N counts the structures in the LQFT comparison table. After the benchmark runs, the page combines measured and modeled rows, sorts them by throughput and assigns each a rank. A typical comparison sort takes O(N log N) time. The ranked table holds N rows.",
+  "explanationFr": "N désigne le nombre de structures du tableau comparatif LQFT. Après le test, la page réunit les mesures et les estimations, trie les lignes selon le débit et attribue un rang à chacune. Un tri par comparaison prend généralement un temps O(N log N). Le tableau classé contient N lignes."
 }

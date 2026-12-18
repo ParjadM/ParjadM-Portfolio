@@ -1,82 +1,135 @@
 [
   {
-    "patterns": ["who is parjad", "who are you", "about parjad", "tell me about yourself", "about you"],
-    "answer": "Parjad Minooei is a Software Engineer who builds full-stack web applications. This portfolio showcases projects, blog posts, a mock interview experience, and an interactive CLI/OS mode. Browse the Projects and About pages to learn more."
+    "patterns": [
+      "who is parjad", "who is parjad minooei", "about parjad", "tell me about parjad", "tell me about parjad minooei",
+      "qui est parjad", "qui est parjad minooei", "parle-moi de parjad", "parlez-moi de parjad", "à propos de parjad"
+    ],
+    "answer": "Parjad Minooei is a software engineer who builds web applications and data structures. The About page covers his background, and Projects has demos you can try.",
+    "answerFr": "Parjad Minooei développe des applications Web et des structures de données. La page À propos présente son parcours et la page Projets propose des démonstrations."
   },
   {
-    "patterns": ["contact", "email", "reach out", "get in touch", "how can i contact"],
-    "answer": "You can reach Parjad through the Contact page on this site or via LinkedIn at linkedin.com/in/parjadminooei."
+    "patterns": [
+      "contact", "email", "reach out", "get in touch", "contact parjad", "contact info", "linkedin",
+      "how can i contact parjad", "how do i contact parjad", "how can i reach parjad", "how can i get in touch with parjad", "how can i contact you", "how do i contact you",
+      "contacter", "courriel", "joindre parjad", "coordonnées", "contacter parjad", "comment contacter parjad", "comment joindre parjad",
+      "comment puis-je contacter parjad", "comment puis-je joindre parjad", "comment vous contacter", "comment puis-je vous joindre"
+    ],
+    "answer": "Use the form at /contact or reach Parjad on LinkedIn at https://www.linkedin.com/in/parjadminooei.",
+    "answerFr": "Utilisez le formulaire à /fr/contact ou écrivez à Parjad sur LinkedIn à https://www.linkedin.com/in/parjadminooei."
   },
   {
-    "patterns": ["skills", "tech stack", "technologies", "what do you know", "programming languages"],
-    "answer": "Parjad works with React, Node.js, Express, MongoDB, Python, and modern frontend tooling including Vite, Tailwind CSS, and Framer Motion. Check the Skills section and individual project pages for more detail."
+    "patterns": [
+      "skills", "tech stack", "technologies", "programming languages", "what are your skills", "what are parjad's skills", "what skills does parjad have",
+      "what technologies does parjad use", "what is parjad's tech stack", "what is your tech stack",
+      "compétences", "langages de programmation", "quelles sont vos compétences", "quelles sont les compétences de parjad", "quelles technologies parjad utilise-t-il"
+    ],
+    "answer": "Parjad works with React, Node.js, Express, MongoDB and Python. The portfolio also uses Vite, Tailwind CSS and Framer Motion.",
+    "answerFr": "Parjad utilise React, Node.js, Express, MongoDB et Python. Le portfolio utilise aussi Vite, Tailwind CSS et Framer Motion."
   },
   {
-    "patterns": ["projects", "portfolio projects", "what have you built", "show me your work"],
-    "answer": "The Projects page lists featured work with descriptions, tech stacks, and links. Each project card opens a detail view with more context."
+    "patterns": [
+      "projects", "portfolio projects", "what have you built", "show me your work", "show me your projects", "what has parjad built", "tell me about parjad's projects", "what are parjad's projects",
+      "projets", "réalisations", "quels sont les projets de parjad", "parlez-moi des projets de parjad", "quels sont vos projets"
+    ],
+    "answer": "Visit /projects for demos, technology tags and source links. Select Ask AI on a project card for details about that project.",
+    "answerFr": "Visitez /fr/projects pour trouver des démonstrations, les technologies utilisées et des liens vers le code. Sélectionnez Demander à l’IA sur une fiche pour en savoir plus."
   },
   {
-    "patterns": ["experience", "work history", "where do you work", "job history"],
-    "answer": "Parjad's professional experience and background are summarized on the About page and in the AI knowledge base used by this assistant. For hiring conversations, try the Mock Interview page."
+    "patterns": [
+      "experience", "work history", "job history", "work experience", "what is parjad's background", "tell me about your experience", "tell me about parjad's experience",
+      "parcours professionnel", "expérience professionnelle", "quel est le parcours de parjad", "quelle est votre expérience"
+    ],
+    "answer": "The About page describes Parjad’s background in programming, web development and psychology. Visit /projects for examples of his work.",
+    "answerFr": "La page À propos présente le parcours de Parjad en programmation, en développement Web et en psychologie. Consultez /fr/projects pour voir ses réalisations."
   },
   {
-    "patterns": ["education", "school", "university", "degree", "studied"],
-    "answer": "Education details are available on the About page. Ask a more specific question if you need a particular program or credential."
+    "patterns": [
+      "education", "school", "university", "degree", "studied", "where did parjad study", "what did parjad study", "what is parjad studying", "what is parjad's education",
+      "études", "formation", "université", "diplôme", "éducation", "où étudie parjad", "quelles études a fait parjad", "quelle est la formation de parjad"
+    ],
+    "answer": "Parjad’s education includes psychology, computer programming and web development. The About page also describes his software engineering studies at McMaster University.",
+    "answerFr": "Parjad a étudié la psychologie, la programmation et le développement Web. La page À propos présente aussi ses études en génie logiciel à l’Université McMaster."
   },
   {
-    "patterns": ["resume", "cv", "download resume"],
-    "answer": "If a resume link is available on the site, you'll find it on the About or Contact page. You can also connect on LinkedIn for a direct conversation."
+    "patterns": ["resume", "cv", "curriculum vitae", "download resume", "parjad's resume", "where can i find parjad's resume", "cv de parjad", "télécharger le cv", "où trouver le cv de parjad"],
+    "answer": "You can request Parjad’s current résumé through /contact.",
+    "answerFr": "Vous pouvez demander le CV de Parjad à jour à partir de /fr/contact."
   },
   {
-    "patterns": ["github", "source code", "code repository"],
-    "answer": "GitHub activity and stats are integrated into this portfolio. Visit the GitHub section or Parjad's GitHub profile for repositories and contributions."
+    "patterns": ["github", "source code", "code repository", "github profile", "what is parjad's github", "where is the source code", "code source", "dépôt", "profil github", "où trouver le code source"],
+    "answer": "Find Parjad’s repositories at https://github.com/ParjadM and a summary of his activity at /stats.",
+    "answerFr": "Consultez les dépôts de Parjad à https://github.com/ParjadM et son activité à /fr/stats."
   },
   {
-    "patterns": ["leetcode", "coding problems", "algorithm practice"],
-    "answer": "LeetCode stats are displayed live on the site. Open the LeetCode section from the navigation to see solved problems and rankings."
+    "patterns": ["leetcode", "leetcode stats", "coding problems", "algorithm practice", "exercices de programmation", "statistiques leetcode"],
+    "answer": "Visit /stats for LeetCode activity. To practice typing Python algorithms, open /algorithm-memorizer.",
+    "answerFr": "Consultez /fr/stats pour voir l’activité LeetCode. Pour pratiquer les algorithmes Python, ouvrez /fr/algorithm-memorizer."
   },
   {
-    "patterns": ["hire", "hiring", "available for work", "open to work", "freelance", "contract"],
-    "answer": "For hiring or collaboration, use the Contact page or LinkedIn. The Mock Interview page lets recruiters practice technical questions in character."
+    "patterns": [
+      "hire", "hiring", "available for work", "open to work", "freelance", "contract", "hire parjad", "how can i hire parjad", "how do i hire parjad", "is parjad available for work", "are you available for work",
+      "embaucher", "disponibilité", "recrutement", "comment embaucher parjad", "parjad est-il disponible"
+    ],
+    "answer": "For hiring or collaboration, reach Parjad through /contact. On /about, the job fit checker can compare a public job description with his skills.",
+    "answerFr": "Pour un recrutement ou une collaboration, écrivez à Parjad via /fr/contact. Sur /fr/about, vous pouvez comparer une offre d’emploi publique à ses compétences."
   },
   {
-    "patterns": ["location", "where are you based", "where do you live", "timezone"],
-    "answer": "Location and timezone details are on the About and Contact pages if listed. Reach out directly for the most current availability."
+    "patterns": ["location", "where are you based", "where do you live", "where is parjad based", "where does parjad live", "timezone", "time zone", "où habite parjad", "où est basé parjad", "fuseau horaire"],
+    "answer": "Parjad’s About page lists Scarborough, Ontario, in the Eastern time zone.",
+    "answerFr": "Selon la page À propos, Parjad habite à Scarborough, en Ontario, dans le fuseau horaire de l’Est."
   },
   {
-    "patterns": ["blog", "articles", "writing", "posts"],
-    "answer": "The Blog page lists technical articles and write-ups. Each post includes full content and shareable links."
+    "patterns": ["blog", "articles", "writing", "posts", "where is parjad's blog", "blogue", "où lire les articles de parjad"],
+    "answer": "Visit /blog to read Parjad’s articles. Each article offers a short AI summary and a beginner explanation.",
+    "answerFr": "Visitez /fr/blog pour lire les articles de Parjad. Vous pouvez demander à l’IA un résumé ou une explication pour débutants."
   },
   {
-    "patterns": ["cli mode", "terminal", "command line", "parjados", "desktop os"],
-    "answer": "This site includes an interactive CLI at /cli and a desktop OS experience at /os with apps, a file system, and terminal commands. Try `help` in the terminal for commands."
+    "patterns": [
+      "cli", "cli mode", "terminal", "command line", "parjados", "desktop os", "what is parjados", "how do i open parjados", "how do i use the terminal",
+      "ligne de commande", "bureau virtuel", "qu’est-ce que parjados", "comment ouvrir parjados", "comment utiliser le terminal"
+    ],
+    "answer": "Try /cli for a terminal or /os for ParjadOS. Type help for commands and ai help for assistant shortcuts.",
+    "answerFr": "Ouvrez /fr/cli pour le terminal ou /fr/os pour ParjadOS. Tapez help pour les commandes et ai help pour les raccourcis de l’assistant."
   },
   {
-    "patterns": ["what can you do", "help me", "how does this work", "what is this site"],
-    "answer": "I'm the portfolio AI assistant. I can answer questions about Parjad's background, projects, skills, and site features. Browse Projects, Blog, About, or Contact—or ask me something specific."
+    "patterns": [
+      "who are you", "tell me about yourself", "what can you do", "what can i ask you", "help", "help me", "how does this work", "what is this site",
+      "qui es-tu", "qui êtes-vous", "que peux-tu faire", "que pouvez-vous faire", "aide-moi", "aidez-moi", "aide"
+    ],
+    "answer": "I’m the portfolio’s AI assistant. Ask me about Parjad’s background, skills, projects or how to use a demo.",
+    "answerFr": "Je suis l’assistant IA du portfolio. Posez-moi des questions sur le parcours, les compétences ou les projets de Parjad, ou sur une démonstration."
   },
   {
-    "patterns": ["mock interview", "interview page", "practice interview"],
-    "answer": "The Mock Interview at /interview lets recruiters ask technical questions to an AI playing Parjad. Toggle recruiter mode for a higher daily question limit."
+    "patterns": ["mock interview", "interview page", "practice interview", "how does the mock interview work", "entrevue simulée", "entretien simulé", "comment fonctionne l’entrevue simulée"],
+    "answer": "At /interview you can ask an AI about Parjad’s experience and request feedback on your questions. Choose recruiter or practice mode to begin.",
+    "answerFr": "Sur /fr/interview, interrogez une IA sur l’expérience de Parjad et demandez des commentaires sur vos questions. Choisissez le mode recruteur ou le mode pratique."
   },
   {
-    "patterns": ["complexity analyzer", "big o", "time complexity", "analyze complexity"],
-    "answer": "The Stats page includes an AI complexity analyzer. Paste code to get time and space complexity with explanations. Results are cached to save API usage."
+    "patterns": ["job fit", "job fit checker", "how does the job fit checker work", "compatibilité avec un poste", "comment vérifier la compatibilité avec un poste"],
+    "answer": "On /about, enter a public job description to compare the role with Parjad’s skills and projects. Google Gemini processes the text you submit. Leave out sensitive information.",
+    "answerFr": "Sur /fr/about, saisissez une offre d’emploi publique pour comparer les exigences du poste aux compétences et aux projets de Parjad. Google Gemini traite le texte envoyé. Évitez les renseignements sensibles."
   },
   {
-    "patterns": ["stats page", "github stats", "coding stats"],
-    "answer": "The Stats page shows live GitHub and LeetCode metrics plus tools like the complexity analyzer. Visit /stats from the navigation."
+    "patterns": ["complexity analyzer", "big o", "time complexity", "analyze complexity", "how does the complexity analyzer work", "analyse de complexité", "complexité temporelle", "comment fonctionne l’analyse de complexité"],
+    "answer": "The report at /stats shows a saved estimate of time and space complexity for an example workload in the portfolio. It has no code input.",
+    "answerFr": "Le rapport sur /fr/stats présente une estimation de la complexité en temps et en mémoire pour un exemple du portfolio. Il ne demande aucun code."
   },
   {
-    "patterns": ["lqft", "fenwick", "persistent tree", "benchmark page"],
-    "answer": "LQFT Benchmark is an interactive demo comparing persistent tree structures — CRUD, memory density, and complexity views. Open /projects/lqftBenchmark to explore it."
+    "patterns": ["stats", "stats page", "github stats", "coding stats", "where can i see github stats", "statistiques", "statistiques github"],
+    "answer": "Visit /stats for GitHub and LeetCode activity, the portfolio complexity estimate and the ClickUp counter.",
+    "answerFr": "Consultez /fr/stats pour voir l’activité GitHub et LeetCode, l’estimation de complexité et le compteur ClickUp."
   },
   {
-    "patterns": ["parjados", "desktop os", "gui mode", "startx"],
-    "answer": "ParjadOS is the desktop GUI at /os with apps, a taskbar, file explorer, and terminal. Type `gui` or `startx` from CLI to boot it."
+    "patterns": ["lqft", "persistent tree", "benchmark page", "banc d’essai", "arbre persistant"],
+    "answer": "LQFT stands for Log-Quantum Fractal Tree. Visit /projects/lqftBenchmark to compare JavaScript maps and trees and inspect the difference between measured timings and modeled estimates.",
+    "answerFr": "LQFT signifie Log-Quantum Fractal Tree. Ouvrez /fr/projects/lqftBenchmark pour comparer des tables et des arbres JavaScript et distinguer les mesures des estimations."
   },
   {
-    "patterns": ["rate limit", "daily limit", "how many questions"],
-    "answer": "AI features have daily limits per visitor to keep the site sustainable. FAQ and cached answers are free — only new Gemini responses count toward limits."
+    "patterns": [
+      "rate limit", "daily limit", "daily limits", "how many questions", "how many questions can i ask", "what is the daily limit", "when do limits reset",
+      "limite quotidienne", "limites quotidiennes", "combien de questions", "combien de questions puis-je poser", "quota"
+    ],
+    "answer": "Daily limits reset at midnight UTC. Each reserved Gemini attempt counts, including failed attempts. FAQ, static and cached replies do not consume a call.",
+    "answerFr": "Les limites quotidiennes sont réinitialisées à minuit UTC. Chaque tentative réservée auprès de Gemini compte, même en cas d’échec. Les réponses de la FAQ et les réponses statiques ou en cache ne consomment aucun appel."
   }
 ]

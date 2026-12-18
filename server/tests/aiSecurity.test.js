@@ -126,12 +126,13 @@ test('Gemini JSON is shape-checked and personalized responses bypass shared cach
   const sample = { matchScore: 75, matchingSkills: ['JavaScript'], gaps: [], relevantProjects: ['Portfolio'], talkingPoints: [], summary: 'A compatible position.' }
   const response = t.mock.fn(async request => {
     assert.match(request.config.systemInstruction, /French/)
+    assert.deepEqual(JSON.parse(request.contents[0].parts[0].text), { sourceText: settings.userMessage })
     assert.doesNotMatch(JSON.stringify(request), /Client-only/)
     assert.deepEqual(request.config.responseJsonSchema.required, Object.keys(sample))
-    return { text: JSON.stringify(sample) }
+    return { text: JSON.stringify(sample), candidates: [{ finishReason: 'STOP' }] }
   })
   assert.deepEqual(await askGemini(settings, { createProvider: () => ({ generateContent: response }) }), { ok: true, source: 'gemini', reply: sample })
-  const malformed = await askGemini(settings, { createProvider: () => ({ generateContent: async () => ({ text: '{"matchScore":"unknown"}' }) }) })
+  const malformed = await askGemini(settings, { createProvider: () => ({ generateContent: async () => ({ text: '{"matchScore":"unknown"}', candidates: [{ finishReason: 'STOP' }] }) }) })
   assert.equal(malformed.status, 502)
   assert.equal(cache.mock.callCount(), 0)
 })
@@ -146,7 +147,9 @@ test('streaming releases its charged reservation and preserves SSE events', asyn
   const provider = {
     async *generateContentStream(request) {
       assert.equal(request.config.abortSignal.aborted, false)
+      assert.equal(request.config.automaticContinuation, false)
       yield { text: 'Hello' }
+      yield { candidates: [{ finishReason: 'STOP' }] }
     },
   }
   await streamGeminiChat({ req, feature: 'chat', userMessage: 'What can this app do?', systemPromptBase: 'Chat assistant.', skipFaq: true, skipStatic: true, skipKnowledge: true }, res, { createProvider: () => provider })
@@ -156,6 +159,47 @@ test('streaming releases its charged reservation and preserves SSE events', asyn
   assert.equal(budget.releases.mock.callCount(), 1)
 })
 
+test('a partial provider reply cannot finish the chat or count as a successful answer', async t => {
+  await useStubMongo(t)
+  const budget = mockBudget(t)
+  const res = new EventEmitter()
+  const events = []
+  res.write = event => events.push(event.split('\n')[0])
+  res.end = () => { res.writableEnded = true }
+  const provider = {
+    async *generateContentStream() { yield { text: 'Partial answer' } },
+    async generateContent() { return { text: 'Partial answer', candidates: [{ finishReason: 'MAX_TOKENS' }] } },
+  }
+  const settings = { req, feature: 'chat', userMessage: 'Explain architecture', systemPromptBase: 'Chat.', skipKnowledge: true }
+  await streamGeminiChat(settings, res, { createProvider: () => provider })
+  assert.deepEqual(events, ['event: meta', 'event: token', 'event: error'])
+  assert.equal((await askGemini(settings, { createProvider: () => provider })).status, 502)
+  assert.equal(budget.releases.mock.callCount(), 2)
+  assert.equal(AiAnalyticsDaily.findOneAndUpdate.mock.callCount(), 0)
+})
+
+test('chat history retains whole exchanges when nearing the provider budget', async t => {
+  await useStubMongo(t)
+  mockBudget(t)
+  const messages = [
+    { role: 'user', text: '界'.repeat(5300) },
+    { role: 'model', text: 'Answer without room for its question' },
+    { role: 'user', text: 'Prior question' },
+    { role: 'model', text: 'Prior answer' },
+    { role: 'user', text: 'New question' },
+  ]
+  const generateContent = t.mock.fn(async () => ({ text: 'Reply', candidates: [{ finishReason: 'STOP' }] }))
+  const settings = { req, feature: 'chat', messages, systemPromptBase: 'Chat.', skipKnowledge: true }
+  const result = await askGemini(settings, { createProvider: () => ({ generateContent }) })
+  assert.equal(result.reply, 'Reply')
+  const record = JSON.parse(generateContent.mock.calls[0].arguments[0].contents[0].parts[0].text)
+  assert.equal(record.question, 'New question')
+  assert.deepEqual(record.conversation, [
+    { speaker: 'visitor', text: 'Prior question' },
+    { speaker: 'assistant', text: 'Prior answer' },
+  ])
+})
+
 test('public cache invalidation changes only its generation marker', async t => {
   await useStubMongo(t)
   const update = t.mock.method(AiCache, 'updateOne', async () => {})
@@ -163,4 +207,50 @@ test('public cache invalidation changes only its generation marker', async t => 
   assert.equal(update.mock.callCount(), 1)
   assert.deepEqual(update.mock.calls[0].arguments[0], { key: 'public-reply-cache-epoch-v2' })
   assert.match(update.mock.calls[0].arguments[1].$set.value, /^[\da-f-]{36}$/)
+})
+
+test('a long conversation retains the entire latest question and rejects a stale final turn', async t => {
+  await useStubMongo(t)
+  const budget = mockBudget(t)
+  const question = 'x'.repeat(6100) + ' important ending'
+  const messages = [
+    { role: 'user', text: 'a'.repeat(6000) },
+    { role: 'model', text: 'b'.repeat(6000) },
+    { role: 'user', text: question },
+  ]
+  const options = { req, feature: 'chat', messages, systemPromptBase: 'Assistant', skipKnowledge: true }
+  const generateContent = t.mock.fn(async () => ({ text: 'Answer', candidates: [{ finishReason: 'STOP' }] }))
+  const provider = { createProvider: () => ({ generateContent }) }
+  assert.equal((await askGemini(options, provider)).ok, true)
+  const { contents, config } = generateContent.mock.calls[0].arguments[0]
+  assert.equal(JSON.parse(contents[0].parts[0].text).question, question)
+  assert.ok(Buffer.byteLength(contents[0].parts[0].text + config.systemInstruction) <= aiConfig.maxProviderInputBytes)
+  for (const last of [{ role: 'model', text: 'Reply' }, { role: 'user', text: ' ' }, null]) {
+    assert.equal((await askGemini({ ...options, messages: [...messages, last] }, provider)).status, 400)
+  }
+  assert.equal((await askGemini({ ...options, req: { ...req, res: { destroyed: true } } }, provider)).status, 503)
+  assert.equal(budget.snapshot().count, 1)
+  assert.equal(generateContent.mock.callCount(), 1)
+})
+
+test('truncated and empty provider replies cannot be reported as successes', async t => {
+  await useStubMongo(t)
+  const budget = mockBudget(t)
+  const options = { req, feature: 'chat', userMessage: 'A specific question', systemPromptBase: 'Assistant', skipKnowledge: true }
+  for (const chunk of [{ text: 'partial', candidates: [{ finishReason: 'MAX_TOKENS' }] }, { text: '   ', candidates: [{ finishReason: 'STOP' }] }]) {
+    const provider = { createProvider: () => ({
+      generateContent: async () => chunk,
+      async *generateContentStream() { yield chunk },
+    }) }
+    assert.equal((await askGemini(options, provider)).status, 502)
+    const res = new EventEmitter()
+    const events = []
+    res.write = event => events.push(event)
+    res.end = () => { res.writableEnded = true }
+    await streamGeminiChat(options, res, provider)
+    assert.match(events.at(-1), /event: error/)
+    assert.doesNotMatch(events.join(''), /event: done/)
+    assert.equal(res.writableEnded, true)
+  }
+  assert.equal(budget.releases.mock.callCount(), 4)
 })

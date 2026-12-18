@@ -54,6 +54,26 @@ it('labels the French job description, handles malformed analysis, and announces
     fireEvent.click(submit);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/85 %/));
     expect(screen.getByText('React')).toBeVisible();
+    fireEvent.change(description, { target: { value: 'Nouveau poste' } });
+    expect(screen.queryByText('React')).toBeNull();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+});
+
+it('shows the configured job description limit and cancels an in-flight analysis on exit', async () => {
+    const request = vi.fn()
+        .mockResolvedValueOnce(Response.json({ maxChars: 120 }, { status: 400 }))
+        .mockImplementationOnce(() => new Promise(() => {}));
+    vi.stubGlobal('fetch', request);
+    const { unmount } = render(<JobFitChecker />);
+    const description = screen.getByRole('textbox');
+    const submit = screen.getByRole('button', { name: 'Check Fit' });
+    fireEvent.change(description, { target: { value: 'Senior developer '.repeat(10) } });
+    fireEvent.click(submit);
+    expect(await screen.findByRole('alert')).toHaveTextContent('120 characters');
+    fireEvent.change(description, { target: { value: 'Senior developer '.repeat(5) } });
+    fireEvent.click(submit);
+    unmount();
+    expect(request.mock.calls[1][1].signal.aborted).toBe(true);
 });
 
 it('falls back to the public GitHub profile when /api/github-stats fails', async () => {

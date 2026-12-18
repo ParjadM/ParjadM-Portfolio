@@ -1,14 +1,15 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GlassCard } from './ui/GlassCard.jsx';
 import { BrainCircuit } from './ui/Icons.jsx';
 import { getAccent } from '../utils/themeTokens.js';
+import { isTextList, postAiJson } from '../utils/aiRequest.js';
 
 function isJobFitResult(data) {
-  return Number.isFinite(data?.matchScore) && data.matchScore >= 0 && data.matchScore <= 100
+  return Number.isInteger(data?.matchScore) && data.matchScore >= 0 && data.matchScore <= 100
     && (data.summary == null || typeof data.summary === 'string')
     && ['matchingSkills', 'relevantProjects', 'gaps', 'talkingPoints'].every(key =>
-      data[key] == null || (Array.isArray(data[key]) && data[key].every(item => typeof item === 'string'))
+      data[key] == null || isTextList(data[key])
     );
 }
 
@@ -19,6 +20,8 @@ export function JobFitChecker({ theme = 'green' }) {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const requestRef = useRef(null);
+  useEffect(() => () => requestRef.current?.abort(), []);
 
   const accentTokens = getAccent(theme);
   const accent = accentTokens.text;
@@ -28,29 +31,36 @@ export function JobFitChecker({ theme = 'green' }) {
 
   const handleAnalyze = async (e) => {
     e.preventDefault();
-    if (jobDescription.trim().length < 40 || loading) return;
+    const description = jobDescription.trim();
+    if (description.length < 40 || requestRef.current) return;
 
+    const controller = new AbortController();
+    requestRef.current = controller;
     setLoading(true);
     setError('');
     setResult(null);
 
     try {
-      const res = await fetch('/api/ai/job-fit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jobDescription, locale: i18n.resolvedLanguage }),
-      });
-      const data = await res.json();
-      if (!res.ok || !isJobFitResult(data)) {
-        const apiError = !res.ok && typeof data?.error === 'string' ? data.error : '';
-        setError(apiError || t('about.jobFit.failed'));
-        return;
+      const { res, data } = await postAiJson('/api/ai/job-fit', {
+        jobDescription: description, locale: i18n.resolvedLanguage,
+      }, controller.signal);
+      if (controller.signal.aborted) return;
+      if (res.status === 400 && Number.isInteger(data?.maxChars)) {
+        setError(t('about.jobFit.tooLong', { max: data.maxChars }));
+      } else if (res.status === 429) {
+        setError(t('chatbot.busy'));
+      } else if (res.status === 413) {
+        setError(t('chatbot.tooLong'));
+      } else if (!res.ok || !isJobFitResult(data)) {
+        setError(t('about.jobFit.failed'));
+      } else {
+        setResult(data);
       }
-      setResult(data);
     } catch {
-      setError(t('about.jobFit.failed'));
+      if (!controller.signal.aborted) setError(t('about.jobFit.failed'));
     } finally {
-      setLoading(false);
+      requestRef.current = null;
+      if (!controller.signal.aborted) setLoading(false);
     }
   };
 
@@ -75,7 +85,11 @@ export function JobFitChecker({ theme = 'green' }) {
           readOnly={loading}
           required
           value={jobDescription}
-          onChange={(e) => setJobDescription(e.target.value)}
+          onChange={(e) => {
+            setJobDescription(e.target.value);
+            setResult(null);
+            setError('');
+          }}
           placeholder={t('about.jobFit.placeholder')}
           rows={6}
           className="w-full bg-black/20 border border-white/20 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/45 focus:border-white/40 focus:bg-black/25 resize-y"
@@ -101,7 +115,7 @@ export function JobFitChecker({ theme = 'green' }) {
       )}
 
       {result && (
-        <div className="mt-6 space-y-5 border-t border-white/10 pt-6">
+        <div className="mt-6 space-y-5 border-t border-white/10 pt-6 [overflow-wrap:anywhere]">
           <div className="flex items-end gap-3">
             <div className={`text-5xl font-black ${accent}`}>{result.matchScore}%</div>
             <div className={`${muted} text-sm pb-1`}>{t('about.jobFit.score')}</div>
@@ -112,7 +126,7 @@ export function JobFitChecker({ theme = 'green' }) {
             <div>
               <h3 className="text-white font-semibold mb-2">{t('about.jobFit.skills')}</h3>
               <div className="flex flex-wrap gap-2">
-                {result.matchingSkills.map((skill) => (
+                {[...new Set(result.matchingSkills)].map((skill) => (
                   <span key={skill} className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200">{skill}</span>
                 ))}
               </div>
@@ -123,7 +137,7 @@ export function JobFitChecker({ theme = 'green' }) {
             <div>
               <h3 className="text-white font-semibold mb-2">{t('about.jobFit.projects')}</h3>
               <ul className="list-disc list-inside text-white/85 text-sm space-y-1">
-                {result.relevantProjects.map((project) => <li key={project}>{project}</li>)}
+                {[...new Set(result.relevantProjects)].map((project) => <li key={project}>{project}</li>)}
               </ul>
             </div>
           )}
@@ -132,7 +146,7 @@ export function JobFitChecker({ theme = 'green' }) {
             <div>
               <h3 className="text-white font-semibold mb-2">{t('about.jobFit.gaps')}</h3>
               <ul className="list-disc list-inside text-white/75 text-sm space-y-1">
-                {result.gaps.map((gap) => <li key={gap}>{gap}</li>)}
+                {[...new Set(result.gaps)].map((gap) => <li key={gap}>{gap}</li>)}
               </ul>
             </div>
           )}
@@ -141,7 +155,7 @@ export function JobFitChecker({ theme = 'green' }) {
             <div>
               <h3 className="text-white font-semibold mb-2">{t('about.jobFit.points')}</h3>
               <ul className="list-disc list-inside text-white/85 text-sm space-y-1">
-                {result.talkingPoints.map((point) => <li key={point}>{point}</li>)}
+                {[...new Set(result.talkingPoints)].map((point) => <li key={point}>{point}</li>)}
               </ul>
             </div>
           )}

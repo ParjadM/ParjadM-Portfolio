@@ -1,115 +1,91 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { GlassCard } from './ui/GlassCard.jsx';
 import { BrainCircuit } from './ui/Icons.jsx';
-import { useTranslation } from 'react-i18next';
 import { getAccent } from '../utils/themeTokens.js';
 
 export const ComplexityAnalyzer = ({ theme = 'emerald' }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [analysis, setAnalysis] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
-    const [copied, setCopied] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const [copyStatus, setCopyStatus] = useState('');
+    const copyTimer = useRef(null);
+    const accent = getAccent(theme);
 
     useEffect(() => {
-        const fetchComplexity = async () => {
+        const controller = new AbortController();
+        async function fetchComplexity() {
             try {
-                // Fetch the build-time generated JSON file
-                const response = await fetch('/complexity.json');
-                
-                if (!response.ok) {
-                    throw new Error('Analysis file not found');
+                const response = await fetch('/complexity.json', { signal: controller.signal });
+                if (!response.ok) throw new Error();
+                const report = await response.json();
+                const fields = ['timeWithoutConstant', 'memoryWithoutConstant', 'explanation', 'explanationFr'];
+                if (!fields.every(key => typeof report?.[key] === 'string' && report[key].trim())) {
+                    throw new Error();
                 }
-                
-                const data = await response.json();
-                setAnalysis(data);
-            } catch (err) {
-                console.error("Failed to load project complexity:", err);
-                setError(t('tools.complexity.error'));
-            } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) setAnalysis(report);
+            } catch {
+                if (!controller.signal.aborted) setFailed(true);
             }
-        };
-
+        }
         fetchComplexity();
+        return () => {
+            controller.abort();
+            clearTimeout(copyTimer.current);
+        };
     }, []);
 
-    const handleCopy = () => {
-        if (analysis) {
-            const time = analysis.timeWithoutConstant || analysis.time || 'N/A';
-            const mem = analysis.memoryWithoutConstant || analysis.memory || 'N/A';
-            const exactTime = analysis.timeWithConstant ? ` (Exact: ${analysis.timeWithConstant})` : '';
-            const exactMem = analysis.memoryWithConstant ? ` (Exact: ${analysis.memoryWithConstant})` : '';
-            
-            const textToCopy = `Website Time Complexity: ${time}${exactTime}\nWebsite Memory Complexity: ${mem}${exactMem}`;
-            navigator.clipboard.writeText(textToCopy);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
+    const metrics = analysis ? [
+        [t('tools.complexity.time'), analysis.timeWithoutConstant],
+        [t('tools.complexity.space'), analysis.memoryWithoutConstant],
+    ] : [];
+    const handleCopy = async () => {
+        const text = [t('tools.complexity.title'), ...metrics.map(([label, value]) => `${label} — ${value}`)].join('\n');
+        try {
+            await navigator.clipboard.writeText(text);
+            setCopyStatus('copied');
+        } catch {
+            setCopyStatus('failed');
         }
+        clearTimeout(copyTimer.current);
+        copyTimer.current = setTimeout(() => setCopyStatus(''), 3000);
     };
 
-    const accentTokens = getAccent(theme);
-    const gradientClass = accentTokens.gradient;
-    const textGradientClass = accentTokens.text;
-    const bgOpacityClass = accentTokens.bgSoft;
-
     return (
-        <GlassCard className="p-8 relative overflow-hidden" theme={theme}>
+        <GlassCard className="p-4 sm:p-8 relative overflow-hidden" theme={theme}>
             <div className="flex items-center gap-3 mb-6">
-                <div className={`p-3 rounded-xl bg-gradient-to-r ${gradientClass} text-white shadow-lg`}>
+                <div className={`p-3 rounded-xl bg-gradient-to-r ${accent.gradient} text-white shadow-lg`}>
                     <BrainCircuit size={24} />
                 </div>
                 <div>
-                    <h3 className="text-2xl font-bold text-white">{t('tools.complexity.title')}</h3>
-                    <p className="text-sm text-gray-400">{t('tools.complexity.subtitle')}</p>
+                    <h3 className="text-xl sm:text-2xl font-bold text-white">{t('tools.complexity.title')}</h3>
+                    <p className="text-sm text-gray-300">{t('tools.complexity.subtitle')}</p>
                 </div>
             </div>
-
-            <div className={`w-full rounded-xl border p-6 md:p-10 flex flex-col justify-center items-center text-center transition-all duration-500 relative ${bgOpacityClass}`}>
-                {loading ? (
-                    <div className="flex items-center gap-2 text-gray-400 py-10">
-                        <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span> Loading architectural analysis...
-                    </div>
-                ) : error ? (
-                    <div className="text-red-400 font-mono text-sm max-w-full overflow-hidden text-ellipsis px-4 py-2 bg-red-900/20 rounded border border-red-500/30">
-                        <span className="font-bold text-red-500 mb-1 block">Error:</span>
-                        {error}
-                    </div>
-                ) : analysis ? (
+            <div className={`w-full rounded-xl border p-4 md:p-8 text-center ${accent.bgSoft}`}>
+                {failed ? (
+                    <p role="alert">{t('tools.complexity.error')}</p>
+                ) : !analysis ? (
+                    <p role="status">{t('tools.complexity.loading')}</p>
+                ) : (
                     <>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mb-8">
-                            <div className="p-6 bg-black/40 rounded-xl border border-white/5 flex flex-col justify-between">
-                                <div className="text-xs text-gray-400 uppercase tracking-wider mb-2">Overall Time Complexity</div>
-                                <div className={`text-3xl font-black ${textGradientClass} mb-2`}>{analysis.timeWithoutConstant || analysis.time}</div>
-                                <div className="text-sm text-gray-500 font-mono" title="Exact complexity including constants">
-                                    Exact: {analysis.timeWithConstant || 'N/A'}
+                        <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mb-6">
+                            {metrics.map(([label, value]) => (
+                                <div key={label} className="p-4 bg-black/40 rounded-xl border border-white/5">
+                                    <dt className="text-xs text-gray-300 uppercase tracking-wider mb-2">{label}</dt>
+                                    <dd className={`text-2xl sm:text-3xl font-black break-words ${accent.text}`}>{value}</dd>
                                 </div>
-                            </div>
-                            <div className="p-6 bg-black/40 rounded-xl border border-white/5 flex flex-col justify-between">
-                                <div className="text-xs text-gray-400 uppercase tracking-wider mb-2">Overall Space Complexity</div>
-                                <div className={`text-3xl font-black ${textGradientClass} mb-2`}>{analysis.memoryWithoutConstant || analysis.memory}</div>
-                                <div className="text-sm text-gray-500 font-mono" title="Exact complexity including constants">
-                                    Exact: {analysis.memoryWithConstant || 'N/A'}
-                                </div>
-                            </div>
-                        </div>
+                            ))}
+                        </dl>
                         <p className="text-base text-gray-300 max-w-2xl mx-auto leading-relaxed">
-                            {analysis.explanation}
+                            {i18n.language?.startsWith('fr') ? analysis.explanationFr : analysis.explanation}
                         </p>
-                        
-                        {/* Copy Button */}
-                        <button 
-                            onClick={handleCopy}
-                            className={`absolute top-4 right-4 px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1 transition-all ${copied ? 'bg-green-500/20 text-green-300 border border-green-500/30' : 'bg-white/5 text-gray-300 border border-white/10 hover:bg-white/10'}`}
-                        >
-                            {copied ? (
-                                <>Copied!</>
-                            ) : (
-                                <>Copy</>
-                            )}
+                        <button type="button" onClick={handleCopy} className="mt-4 px-4 py-3 rounded-lg text-sm font-semibold bg-white/10 hover:bg-white/20">
+                            {copyStatus === 'copied' ? t('tools.complexity.copied') : t('tools.complexity.copy')}
                         </button>
+                        {copyStatus === 'failed' && <p role="status" className="text-sm mt-2">{t('tools.complexity.copyFailed')}</p>}
                     </>
-                ) : null}
+                )}
             </div>
         </GlassCard>
     );

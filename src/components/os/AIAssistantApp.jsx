@@ -2,15 +2,16 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Bot, Send, User, Loader2, Mic, Square } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getAccent } from '../../utils/themeTokens.js';
+import { useChatRequest } from '../../utils/useChatRequest.js';
+import { MAX_CHAT_CHARS } from '../../utils/aiRequest.js';
 
 export const AIAssistantApp = ({ theme, voice }) => {
     const { t } = useTranslation();
     const accentTokens = getAccent(theme);
-    const [messages, setMessages] = useState([
-        { role: 'model', parts: [{ text: t('chatbot.greetingOsCli') }] }
-    ]);
+    const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
+    const { ask, loading: isLoading } = useChatRequest(import.meta.env.VITE_API_URL);
+    const tooLong = input.trim().length > MAX_CHAT_CHARS;
     const messagesEndRef = useRef(null);
 
     const lastResult = useRef(null);
@@ -28,54 +29,15 @@ export const AIAssistantApp = ({ theme, voice }) => {
 
     const handleSend = async (e) => {
         e?.preventDefault();
-        if (!input.trim() || isLoading || voice.listening) return;
+        if (!input.trim() || tooLong || isLoading || voice.listening) return;
 
         const userText = input.trim();
         setInput('');
-        
-        const newMessages = [
-            ...messages,
-            { role: 'user', parts: [{ text: userText }] }
-        ];
-        
-        setMessages(newMessages);
-        setIsLoading(true);
-
-        try {
-            const apiUrl = import.meta.env.VITE_API_URL || '';
-            const res = await fetch(`${apiUrl}/api/ai/chat`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    messages: newMessages.map(m => ({
-                        role: m.role,
-                        parts: m.parts
-                    })),
-                    pageContext: { type: 'page', pathname: '/os' },
-                })
-            });
-
-            const data = await res.json();
-            
-            if (res.ok) {
-                setMessages(prev => [
-                    ...prev,
-                    { role: 'model', parts: [{ text: data.reply }] }
-                ]);
-            } else {
-                setMessages(prev => [
-                    ...prev,
-                    { role: 'model', parts: [{ text: data.error || t('chatbot.replyFailed') }] }
-                ]);
-            }
-        } catch (err) {
-            setMessages(prev => [
-                ...prev,
-                { role: 'model', parts: [{ text: t('chatbot.replyFailed') }] }
-            ]);
-        } finally {
-            setIsLoading(false);
-        }
+        setMessages(prev => [...prev, { role: 'user', text: userText }]);
+        const result = await ask(userText, { type: 'page', pathname: '/os' });
+        if (!result) return;
+        if (result.error) setInput(draft => draft || userText);
+        setMessages(prev => [...prev, { role: 'model', text: result.reply || result.error }]);
     };
 
     const handleKeyDown = (e) => {
@@ -97,13 +59,13 @@ export const AIAssistantApp = ({ theme, voice }) => {
                 </div>
                 <div>
                     <h2 className="font-bold text-white tracking-wide">{t('chatbot.title')}</h2>
-                    <p className="text-xs text-gray-400">Gemini</p>
+                    <p id="os-chat-privacy" className="text-xs text-gray-400">{t('chatbot.privacyHint')}</p>
                 </div>
             </div>
 
             {/* Chat History */}
-            <div className="flex-1 min-h-16 overflow-y-auto p-4 space-y-4" role="log" aria-label={t('chatbot.conversation')}>
-                {messages.map((msg, idx) => {
+            <div className="flex-1 min-h-16 overflow-y-auto p-4 space-y-4" role="log" aria-label={t('chatbot.conversation')} aria-busy={isLoading}>
+                {[{ role: 'model', text: t('chatbot.greetingOsCli') }, ...messages].map((msg, idx) => {
                     const isUser = msg.role === 'user';
                     return (
                         <div key={idx} className={`flex items-start space-x-3 ${isUser ? 'flex-row-reverse space-x-reverse' : ''}`}>
@@ -111,7 +73,7 @@ export const AIAssistantApp = ({ theme, voice }) => {
                                 {isUser ? <User className="w-4 h-4 text-gray-300" /> : <Bot className={`w-4 h-4 ${getThemeIconColor()}`} />}
                             </div>
                             <div className={`max-w-[75%] px-4 py-2 rounded-2xl ${isUser ? 'bg-white/10 text-white rounded-tr-none' : 'bg-gray-800 text-gray-200 rounded-tl-none border border-white/5'}`}>
-                                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{msg.parts[0].text}</p>
+                                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{msg.text}</p>
                             </div>
                         </div>
                     );
@@ -133,7 +95,7 @@ export const AIAssistantApp = ({ theme, voice }) => {
             {/* Input Area */}
             <div className="p-3 bg-[#06141e] border-t border-white/10">
                 <p role="status" className="text-xs text-emerald-200 mb-2 empty:hidden">
-                    {voice.listening ? t('os.listening') : voice.error}
+                    {voice.listening ? t('os.listening') : tooLong ? t('chatbot.tooLong') : voice.error}
                 </p>
                 <form onSubmit={handleSend} className="flex items-center gap-1">
                     {voice.supported && (
@@ -152,7 +114,9 @@ export const AIAssistantApp = ({ theme, voice }) => {
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={handleKeyDown}
+                        aria-invalid={tooLong}
                         aria-label={t('chatbot.message')}
+                        aria-describedby="os-chat-privacy"
                         placeholder={t('chatbot.placeholder')}
                         className="min-w-0 flex-1 bg-black/25 border border-slate-600 rounded-xl px-3 py-3 text-sm text-white placeholder-gray-400 focus:border-teal-300 resize-none"
                         rows={input.length > 40 ? 3 : 1}
@@ -160,7 +124,7 @@ export const AIAssistantApp = ({ theme, voice }) => {
                     <button 
                         type="submit"
                         aria-label={t('chatbot.send')}
-                        disabled={!input.trim() || isLoading || voice.listening}
+                        disabled={!input.trim() || tooLong || isLoading || voice.listening}
                         className="grid place-items-center w-11 h-11 shrink-0 rounded-full text-teal-300 hover:bg-white/10 disabled:text-gray-500"
                     >
                         <Send className="w-4 h-4" />

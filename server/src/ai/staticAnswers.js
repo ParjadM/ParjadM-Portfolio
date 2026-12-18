@@ -1,114 +1,61 @@
-import { readFileSync } from 'fs'
-import { dirname, join } from 'path'
-import { fileURLToPath } from 'url'
+import { readFileSync } from 'node:fs'
+import { topicAnswer } from '../../../shared/aiTopics.js'
 import { normalizeText } from './normalize.js'
-import { normalizePageContext } from './pageContext.js'
+import { normalizeLocale } from './locale.js'
+import { normalizePageContext, publicAiPath } from './pageContext.js'
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
-const staticPath = join(__dirname, '../../../shared/ai-static.json')
+const staticData = JSON.parse(readFileSync(new URL('../../../shared/ai-static.json', import.meta.url), 'utf8'))
 
-let staticData = null
-
-function loadStaticData() {
-  if (staticData) return staticData
-  try {
-    staticData = JSON.parse(readFileSync(staticPath, 'utf8'))
-  } catch {
-    staticData = { topics: {}, pages: {}, projects: {} }
-  }
-  return staticData
+function localizedData(locale) {
+  return normalizeLocale(locale) === 'fr' ? staticData.fr : staticData
 }
 
-function findTopicMatch(normalizedQuestion, topics) {
-  const entries = Object.entries(topics || {})
-  let best = null
-  let bestLen = 0
-  for (const [key, answer] of entries) {
-    const normalizedKey = normalizeText(key)
-    if (!normalizedKey) continue
-    if (normalizedQuestion.includes(normalizedKey) && normalizedKey.length > bestLen) {
-      best = answer
-      bestLen = normalizedKey.length
-    }
-  }
-  return best
-}
-
-function buildProjectBlurb(ctx) {
-  const data = loadStaticData()
-  const titleKey = normalizeText(ctx.title)
-  for (const [key, answer] of Object.entries(data.projects || {})) {
-    if (titleKey.includes(normalizeText(key)) || normalizeText(key).includes(titleKey)) {
-      return answer
-    }
-  }
-
-  const tags = ctx.tags?.length ? ` Tech: ${ctx.tags.join(', ')}.` : ''
+function buildProjectBlurb(ctx, locale) {
+  const french = normalizeLocale(locale) === 'fr'
+  const tags = ctx.tags?.length ? ` ${french ? 'Technologies' : 'Tech'}: ${ctx.tags.join(', ')}.` : ''
   const links = []
   if (ctx.githubUrl) links.push(`GitHub: ${ctx.githubUrl}`)
-  if (ctx.liveUrl) links.push(`Demo: ${ctx.liveUrl}`)
-  const linkText = links.length ? ` ${links.join(' | ')}` : ''
-  return `${ctx.title} — ${ctx.description || 'A portfolio project by Parjad.'}${tags}${linkText}`
+  if (ctx.liveUrl) links.push(`${french ? 'Démo' : 'Demo'}: ${ctx.liveUrl}`)
+  const fallback = french ? 'Un projet de Parjad.' : 'A portfolio project by Parjad.'
+  return `${ctx.title} — ${ctx.description || fallback}${tags}${links.length ? ' ' + links.join(' | ') : ''}`
 }
 
-export function matchStaticAnswer(userMessage, pageContext) {
-  const normalizedQuestion = normalizeText(userMessage)
-  if (!normalizedQuestion) return null
+function isProjectOverview(question, title) {
+  if ([
+    'this project', 'about this project', 'tell me about this project', 'what is this project',
+    'what does this do', 'how does this work', 'explain this project', 'what tech does this project use',
+    'ce projet', 'parlez moi de ce projet', 'comment ca marche', 'explique ce projet',
+  ].includes(question)) return true
+  // The gallery prompt can use a localized display name different from the stored title.
+  if (question.startsWith('tell me about the ') && question.endsWith(' project what it does and what tech it uses')) return true
+  if (question.startsWith('parlez moi du projet ') && question.endsWith(' a quoi sert il et quelles technologies utilise t il')) return true
+  const name = normalizeText(title)
+  return [name, `tell me about ${name}`, `what is ${name}`, `parlez moi de ${name}`].includes(question)
+}
 
-  const data = loadStaticData()
+export function matchStaticAnswer(userMessage, pageContext, locale = 'en') {
+  const question = normalizeText(userMessage)
+  if (!question) return null
   const ctx = normalizePageContext(pageContext)
-
-  const genericProjectPatterns = [
-    'this project',
-    'about this project',
-    'tell me about this',
-    'what is this project',
-    'what does this do',
-    'how does this work',
-    'explain this project',
-  ]
-  if (ctx?.type === 'project' && ctx.title) {
-    const isGeneric = genericProjectPatterns.some((p) => normalizedQuestion.includes(normalizeText(p)))
-    const mentionsTitle = normalizedQuestion.includes(normalizeText(ctx.title))
-    if (isGeneric || mentionsTitle) {
-      return buildProjectBlurb(ctx)
-    }
+  if (ctx?.type === 'project' && ctx.title && isProjectOverview(question, ctx.title)) {
+    return buildProjectBlurb(ctx, locale)
   }
-
-  if (ctx?.type === 'blog' && ctx.title) {
-    const blogPatterns = ['summarize', 'summary', 'tldr', 'explain this article', 'explain this post', 'what is this about']
-    const matchesBlog = blogPatterns.some((p) => normalizedQuestion.includes(normalizeText(p)))
-    if (matchesBlog && ctx.excerpt) {
-      return `${ctx.title}: ${ctx.excerpt}`
-    }
+  if (ctx?.type === 'blog' && ctx.title && ctx.excerpt && normalizeLocale(locale) !== 'fr' &&
+    ['summarize', 'summary', 'tldr', 'summarize this article', 'what is this about'].includes(question)) {
+    return `${ctx.title}: ${ctx.excerpt}`
   }
-
-  if (ctx?.pathname && data.pages?.[ctx.pathname]) {
-    const pagePatterns = ['this page', 'where am i', 'what is this page', 'what can i do here']
-    if (pagePatterns.some((p) => normalizedQuestion.includes(normalizeText(p)))) {
-      return data.pages[ctx.pathname]
-    }
+  if (ctx?.pathname && ['this page', 'where am i', 'what is this page', 'what can i do here', 'ou suis je', 'cette page', 'que puis je faire ici'].includes(question)) {
+    return getStaticPageSummary(ctx.pathname, locale)
   }
-
-  const topicAnswer = findTopicMatch(normalizedQuestion, data.topics)
-  if (topicAnswer) return topicAnswer
-
-  for (const [key, answer] of Object.entries(data.projects || {})) {
-    if (normalizedQuestion.includes(normalizeText(key))) {
-      return answer
-    }
-  }
-
-  return null
+  return getStaticTopicAnswer(question, locale)
 }
 
-export function getStaticPageSummary(pathname) {
-  const data = loadStaticData()
-  return data.pages?.[pathname] || null
+export function getStaticPageSummary(pathname, locale) {
+  const path = publicAiPath(pathname)
+  const { pages } = localizedData(locale || (typeof pathname === 'string' && pathname.split('/')[1]))
+  return Object.hasOwn(pages, path) ? pages[path] : null
 }
 
-export function getStaticTopicAnswer(query) {
-  const data = loadStaticData()
-  const normalized = normalizeText(query)
-  return findTopicMatch(normalized, data.topics)
+export function getStaticTopicAnswer(query, locale) {
+  return topicAnswer(normalizeText(query), localizedData(locale))
 }

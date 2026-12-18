@@ -101,6 +101,16 @@ test('getStaticPageSummary returns route help text', () => {
   assert.match(summary, /Stats/i)
 })
 
+test('bilingual topic overviews are distinct from specific follow-up questions', () => {
+  assert.match(matchStaticAnswer('What is Node.js?'), /Express/)
+  assert.match(matchStaticAnswer('Qu’est-ce que React ?', null, 'fr-CA'), /utilise React/)
+  assert.match(matchStaticAnswer('What is Camera FX?'), /MediaPipe/)
+  assert.match(matchStaticAnswer('What is LQFT?'), /Log-Quantum Fractal Tree/)
+  assert.equal(matchStaticAnswer('What is a tree node?'), null)
+  assert.equal(matchStaticAnswer('Compare React and MongoDB.'), null)
+  assert.equal(matchStaticAnswer('What is the input to the Camera FX model?'), null)
+})
+
 test('buildContextSlug differs between pages', () => {
   const a = buildContextSlug({ type: 'project', pathname: '/projects', title: 'A' })
   const b = buildContextSlug({ type: 'project', pathname: '/projects', title: 'B' })

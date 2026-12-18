@@ -28,10 +28,11 @@ export function openChatbot({ message, pageContext, autoSend = false } = {}) {
 
 export function buildProjectPageContext(project) {
   if (!project) return null;
+  const internalPath = /^\/[a-z][\w/-]*$/i.test(project.liveUrl) ? project.liveUrl : '';
   return {
     type: 'project',
     pathname: '/projects',
-    id: project.id || '',
+    id: project.id || internalPath,
     title: project.title || '',
     description: project.description || '',
     tags: project.tags || [],

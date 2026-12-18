@@ -133,13 +133,9 @@ export async function releaseGeminiCall(leaseId) {
 }
 
 async function currentBudget(projection) {
+  // A missing document means no calls yet. A failed read means usage is unknown.
   if (currentEngine !== 'mongo') return null
-  try {
-    return await AiUsage.findOne(budgetFilter, projection).maxTimeMS(1500).lean()
-  } catch {
-    console.warn('AI budget snapshot unavailable')
-    return null
-  }
+  return AiUsage.findOne(budgetFilter, projection).maxTimeMS(1500).lean()
 }
 
 export async function peekGlobalBudget() {
@@ -147,7 +143,7 @@ export async function peekGlobalBudget() {
   const document = await currentBudget({ day: 1, count: 1 })
   const count = readCounts(document, day).global
   const limit = limitsFor('chat').global
-  return { count, limit, allowed: count < limit }
+  return { count, limit, allowed: currentEngine === 'mongo' && count < limit }
 }
 
 export async function getUsageSnapshot(ip) {

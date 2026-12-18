@@ -1,3 +1,8 @@
+function boundedSetting(raw, fallback, min, max) {
+  const value = Number(raw)
+  return Number.isInteger(value) && value >= min && value <= max ? value : fallback
+}
+
 export const aiConfig = {
   dailyCallLimit: Number(process.env.AI_DAILY_CALL_LIMIT || 200),
   chatDailyPerIp: Number(process.env.AI_CHAT_DAILY_PER_IP || 15),
@@ -9,8 +14,9 @@ export const aiConfig = {
   jobFitDailyPerIp: Number(process.env.AI_JOB_FIT_DAILY_PER_IP || 3),
   debriefDailyPerIp: Number(process.env.AI_DEBRIEF_DAILY_PER_IP || 5),
   blogExplainDailyPerIp: Number(process.env.AI_BLOG_EXPLAIN_DAILY_PER_IP || 10),
-  jobDescriptionMaxChars: Number(process.env.AI_JOB_DESCRIPTION_MAX_CHARS || 2000),
-  debriefMinTurns: Number(process.env.AI_DEBRIEF_MIN_TURNS || 3),
+  jobDescriptionMaxChars: boundedSetting(process.env.AI_JOB_DESCRIPTION_MAX_CHARS, 2000, 40, 16_000),
+  // A debrief reads the latest 20 complete exchanges.
+  debriefMinTurns: boundedSetting(process.env.AI_DEBRIEF_MIN_TURNS, 3, 1, 20),
   maxOutputTokensDetailed: Number(process.env.AI_MAX_OUTPUT_TOKENS_DETAILED || 512),
   maxHistoryTurns: Number(process.env.AI_MAX_HISTORY_TURNS || 4),
   maxProviderInputBytes: 16_000,

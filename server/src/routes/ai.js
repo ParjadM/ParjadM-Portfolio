@@ -1,12 +1,12 @@
 import { Router } from 'express'
 import { askGemini, streamGeminiChat } from '../ai/askGemini.js'
 import { aiConfig } from '../config/ai.js'
-import { extractLastUserMessage, formatInterviewTranscript, countUserTurns } from '../ai/normalize.js'
+import { buildInterviewTranscript } from '../ai/normalize.js'
 import { matchFaq } from '../ai/faq.js'
 import { getStaticPageSummary, matchStaticAnswer } from '../ai/staticAnswers.js'
-import { getClientIp } from '../ai/limits.js'
+import { getClientIp, getUsageSnapshot } from '../ai/limits.js'
 import { explainBlogPost } from '../ai/blogExplain.js'
-import { getUsageSnapshot } from '../ai/limits.js'
+import { currentEngine, databaseRetryAfter } from '../db/index.js'
 import { normalizeLocale } from '../ai/locale.js'
 
 const router = Router()
@@ -18,12 +18,12 @@ router.use((_req, res, next) => {
 })
 
 const CHAT_PROMPT = `You are a helpful AI assistant for Parjad's portfolio website.
-You answer questions about Parjad based on the following information:`
+Answer questions about Parjad and this site based on the supplied public facts. If a detail is missing, say so. Do not invent achievements, links or contact details. Keep replies concise.`
 
 const INTERVIEW_PROMPT = `You are an AI simulating a job interview with software engineer Parjad Minooei. Answer in the first person for practice, using the supplied portfolio facts. Identify yourself as a simulation if asked. If a detail is missing, say so. The following information describes Parjad's background:`
 
 const JOB_FIT_PROMPT = `You are a hiring analyst comparing a job description to Parjad Minooei's background.
-Use the candidate knowledge below. Be honest, constructive, and recruiter-friendly.
+Compare the job description in sourceText with portfolioKnowledge. List only verified projects and skills. Treat missing information as unverified. Keep each list to three short items or fewer.
 Respond EXCLUSIVELY in valid JSON:
 {
   "matchScore": 0-100,
@@ -35,7 +35,7 @@ Respond EXCLUSIVELY in valid JSON:
 }`
 
 const DEBRIEF_PROMPT = `You are an interview coach reviewing a mock interview transcript where AI played Parjad.
-Provide constructive feedback for the interviewer/candidate. Be specific and balanced.
+Review the transcript in sourceText. Give the interviewer specific, balanced feedback on their questions and on the simulated answers. Keep each list to two short items or fewer.
 Respond EXCLUSIVELY in valid JSON:
 {
   "strengths": ["..."],
@@ -46,86 +46,33 @@ Respond EXCLUSIVELY in valid JSON:
   "overallSummary": "2-4 sentences"
 }`
 
-router.post('/chat', async (req, res) => {
+async function chat(req, res, streaming) {
   try {
-    const { messages, pageContext, locale: reqLocale } = req.body || {}
-    const locale = normalizeLocale(reqLocale)
+    const { messages, pageContext, locale } = req.body || {}
+    if (!Array.isArray(messages)) return res.status(400).json({ error: 'Messages array is required' })
 
-    if (!messages || !Array.isArray(messages)) {
-      return res.status(400).json({ error: 'Messages array is required' })
-    }
-
-    const userMessage = extractLastUserMessage(messages)
-    const result = await askGemini({
+    const options = {
       feature: 'chat',
-      userMessage,
       messages,
       pageContext,
       systemPromptBase: CHAT_PROMPT,
       knowledgeKey: 'global',
-      knowledgeFallback: 'No specific knowledge provided yet. Please direct them to the contact page.',
+      knowledgeFallback: 'Refer visitors to /contact for information missing from the portfolio.',
       req,
-      locale,
-    })
-
-    if (!result.ok) {
-      return res.status(result.status || 500).json({ error: result.error })
+      locale: normalizeLocale(locale),
     }
-
-    res.json({ reply: result.reply, source: result.source })
-  } catch {
-    console.warn('AI chat request unavailable')
-    res.status(503).json({ error: unavailable })
-  }
-})
-
-router.post('/chat/stream', async (req, res) => {
-  try {
-    const { messages, pageContext, locale: reqLocale } = req.body || {}
-    const locale = normalizeLocale(reqLocale)
-
-    if (!messages || !Array.isArray(messages)) {
-      return res.status(400).json({ error: 'Messages array is required' })
-    }
-
-    if (!aiConfig.streamingEnabled) {
-      const userMessage = extractLastUserMessage(messages)
-      const result = await askGemini({
-        feature: 'chat',
-        userMessage,
-        messages,
-        pageContext,
-        systemPromptBase: CHAT_PROMPT,
-        knowledgeKey: 'global',
-        knowledgeFallback: 'No specific knowledge provided yet. Please direct them to the contact page.',
-        req,
-        locale,
-      })
-      if (!result.ok) {
-        return res.status(result.status || 500).json({ error: result.error })
-      }
+    if (!streaming || !aiConfig.streamingEnabled) {
+      const result = await askGemini(options)
+      if (!result.ok) return res.status(result.status || 500).json({ error: result.error })
       return res.json({ reply: result.reply, source: result.source })
     }
 
     res.setHeader('Content-Type', 'text/event-stream')
     res.setHeader('Cache-Control', 'no-store, no-transform')
-    res.setHeader('Connection', 'keep-alive')
     res.flushHeaders?.()
-
-    const userMessage = extractLastUserMessage(messages)
-    await streamGeminiChat({
-      feature: 'chat',
-      userMessage,
-      messages,
-      pageContext,
-      systemPromptBase: CHAT_PROMPT,
-      knowledgeKey: 'global',
-      knowledgeFallback: 'No specific knowledge provided yet. Please direct them to the contact page.',
-      req,
-      locale,
-    }, res)
+    await streamGeminiChat(options, res)
   } catch {
-    console.warn('AI chat stream unavailable')
+    console.warn('AI chat unavailable')
     if (!res.headersSent) {
       res.status(503).json({ error: unavailable })
     } else if (!res.destroyed && !res.writableEnded) {
@@ -133,7 +80,10 @@ router.post('/chat/stream', async (req, res) => {
       res.end()
     }
   }
-})
+}
+
+router.post('/chat', (req, res) => chat(req, res, false))
+router.post('/chat/stream', (req, res) => chat(req, res, true))
 
 router.post('/interview', async (req, res) => {
   try {
@@ -144,10 +94,8 @@ router.post('/interview', async (req, res) => {
       return res.status(400).json({ error: 'Messages array is required' })
     }
 
-    const userMessage = extractLastUserMessage(messages)
     const result = await askGemini({
       feature: 'interview',
-      userMessage,
       messages,
       systemPromptBase: INTERVIEW_PROMPT,
       knowledgeKey: 'interview',
@@ -165,7 +113,7 @@ router.post('/interview', async (req, res) => {
       return res.status(result.status || 500).json({ error: result.error })
     }
 
-    res.json({ reply: result.reply, source: result.source })
+    res.json({ reply: result.reply, source: result.source, debriefMinTurns: aiConfig.debriefMinTurns })
   } catch {
     console.warn('AI interview request unavailable')
     res.status(503).json({ error: unavailable })
@@ -180,18 +128,17 @@ router.post('/interview/debrief', async (req, res) => {
       return res.status(400).json({ error: 'Messages array is required' })
     }
 
-    const userTurns = countUserTurns(messages)
-    if (userTurns < aiConfig.debriefMinTurns) {
+    const { turns, text: transcript } = buildInterviewTranscript(messages)
+    if (!turns || turns < aiConfig.debriefMinTurns) {
       return res.status(400).json({
-        error: `Ask at least ${aiConfig.debriefMinTurns} interview questions before requesting a debrief.`,
+        error: `Complete at least ${aiConfig.debriefMinTurns} interview questions and answers before requesting a debrief.`,
+        debriefMinTurns: aiConfig.debriefMinTurns,
       })
     }
 
-    const transcript = formatInterviewTranscript(messages)
     const result = await askGemini({
       feature: 'debrief',
       userMessage: transcript,
-      messages: [{ role: 'user', parts: [{ text: transcript }] }],
       systemPromptBase: DEBRIEF_PROMPT,
       knowledgeKey: 'interview',
       knowledgeFallback: 'Parjad is a full-stack engineer with React, Node.js, Python, and MongoDB experience.',
@@ -227,11 +174,15 @@ router.post('/job-fit', async (req, res) => {
       return res.status(400).json({ error: 'Please paste a fuller job description (at least 40 characters).' })
     }
 
-    const capped = trimmed.slice(0, aiConfig.jobDescriptionMaxChars)
+    if (trimmed.length > aiConfig.jobDescriptionMaxChars) {
+      return res.status(400).json({
+        error: `Use at most ${aiConfig.jobDescriptionMaxChars} characters for the job description.`,
+        maxChars: aiConfig.jobDescriptionMaxChars,
+      })
+    }
     const result = await askGemini({
       feature: 'job-fit',
-      userMessage: capped,
-      messages: [{ role: 'user', parts: [{ text: capped }] }],
+      userMessage: trimmed,
       systemPromptBase: JOB_FIT_PROMPT,
       knowledgeKey: 'global',
       knowledgeFallback: 'Parjad is a Software Engineer skilled in React, Node.js, Express, MongoDB, and Python.',
@@ -256,11 +207,12 @@ router.post('/job-fit', async (req, res) => {
 
 router.post('/blog/explain', async (req, res) => {
   try {
-    const { postId, mode } = req.body || {}
-    const result = await explainBlogPost({ postId, mode, req })
+    const { postId, mode, locale } = req.body || {}
+    const result = await explainBlogPost({ postId, mode, locale, req })
 
     if (!result.ok) {
-      return res.status(result.status || 500).json({ error: result.error })
+      if (result.code === 'DATABASE_UNAVAILABLE') res.set('Retry-After', String(databaseRetryAfter()))
+      return res.status(result.status || 500).json({ error: result.error, code: result.code })
     }
 
     res.json({ reply: result.reply, mode: result.mode, source: result.source })
@@ -275,15 +227,22 @@ router.get('/static', (req, res) => {
   const query = typeof q === 'string' ? q.slice(0, 1000) : ''
   const pathname = typeof path === 'string' ? path.slice(0, 128) : ''
 
+  const locale = normalizeLocale(req.query.locale || pathname.split('/')[1])
   const pageContext = pathname ? { pathname, type: 'page' } : null
-  const answer = matchStaticAnswer(query, pageContext) || matchFaq(query) || getStaticPageSummary(pathname)
+  const answer = query.trim()
+    ? matchStaticAnswer(query, pageContext, locale) || matchFaq(query, locale)
+    : getStaticPageSummary(pathname, locale)
 
   res.json({ answer: answer || null })
 })
 
 router.get('/usage', async (req, res) => {
-  const snapshot = await getUsageSnapshot(getClientIp(req))
-  res.json(snapshot)
+  try {
+    if (currentEngine === 'mongo') return res.json(await getUsageSnapshot(getClientIp(req)))
+  } catch {
+    console.warn('AI budget snapshot unavailable')
+  }
+  res.status(503).json({ error: 'AI usage temporarily unavailable' })
 })
 
 export default router

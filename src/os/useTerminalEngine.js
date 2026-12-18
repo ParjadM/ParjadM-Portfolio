@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useLocalizedNavigate } from '../utils/useLocalizedNavigate.js';
+import { useChatRequest } from '../utils/useChatRequest.js';
 import { GUEST_PATH } from './filesystem.js';
+import { runStaticAiCommand } from './aiStatic.js';
 import { getTerminalPath, setTerminalPath } from './session.js';
 import { executeCommand } from './commands.js';
 
@@ -23,7 +25,8 @@ export function useTerminalEngine({
   const [currentPath, setCurrentPath] = useState(() => getTerminalPath() || [...GUEST_PATH]);
   const [fetchedProjects, setFetchedProjects] = useState([]);
   const [emailState, setEmailState] = useState({ step: 0, name: '', email: '', message: '' });
-  const [aiState, setAiState] = useState({ active: false, messages: [] });
+  const [aiState, setAiState] = useState({ active: false });
+  const chat = useChatRequest();
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -79,39 +82,27 @@ export function useTerminalEngine({
   };
 
   const handleAiWizard = async (val) => {
+    const exiting = /^(exit|quit)$/i.test(val);
+    if (chat.loading && !exiting) return;
+    setInput('');
     pushToHistory('user', `ai> ${val}`);
-    if (val.toLowerCase() === 'exit' || val.toLowerCase() === 'quit') {
-      setAiState({ active: false, messages: [] });
+    if (exiting) {
+      chat.reset();
+      setAiState({ active: false });
       pushToHistory('system', 'Exited AI mode.');
-      setInput('');
       return;
     }
+    const [command, ...args] = val.split(/\s+/);
+    if (command.toLowerCase() === 'ai' && runStaticAiCommand(args, pushToHistory, chat.locale)) return;
     pushToHistory('system', '> Thinking...');
-    try {
-      const userMsg = { role: 'user', parts: [{ text: val }] };
-      const payload = [...aiState.messages, userMsg].slice(-6);
-      const res = await fetch('/api/ai/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: payload,
-          pageContext: { type: 'page', pathname: mode === 'cli' ? '/cli' : '/os' },
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.reply) {
-        pushToHistory('system', `[AI]: ${data.reply}`, true);
-        setAiState(prev => ({
-          active: true,
-          messages: [...prev.messages, userMsg, { role: 'model', parts: [{ text: data.reply }] }],
-        }));
-      } else {
-        pushToHistory('error', data.error || 'AI unavailable.');
-      }
-    } catch {
-      pushToHistory('error', 'Network error.');
+    const result = await chat.ask(val, { type: 'page', pathname: mode === 'cli' ? '/cli' : '/os' });
+    if (!result) return;
+    if (result.error) {
+      pushToHistory('error', result.error);
+      setInput(draft => draft || val);
+    } else {
+      pushToHistory('system', `[AI]: ${result.reply}`, true);
     }
-    setInput('');
   };
 
   const handleCommand = async (e) => {
@@ -129,6 +120,7 @@ export function useTerminalEngine({
 
     await executeCommand(rawCmd, {
       mode,
+      locale: chat.locale,
       pushToHistory,
       currentPath,
       setCurrentPath,

@@ -85,6 +85,21 @@ const revisions = [
   }
 ]
 
+const builtIns = {
+  '/algorithm-memorizer': ['Algorithm Memorizer', ['Python', 'Pyodide']],
+  '/projects/cameraFx': ['Camera FX', ['MediaPipe', 'Canvas']],
+  '/projects/qaLab': ['QA Engineering Lab', ['Playwright', 'Vitest', 'Lighthouse']],
+  '/projects/lqftBenchmark': ['LQFT Benchmark', ['JavaScript', 'Data structures']],
+}
+
+// Built-in projects also appear on the gallery when MongoDB is unavailable.
+export function builtInProjectDetails(liveUrl, locale) {
+  if (typeof liveUrl !== 'string' || !Object.hasOwn(builtIns, liveUrl)) return null
+  const [title, tags] = builtIns[liveUrl]
+  const copy = revisions.find(item => item.title === title)
+  return { title, tags, liveUrl, description: locale === 'fr' ? copy.fr : copy.en }
+}
+
 export function publicProjectDetails(project) {
   const revision = revisions.find(item => item.title === project.title && item.previous.includes(project.description))
   const retiredDemo = /^https?:\/\/binary1010generator\.somee\.com\/?$/i.test(project.liveUrl)

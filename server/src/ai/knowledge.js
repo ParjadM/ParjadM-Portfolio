@@ -17,12 +17,7 @@ function splitChunks(content) {
     .filter(Boolean)
 }
 
-function scoreChunk(chunk, query) {
-  const queryWords = new Set(
-    normalizeText(query)
-      .split(' ')
-      .filter((word) => word.length > 2)
-  )
+function scoreChunk(chunk, queryWords) {
   if (queryWords.size === 0) return 0
 
   const chunkWords = normalizeText(chunk).split(' ')
@@ -40,8 +35,9 @@ function selectChunks(content, userMessage, maxChars) {
   const chunks = splitChunks(content)
   if (chunks.length === 0) return content.slice(0, maxChars)
 
+  const queryWords = new Set(normalizeText(userMessage).split(' ').filter(word => word.length > 2))
   const ranked = chunks
-    .map((chunk) => ({ chunk, score: scoreChunk(chunk, userMessage) }))
+    .map((chunk) => ({ chunk, score: scoreChunk(chunk, queryWords) }))
     .sort((a, b) => b.score - a.score)
 
   let result = ''
@@ -58,18 +54,14 @@ function selectChunks(content, userMessage, maxChars) {
 }
 
 async function fetchKnowledgeDoc(key) {
+  // A temporary database outage must not populate the cache after recovery.
+  if (currentEngine !== 'mongo') return { content: '', version: '0' }
   const cached = memoryCache.get(key)
   if (cached && Date.now() - cached.fetchedAt < aiConfig.knowledgeCacheMs) {
     return cached
   }
 
-  if (currentEngine !== 'mongo') {
-    const empty = { content: '', version: '0', fetchedAt: Date.now() }
-    memoryCache.set(key, empty)
-    return empty
-  }
-
-  const doc = await AiKnowledge.findOne({ key }).lean()
+  const doc = await AiKnowledge.findOne({ key }).maxTimeMS(1500).lean()
   const content = doc?.content || ''
   const entry = {
     content,

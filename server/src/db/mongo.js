@@ -13,9 +13,8 @@ const BlogPostSchema = new mongoose.Schema(
     tags: { type: [String], default: [] },
     status: { type: String, enum: ['draft', 'published'], default: 'draft' },
     publishAt: { type: Date, default: () => new Date() },
-    aiTldr: { type: String, default: '' },
-    aiJuniorExplain: { type: String, default: '' },
-    aiExplainVersion: { type: String, default: '' },
+    // Each language and summary style is refreshed independently.
+    aiSummaries: { type: Map, of: { _id: false, version: String, reply: String, expiresAt: Date } },
   },
   { timestamps: true }
 )

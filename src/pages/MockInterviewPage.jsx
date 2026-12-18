@@ -3,6 +3,20 @@ import { useTranslation } from 'react-i18next';
 import { SEO } from '../components/SEO.jsx';
 import { getCurrentLocale } from '../utils/chatbotEvents.js';
 import { getAccent } from '../utils/themeTokens.js';
+import { interviewMessages, isTextList, MAX_CHAT_CHARS, postAiJson } from '../utils/aiRequest.js';
+
+const debriefSections = [
+  ['strengths', 'interview.strengths', 'text-emerald-300'],
+  ['areasToImprove', 'interview.improve', 'text-amber-300'],
+  ['standoutAnswers', 'interview.standoutAnswers', 'text-emerald-300'],
+  ['weakAnswers', 'interview.weakAnswers', 'text-amber-300'],
+  ['followUpQuestions', 'interview.followUps', 'text-white'],
+];
+
+function isDebrief(data) {
+  return typeof data?.overallSummary === 'string' && data.overallSummary.trim()
+    && debriefSections.every(([key]) => data[key] == null || isTextList(data[key]));
+}
 
 const BotIcon = (props) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -24,20 +38,22 @@ const UserIcon = (props) => (
 
 export const MockInterviewPage = ({ theme }) => {
   const { t } = useTranslation();
-  const [roleSelected, setRoleSelected] = useState(false);
-  const [isRecruiter, setIsRecruiter] = useState(false);
+  const [isRecruiter, setIsRecruiter] = useState(null);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [pending, setPending] = useState(null);
+  const [minTurns, setMinTurns] = useState(3);
   const [debrief, setDebrief] = useState(null);
-  const [debriefLoading, setDebriefLoading] = useState(false);
-  const [debriefError, setDebriefError] = useState('');
+  const [error, setError] = useState('');
+  const requestRef = useRef(null);
   const messagesContainerRef = useRef(null);
   const inputRef = useRef(null);
 
+  useEffect(() => () => requestRef.current?.abort(), []);
+
   const scrollInputIntoView = () => {
     requestAnimationFrame(() => {
-      inputRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      inputRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
     });
   };
 
@@ -53,84 +69,61 @@ export const MockInterviewPage = ({ theme }) => {
   const gradientClass = accent.gradientBtn;
 
   useEffect(() => {
-    if (roleSelected && messages.length === 0) {
-      setMessages([{ role: 'model', parts: [{ text: t('interview.greeting') }] }]);
-    }
-  }, [roleSelected, messages.length, t]);
+    const log = messagesContainerRef.current;
+    log?.scrollTo?.({ top: log.scrollHeight, behavior: 'smooth' });
+  }, [messages, pending?.question]);
 
-  const scrollToBottom = () => {
-    if (messagesContainerRef.current) {
-      messagesContainerRef.current.scrollTo({
-        top: messagesContainerRef.current.scrollHeight,
-        behavior: 'smooth'
-      });
-    }
-  };
+  // Only completed question/answer pairs belong in provider context or the debrief.
+  const visibleMessages = [{ role: 'model', parts: [{ text: t('interview.greeting') }] }, ...messages];
+  if (pending?.question) visibleMessages.push(pending.question);
+  const userTurns = messages.filter((message) => message.role === 'user').length;
+  const canDebrief = userTurns >= minTurns && !debrief;
+  const tooLong = input.trim().length > MAX_CHAT_CHARS;
+  const canAsk = !!input.trim() && !tooLong;
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
-
-  const handleSend = async (e) => {
-    e?.preventDefault();
-    if (!input.trim() || loading) return;
-
-    const userMessage = { role: 'user', parts: [{ text: input }] };
-    setMessages((prev) => [...prev, userMessage]);
-    setInput('');
-    setLoading(true);
-
+  const submit = async (isDebriefRequest) => {
+    if (requestRef.current || !(isDebriefRequest ? canDebrief : canAsk)) return;
+    const controller = new AbortController();
+    requestRef.current = controller;
+    const question = isDebriefRequest ? null : { role: 'user', parts: [{ text: input.trim() }] };
+    const locale = getCurrentLocale();
+    setPending({ question, isDebriefRequest });
+    setError('');
+    if (question) setInput('');
     try {
-      const payloadMessages = [...messages, userMessage].slice(-6);
-
-      const response = await fetch('/api/ai/interview', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          messages: payloadMessages,
-          isRecruiter,
-          locale: getCurrentLocale(),
-        })
-      });
-      const data = await response.json();
-      
-      if (response.ok && data.reply) {
-        setMessages((prev) => [...prev, { role: 'model', parts: [{ text: data.reply }] }]);
-      } else {
-        const errorMsg = `Connection Error: ${data.error || "Please try again later."}`;
-        setMessages((prev) => [...prev, { role: 'model', parts: [{ text: errorMsg }] }]);
+      const context = interviewMessages(messages, question);
+      const { res, data } = isDebriefRequest
+        ? await postAiJson('/api/ai/interview/debrief', { messages: context, locale }, controller.signal)
+        : await postAiJson('/api/ai/interview', { messages: context, isRecruiter, locale }, controller.signal);
+      if (controller.signal.aborted) return;
+      if (Number.isInteger(data?.debriefMinTurns) && data.debriefMinTurns > 0) {
+        setMinTurns(data.debriefMinTurns);
       }
-    } catch (error) {
-      const errorMsg = t('interview.networkError');
-      setMessages((prev) => [...prev, { role: 'model', parts: [{ text: errorMsg }] }]);
+      const valid = isDebriefRequest ? isDebrief(data) : typeof data?.reply === 'string' && data.reply.trim();
+      if (!res.ok || !valid) {
+        if (question) setInput(draft => draft || input);
+        if (res.status === 400 && isDebriefRequest && Number.isInteger(data?.debriefMinTurns)) {
+          setError(t('interview.debriefNeedMore', { count: data.debriefMinTurns }));
+        } else if (res.status === 429) setError(t('chatbot.busy'));
+        else if (res.status === 413) setError(t('chatbot.tooLong'));
+        else setError(t(isDebriefRequest ? 'interview.debriefFailed' : 'chatbot.replyFailed'));
+      } else if (isDebriefRequest) {
+        setDebrief(data);
+      } else {
+        setDebrief(null);
+        setMessages([...messages, question, { role: 'model', parts: [{ text: data.reply }] }]);
+      }
+    } catch {
+      if (controller.signal.aborted) return;
+      if (question) setInput(draft => draft || input);
+      setError(t('interview.networkError'));
     } finally {
-      setLoading(false);
+      requestRef.current = null;
+      if (!controller.signal.aborted) setPending(null);
     }
   };
 
-  const userTurns = messages.filter((m) => m.role === 'user').length;
-
-  const handleDebrief = async () => {
-    if (debriefLoading || userTurns < 3) return;
-    setDebriefLoading(true);
-    setDebriefError('');
-    try {
-      const res = await fetch('/api/ai/interview/debrief', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages, locale: getCurrentLocale() }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Debrief failed');
-      setDebrief(data);
-    } catch (err) {
-      setDebriefError(err.message || 'Could not generate debrief');
-    } finally {
-      setDebriefLoading(false);
-    }
-  };
-
-  if (!roleSelected) {
+  if (isRecruiter === null) {
     return (
       <div className="min-h-screen flex items-center justify-center py-20 px-4">
         <SEO titleKey="seo.interviewTitle" descriptionKey="seo.interviewDesc" />
@@ -144,19 +137,19 @@ export const MockInterviewPage = ({ theme }) => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button
-              onClick={() => { setIsRecruiter(true); setRoleSelected(true); }}
+              onClick={() => setIsRecruiter(true)}
               className={`px-6 py-3 rounded-xl font-semibold text-white shadow-lg transition-transform hover:scale-105 active:scale-95 ${gradientClass}`}
             >
               {t('interview.recruiter')}
             </button>
             <button
-              onClick={() => { setIsRecruiter(false); setRoleSelected(true); }}
+              onClick={() => setIsRecruiter(false)}
               className="px-6 py-3 rounded-xl font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/5 transition-transform hover:scale-105 active:scale-95"
             >
               {t('interview.candidate')}
             </button>
           </div>
-          <p className="mt-6 text-xs text-gray-500 uppercase tracking-widest">
+          <p className="mt-6 text-sm text-gray-300">
             {t('interview.limits')}
           </p>
         </div>
@@ -184,31 +177,34 @@ export const MockInterviewPage = ({ theme }) => {
           </div>
           <button
             type="button"
-            onClick={handleDebrief}
-            disabled={debriefLoading || userTurns < 3}
+            onClick={() => submit(true)}
+            disabled={!!pending || !canDebrief}
             className="text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20 text-gray-200 hover:bg-white/10 disabled:opacity-40 transition-colors"
-            title={userTurns < 3 ? t('interview.debriefNeedMore') : t('interview.debrief')}
+            title={userTurns < minTurns ? t('interview.debriefNeedMore', { count: minTurns }) : t('interview.debrief')}
           >
-            {t(debriefLoading ? 'interview.debriefLoading' : 'interview.debrief')}
+            {t(pending?.isDebriefRequest ? 'interview.debriefLoading' : 'interview.debrief')}
           </button>
         </div>
 
         {/* Messages Container */}
-        <div ref={messagesContainerRef} role="log" aria-label={t('interview.title')} className="flex-1 overflow-y-auto p-6 space-y-6 scroll-smooth">
-          {messages.map((msg, idx) => (
+        <div ref={messagesContainerRef} role="log" aria-label={t('interview.title')} aria-busy={!!pending?.question} tabIndex={0} className="flex-1 overflow-y-auto p-6 space-y-6 scroll-smooth">
+          {visibleMessages.map((msg, idx) => (
             <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               <div className={`flex max-w-[85%] md:max-w-[75%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'} gap-3`}>
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 shadow-lg ${msg.role === 'user' ? 'bg-white/10 text-white' : gradientClass + ' text-white'}`}>
                   {msg.role === 'user' ? <UserIcon className="w-5 h-5" /> : <BotIcon className="w-5 h-5" />}
                 </div>
-                <div className={`p-4 rounded-2xl shadow-sm ${msg.role === 'user' ? 'bg-white/10 text-white rounded-tr-sm border border-white/5' : 'bg-black/40 text-gray-200 border border-white/10 rounded-tl-sm'}`}>
-                  <p className="text-[15px] whitespace-pre-wrap leading-relaxed">{msg.parts[0].text}</p>
+                <div className={`min-w-0 p-4 rounded-2xl shadow-sm ${msg.role === 'user' ? 'bg-white/10 text-white rounded-tr-sm border border-white/5' : 'bg-black/40 text-gray-200 border border-white/10 rounded-tl-sm'}`}>
+                  <p className="text-[15px] whitespace-pre-wrap break-words leading-relaxed">
+                    <span className="sr-only">{msg.role === 'user' ? t('chatbot.you') : t('chatbot.title')}. </span>
+                    {msg.parts[0].text}
+                  </p>
                 </div>
               </div>
             </div>
           ))}
           
-          {loading && (
+          {pending?.question && (
             <div className="flex justify-start">
               <div className="flex flex-row gap-3 max-w-[80%]">
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 shadow-lg ${gradientClass} text-white`}>
@@ -224,44 +220,36 @@ export const MockInterviewPage = ({ theme }) => {
           )}
         </div>
 
-        {debriefError && (
-          <div role="alert" className="px-6 pb-2 text-red-300 text-sm">{debriefError}</div>
+        {(error || tooLong) && (
+          <div role="alert" className="px-6 pb-2 text-red-300 text-sm">{tooLong ? t('chatbot.tooLong') : error}</div>
         )}
 
         {debrief && (
-          <div className="mx-6 mb-4 p-4 rounded-2xl bg-black/40 border border-white/10 text-sm text-gray-300 space-y-3 max-h-48 overflow-y-auto">
-            <p className="text-white font-semibold">Interview Debrief</p>
-            {debrief.overallSummary && <p>{debrief.overallSummary}</p>}
-            {debrief.strengths?.length > 0 && (
-              <div>
-                <span className="text-emerald-300 font-medium">Strengths: </span>
-                {debrief.strengths.join(' · ')}
+          <section tabIndex={0} aria-label={t('interview.debriefTitle')} className="mx-6 mb-4 p-4 rounded-2xl bg-black/40 border border-white/10 text-sm text-gray-300 space-y-3 max-h-48 overflow-y-auto break-words">
+            <h2 className="text-white font-semibold">{t('interview.debriefTitle')}</h2>
+            <p>{debrief.overallSummary}</p>
+            {debriefSections.map(([key, label, color]) => debrief[key]?.length > 0 && (
+              <div key={key}>
+                <h3 className={`font-medium ${color}`}>{t(label)}</h3>
+                {debrief[key].join(' · ')}
               </div>
-            )}
-            {debrief.areasToImprove?.length > 0 && (
-              <div>
-                <span className="text-amber-300 font-medium">Improve: </span>
-                {debrief.areasToImprove.join(' · ')}
-              </div>
-            )}
-            {debrief.followUpQuestions?.length > 0 && (
-              <div>
-                <span className="text-white font-medium">Follow-ups: </span>
-                {debrief.followUpQuestions.join(' · ')}
-              </div>
-            )}
-          </div>
+            ))}
+          </section>
         )}
+        <p role="status" className="sr-only">
+          {pending?.isDebriefRequest ? t('interview.debriefLoading') : debrief && t('interview.debriefTitle')}
+        </p>
 
         {/* Input Form */}
         <div className="p-4 md:p-6 pb-safe-or-3 border-t border-white/10 bg-black/30">
-          <form onSubmit={handleSend} className="relative flex items-center mobile-input">
+          <form onSubmit={(e) => { e.preventDefault(); submit(false); }} className="relative flex items-center mobile-input">
             <input
               ref={inputRef}
               aria-label={t('chatbot.message')}
+              aria-invalid={tooLong}
               type="text"
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(e) => { setInput(e.target.value); setError(''); }}
               onFocus={scrollInputIntoView}
               placeholder={t('interview.placeholder')}
               autoComplete="off"
@@ -271,7 +259,7 @@ export const MockInterviewPage = ({ theme }) => {
             <button
               type="submit"
               aria-label={t('chatbot.send')}
-              disabled={!input.trim() || loading}
+              disabled={!canAsk || !!pending}
               className={`absolute right-2 p-2.5 rounded-full ${gradientClass} text-white disabled:opacity-50 transition-all hover:scale-105 active:scale-95 shadow-lg`}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

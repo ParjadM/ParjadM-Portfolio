@@ -1,9 +1,12 @@
 import { AiAnalyticsDaily, AiTopicDaily } from '../db/mongo.js'
 import { currentEngine } from '../db/index.js'
+import { aiConfig } from '../config/ai.js'
 import { peekGlobalBudget } from './limits.js'
-import { publicAiPath } from './pageContext.js'
+import { PUBLIC_AI_PATHS, publicAiPath } from './pageContext.js'
 
-const FREE_SOURCES = new Set(['faq', 'static', 'cache', 'stored'])
+const FEATURES = ['chat', 'interview', 'debrief', 'job-fit', 'blog-explain']
+const SOURCES = ['gemini', 'faq', 'static', 'cache', 'stored']
+const PAGE_TOPICS = PUBLIC_AI_PATHS.map(path => `page:${path}`)
 
 function todayKey() {
   return new Date().toISOString().slice(0, 10)
@@ -14,14 +17,14 @@ function dateRange(days) {
   const today = new Date()
   for (let i = days - 1; i >= 0; i--) {
     const d = new Date(today)
-    d.setDate(d.getDate() - i)
+    d.setUTCDate(d.getUTCDate() - i)
     dates.push(d.toISOString().slice(0, 10))
   }
   return dates
 }
 
 export function recordAiEvent({ feature, source, pathname }) {
-  if (!feature || !source) return Promise.resolve()
+  if (!FEATURES.includes(feature) || !SOURCES.includes(source)) return Promise.resolve()
 
   const date = todayKey()
   const pageSlug = publicAiPath(pathname)
@@ -54,64 +57,40 @@ export function recordAiEvent({ feature, source, pathname }) {
 }
 
 export async function getAdminAiStats(rangeDays = 7) {
-  const days = Math.min(30, Math.max(1, Number(rangeDays) || 7))
+  const days = Math.min(30, Math.max(1, Math.trunc(Number(rangeDays) || 7)))
   const dates = dateRange(days)
-  const globalBudget = await peekGlobalBudget()
+  // Read only current, public route categories. Legacy topics may contain prompt excerpts.
+  const filter = { date: { $in: dates }, feature: { $in: FEATURES } }
+  const [globalBudget, docs, topicDocs] = await Promise.all([
+    peekGlobalBudget(),
+    currentEngine === 'mongo' ? AiAnalyticsDaily.find({ ...filter, source: { $in: SOURCES } }).lean() : [],
+    currentEngine === 'mongo' ? AiTopicDaily.find({ ...filter, topicSlug: { $in: PAGE_TOPICS } }).lean() : [],
+  ])
 
-  if (currentEngine !== 'mongo') {
-    return {
-      global: globalBudget,
-      today: { total: 0, gemini: 0, free: 0, cacheHitRate: 0, byFeature: {} },
-      series: dates.map((date) => ({ date, gemini: 0, free: 0, total: 0 })),
-      topTopics: [],
-      model: process.env.AI_GEMINI_MODEL || 'gemini-3.5-flash-lite',
-    }
-  }
-
-  const docs = await AiAnalyticsDaily.find({ date: { $in: dates } }).lean()
-  // The owner must approve a legacy-data purge separately. New analytics only
-  // expose public route categories and never store prompt excerpts.
-  const topicDocs = await AiTopicDaily.find({ date: { $in: dates }, topicSlug: /^page:/ })
-    .sort({ count: -1 })
-    .limit(20)
-    .lean()
-
-  const today = todayKey()
-  const todayDocs = docs.filter((doc) => doc.date === today && !doc.feature.includes(':page'))
-
-  let todayGemini = 0
-  let todayFree = 0
+  const daily = new Map(dates.map(date => [date, { date, gemini: 0, free: 0, total: 0 }]))
+  const today = daily.get(dates.at(-1))
   const byFeature = {}
 
-  for (const doc of todayDocs) {
+  for (const doc of docs) {
+    const day = daily.get(doc.date)
     const count = doc.count || 0
-    if (!byFeature[doc.feature]) {
-      byFeature[doc.feature] = { gemini: 0, free: 0, sources: {} }
-    }
-    byFeature[doc.feature].sources[doc.source] = count
-    if (doc.source === 'gemini') {
-      todayGemini += count
-      byFeature[doc.feature].gemini += count
-    } else if (FREE_SOURCES.has(doc.source)) {
-      todayFree += count
-      byFeature[doc.feature].free += count
+    const group = doc.source === 'gemini' ? 'gemini' : 'free'
+    day[group] += count
+    day.total += count
+    if (day === today) {
+      const feature = byFeature[doc.feature] ??= { gemini: 0, free: 0, sources: {} }
+      feature[group] += count
+      feature.sources[doc.source] = count
     }
   }
 
-  const todayTotal = todayGemini + todayFree
-  const cacheHitRate = todayTotal > 0 ? Math.round((todayFree / todayTotal) * 100) : 0
+  // Only public blog summaries can be reused. FAQ and static replies never check the cache.
+  const blog = byFeature['blog-explain']
+  const hits = (blog?.sources.cache || 0) + (blog?.sources.stored || 0)
+  const eligible = hits + (blog?.gemini || 0)
+  const cacheHitRate = eligible ? Math.round((hits / eligible) * 100) : 0
 
-  const series = dates.map((date) => {
-    const dayDocs = docs.filter((d) => d.date === date && !d.feature.includes(':page'))
-    let gemini = 0
-    let free = 0
-    for (const doc of dayDocs) {
-      if (doc.source === 'gemini') gemini += doc.count || 0
-      else if (FREE_SOURCES.has(doc.source)) free += doc.count || 0
-    }
-    return { date, gemini, free, total: gemini + free }
-  })
-
+  // Rank totals for the full range, not individual days.
   const topicMap = new Map()
   for (const doc of topicDocs) {
     const key = `${doc.feature}|${doc.topicSlug}`
@@ -129,14 +108,14 @@ export async function getAdminAiStats(rangeDays = 7) {
   return {
     global: globalBudget,
     today: {
-      total: todayTotal,
-      gemini: todayGemini,
-      free: todayFree,
+      total: today.total,
+      gemini: today.gemini,
+      free: today.free,
       cacheHitRate,
       byFeature,
     },
-    series,
+    series: [...daily.values()],
     topTopics,
-    model: process.env.AI_GEMINI_MODEL || 'gemini-3.5-flash-lite',
+    model: aiConfig.model,
   }
 }
