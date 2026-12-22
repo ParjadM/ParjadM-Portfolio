@@ -1,30 +1,100 @@
+.site-header {
+  background: color-mix(in srgb, var(--page-bg) 89%, transparent);
+  border-bottom: 1px solid var(--surface-border);
+  backdrop-filter: blur(18px);
+}
+
+.site-monogram {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.25rem;
+  height: 44px;
+  color: var(--contrast-text);
+}
+
+.site-monogram svg { width: 100%; }
+.site-monogram path:last-child { fill: var(--brand); }
+
+.desktop-header {
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+  height: var(--header-height);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.desktop-links,
+.desktop-controls,
+.desktop-visitors {
+  display: flex;
+  align-items: center;
+}
+
+.desktop-links { gap: clamp(1.375rem, 2.45vw, 2.75rem); }
+.desktop-controls { gap: .875rem; }
+.desktop-visitors {
+  gap: .5rem;
+  padding-right: 1.125rem;
+  border-right: 1px solid var(--surface-border);
+}
+
+.desktop-links :is(a, button) {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .375rem;
+  font-weight: 500;
+  font-size: 1rem;
+  color: var(--contrast-muted);
+  transition: color .2s;
+}
+
+.desktop-links :is(a, button)::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transition: transform .2s;
+}
+
+.desktop-links :is(a, button):hover,
+.desktop-links button[aria-expanded="true"] { color: var(--contrast-text); }
+
+.site-header .desktop-links :is([aria-current="page"], [data-more-active="true"]) {
+  background: transparent;
+  color: var(--brand);
+}
+
+.desktop-links :is([aria-current="page"], [data-more-active="true"])::after { transform: none; }
+
+.palette-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--surface-border);
+  border-radius: 50%;
+  background: var(--contrast-surface);
+  transition: color .2s, border-color .2s;
+}
+
+.palette-button:hover, .palette-button[aria-expanded="true"] {
+  color: var(--brand);
+  border-color: currentColor;
+}
+
 @media (max-width: 1023px) {
   .mobile-header {
-    padding-top: max(.75rem, env(safe-area-inset-top, 0px));
-    padding-left: max(var(--page-gutter, 1.125rem), env(safe-area-inset-left, 0px));
-    padding-right: max(var(--page-gutter, 1.125rem), env(safe-area-inset-right, 0px));
+    padding: max(.75rem, env(safe-area-inset-top, 0px)) var(--page-gutter) .75rem;
   }
 
-  .mobile-header-panel {
-    padding: .375rem .625rem;
-  }
-
-  .mobile-header-brand {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    margin-inline-start: .125rem;
-    border-radius: 50%;
-  }
-
-  .mobile-header-brand img {
-    width: 62px;
-    height: 62px;
-    max-width: none;
-  }
+  .site-monogram { width: 2.875rem; }
 
   .mobile-header .language-switcher a {
     min-height: 44px;
@@ -78,7 +148,7 @@
   .mobile-dock {
     position: fixed;
     z-index: 40;
-    inset-inline: .75rem;
+    inset-inline: max(.625rem, env(safe-area-inset-left, 0px)) calc(4.125rem + max(.75rem, env(safe-area-inset-right, 0px)));
     bottom: var(--compact-dock-bottom, .5rem);
     max-width: 35rem;
     height: var(--compact-dock-height, 4rem);
@@ -316,11 +386,8 @@
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-  .mobile-header-panel {
-    padding-inline: .75rem;
-  }
-
   .mobile-dock {
+    inset-inline: .75rem;
     max-width: min(35rem, calc(100% - 11rem));
   }
 

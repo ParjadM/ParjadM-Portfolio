@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Github } from '../components/ui/Icons.jsx';
 import { GlassCard } from '../components/ui/GlassCard.jsx';
+import { ProjectArtwork } from '../components/ui/ProjectArtwork.jsx';
 import { Reveal } from '../components/Reveal.jsx';
 import { useTranslation } from 'react-i18next';
 import { PageTransition } from '../components/ui/PageTransition.jsx';
@@ -88,7 +89,7 @@ export const ProjectsSection = ({ theme }) => {
                                 placeholder={placeholders[project.title]}
                                 wrapperClassName="w-full h-full"
                                 className="project-cover opacity-100 transition-transform duration-300"
-                            /> : <span aria-hidden="true" className="px-6 text-center font-semibold text-gray-300">{project.title}</span>}
+                            /> : <ProjectArtwork project={project} />}
                             <div aria-hidden="true" className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10 bg-gradient-to-t from-black/20 to-transparent" />
                         </div>
                         

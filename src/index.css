@@ -361,8 +361,8 @@ html, #root {
     --compact-dock-bottom: max(.5rem, env(safe-area-inset-bottom, 0px));
     --compact-dock-height: 4rem;
     --compact-dock-clearance: calc(var(--compact-dock-bottom) + var(--compact-dock-height) + .75rem);
-    --compact-chat-bottom: var(--compact-dock-clearance);
-    --compact-prompt-bottom: calc(var(--compact-chat-bottom) + 3.5rem + .75rem);
+    --compact-chat-bottom: calc(var(--compact-dock-bottom) + .25rem);
+    --compact-prompt-bottom: var(--compact-dock-clearance);
   }
   .site-shell .responsive-content {
     padding-top: calc(5rem + env(safe-area-inset-top, 0px));
@@ -381,7 +381,7 @@ html, #root {
   .project-actions a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 12px; background: rgb(255 255 255 / .05); }
   .site-shell .site-chat-launcher { inset: 0; }
   .site-chat-launcher .site-chat-trigger {
-    right: max(var(--page-gutter), env(safe-area-inset-right, 0px));
+    right: max(.75rem, env(safe-area-inset-right, 0px));
     bottom: var(--compact-chat-bottom);
   }
   .site-chat-launcher .site-chat-error {
@@ -399,10 +399,4 @@ html, #root {
 @media (hover: none) and (pointer: coarse) {
   .glass-card { backdrop-filter: blur(10px); }
   .glass-card > .pointer-events-none { display: none; }
-}
-@media (min-width: 768px) and (max-width: 1023px) {
-  .site-shell {
-    --compact-chat-bottom: calc(var(--compact-dock-bottom) + .25rem);
-    --compact-prompt-bottom: var(--compact-dock-clearance);
-  }
 }

@@ -40,6 +40,18 @@ test.describe('Critical journeys', () => {
     await expect(page.locator('body')).not.toContainText(/page not found|page introuvable/i)
   })
 
+  test('the home scroll link reaches localized featured projects with no CMS images', async ({ page }) => {
+    await page.route('**/api/projects?*', route => route.fulfill({ json: { projects: [] } }))
+    await page.goto('/fr')
+    await page.getByTestId('consent-reject-all').click()
+    await page.getByRole('link', { name: 'Défiler' }).click()
+    await expect(page.getByRole('heading', { name: 'Projets en vedette' })).toBeInViewport()
+    const demo = page.getByRole('main').getByRole('link', { name: 'Camera FX' })
+    await expect(demo).toHaveAttribute('href', '/fr/projects/cameraFx')
+    await demo.click()
+    await expect(page).toHaveURL(/\/fr\/projects\/cameraFx$/)
+  })
+
   test('projects index is reachable and lists content region', async ({ page }) => {
     await page.goto('/projects')
     await expect(page.locator('header').first()).toBeVisible()

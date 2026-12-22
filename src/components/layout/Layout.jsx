@@ -68,7 +68,7 @@ export const Layout = ({ themeId, setThemeId, cursorThemeId, setCursorThemeId, t
     // Manual SEO moved to SEO.jsx component on individual pages
 
     return (
-        <div data-theme={themeId} style={{ '--site-accent': getAccent(themeConfig.accentPrefix).hex }} className={`site-shell ${isFullscreenRoute ? '' : 'site-page-shell'} relative min-h-screen overflow-x-hidden font-sans transition-colors duration-500 ${
+        <div data-theme={themeId} style={{ '--site-accent': getAccent(themeConfig.accentPrefix).hex }} className={`site-shell ${isFullscreenRoute ? 'font-sans transition-colors duration-500' : 'site-page-shell'} relative min-h-screen overflow-x-hidden ${
             themeConfig.backgroundClass
         } ${!themeConfig.isDark ? 'light-mode text-gray-900' : 'text-white'} ${themeConfig.isTerminal ? 'terminal-mode' : ''}`}>
             <LocaleSync />
@@ -97,7 +97,7 @@ export const Layout = ({ themeId, setThemeId, cursorThemeId, setCursorThemeId, t
                 />
             )}
             
-            <main id="main-content" tabIndex={-1} className={`relative z-10 transition-all duration-500 ${!isFullscreenRoute ? 'responsive-content pt-[4.75rem] sm:pt-20 md:pt-24' : ''}`}>
+            <main id="main-content" tabIndex={-1} className={`relative z-10 ${isFullscreenRoute ? 'transition-all duration-500' : 'responsive-content pt-[4.75rem] sm:pt-20 md:pt-24'}`}>
                 <Routes location={location} key={location.pathname}>
                     {buildAppRouteElements(themeConfig.accentPrefix)}
                 </Routes>

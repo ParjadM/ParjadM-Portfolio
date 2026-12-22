@@ -103,15 +103,6 @@
 :is(.site-shell, .theme-popover).light-mode [class*="border-white/"] {
   border-color: rgba(15, 23, 42, 0.12);
 }
-.site-shell.light-mode header .glass-card {
-  background-color: rgba(255, 255, 255, 0.88);
-  border-color: rgba(15, 23, 42, 0.1);
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-}
-.site-shell.light-mode .mobile-header > .glass-card {
-  background-color: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
-}
 :is(.site-shell, .theme-popover).light-mode .mobile-dock {
   background: rgba(255, 255, 255, 0.95);
   border-color: rgba(15, 23, 42, 0.12);
@@ -132,8 +123,7 @@
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
 }
 .site-shell .theme-toast,
-.site-shell .mobile-dock,
-.site-shell .mobile-header > .glass-card {
+.site-shell .mobile-dock {
   background: var(--toast-bg);
   border-color: var(--toast-border);
 }
@@ -175,12 +165,9 @@
 .site-shell.light-mode .bg-clip-text {
   background-image: linear-gradient(100deg, #065f46, #115e59);
 }
-.site-shell.light-mode header nav a[aria-current="page"] {
+.site-shell.light-mode .mobile-header-links a[aria-current="page"] {
   color: #065f46;
   background-color: #d1fae5;
-}
-.site-shell.light-mode header img[alt="Logo"] {
-  filter: brightness(0);
 }
 .site-shell.light-mode .portrait-border {
   background-color: #f8fafc;
@@ -257,9 +244,6 @@
   color: #172033;
   background: #e9eef2;
 }
-.site-shell.terminal-mode header img[alt="Logo"] {
-  filter: sepia(100%) hue-rotate(80deg) saturate(400%) brightness(1.2);
-}
 /* Muted text must remain readable even when legacy utilities specify alpha. */
 .site-shell [class*="text-white/"] {
   color: var(--contrast-muted);
@@ -305,10 +289,6 @@
   -webkit-background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-}
-/* Keep header hover decoration from washing out small language labels. */
-.site-shell header .glass-card > div:not(:last-child) {
-  opacity: 0;
 }
 
 /* Theme-matched portaled popovers (Theme palette, More menu, Mobile sheet). */

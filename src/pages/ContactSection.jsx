@@ -235,10 +235,10 @@ export const ContactSection = ({ theme }) => {
                                             {method.icon}
                                         </div>
                                         <div className="ml-4 flex-1 min-w-0">
-                                            <h3 className="font-semibold text-white group-hover:text-white transition-colors duration-300">
+                                            <h3 className="font-semibold text-white">
                                                 {method.title}
                                             </h3>
-                                            <p className="text-sm text-gray-400 group-hover:text-gray-300 transition-colors duration-300">
+                                            <p className="text-sm text-gray-400">
                                                 {method.description}
                                             </p>
                                             <p className={`contact-method-value text-xs mt-1 truncate font-medium ${accent.text300Soft}`}>

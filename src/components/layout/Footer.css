@@ -16,7 +16,7 @@
 }
 
 .site-footer-inner {
-  max-width: 72rem;
+  max-width: var(--page-width);
   margin-inline: auto;
   padding: clamp(1.75rem, 4vw, 3rem) max(var(--page-gutter, 1.5rem), env(safe-area-inset-right, 0px)) 1rem max(var(--page-gutter, 1.5rem), env(safe-area-inset-left, 0px));
 }

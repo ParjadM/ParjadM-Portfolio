@@ -29,7 +29,6 @@ export default defineConfig({
           'assets/vendor-i18n-*.js',
           'assets/index-*.css',
           'assets/ParjadM-*.webp',
-          'assets/Logo-*.webp',
           'assets/outfit-*.woff2',
         ],
         globIgnores: [

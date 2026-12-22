@@ -2,8 +2,6 @@ import React, { useCallback, useState, useEffect, useLayoutEffect, useRef, useMe
 import { useLocation } from 'react-router-dom';
 import { Palette, Menu } from '../ui/Icons.jsx';
 import { Monitor, Newspaper, Film, Terminal, MessageSquare, Activity, Shield, ChevronDown, ChevronRight, X } from 'lucide-react';
-import { GlassCard } from '../ui/GlassCard.jsx';
-import Logo from '../../Images/Logo.webp';
 import {
     THEMES,
     THEME_TIME_ZONE_LABEL,
@@ -34,6 +32,18 @@ const THEME_SWATCHES = {
     'terminal': ['#040806', '#4ade80'],
 };
 
+function HomeLink() {
+    const { t } = useTranslation();
+    return (
+        <LocalizedLink to="/" className="site-monogram" aria-label={`Parjad Minooei — ${t('nav.Home')}`}>
+            <svg viewBox="0 0 58 32" fill="currentColor" aria-hidden="true">
+                <path fillRule="evenodd" d="M1 3h13a10 10 0 0 1 0 20H8v6H1zM8 9v8h5.5a4 4 0 0 0 0-8z" />
+                <path d="M20 29 29 3h6l5 14 6-14h6l5 26h-7l-2.4-14-5.7 14h-5L32 15l-4.6 14z" />
+            </svg>
+        </LocalizedLink>
+    );
+}
+
 export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCursorThemeId, theme, darkMode = true, isMobileMenuOpen, setIsMobileMenuOpen, onLanguageChange }) => {
     const accent = getAccent(theme);
     const { t } = useTranslation();
@@ -48,8 +58,6 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
     const [isMoreOpen, setIsMoreOpen] = useState(false);
     const [moreRect, setMoreRect] = useState(null);
     const moreTriggerRef = useRef(null);
-    const navLinksRef = useRef(null);
-    const [navIndicator, setNavIndicator] = useState(null);
     const visitors = useVisitorCount();
     const location = useLocation();
     const navItems = [
@@ -226,23 +234,6 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
         };
     }, [isMoreOpen]);
 
-    // Sliding indicator that follows the active desktop nav link.
-    useEffect(() => {
-        const update = () => {
-            const container = navLinksRef.current;
-            if (!container) return;
-            const active = container.querySelector('a[aria-current="page"], [data-more-active="true"]');
-            if (!active) {
-                setNavIndicator(null);
-                return;
-            }
-            setNavIndicator({ left: active.offsetLeft, width: active.offsetWidth });
-        };
-        update();
-        window.addEventListener('resize', update);
-        return () => window.removeEventListener('resize', update);
-    }, [location.pathname, t]);
-
     useEffect(() => {
         window.addEventListener(MOBILE_MENU_OPEN, showMobileMenu);
         return () => window.removeEventListener(MOBILE_MENU_OPEN, showMobileMenu);
@@ -392,140 +383,116 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
     );
 
     return (
-        <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <header className="site-header fixed top-0 left-0 right-0 z-50">
             <a href="#main-content" className="site-skip-link sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-20 focus:px-4 focus:py-3 focus:rounded">
                 {t('a11y.skipToContent')}
             </a>
 
             {/* Desktop Navigation */}
-            <nav className="hidden lg:flex container mx-auto px-6 py-4 justify-between items-center" aria-label={t('a11y.primaryNavigation')}>
-                <LocalizedLink to="/" className="text-2xl font-bold text-white tracking-wider inline-flex items-center transition-transform hover:scale-105">
-                    <img src={Logo} width="216" height="216" alt={`Parjad Minooei — ${t('nav.Home')}`} className="h-[4.5rem] w-auto drop-shadow-lg" />
-                </LocalizedLink>
-
-                <GlassCard className="!rounded-full border border-white/10 shadow-lg backdrop-blur-md" theme={theme}>
-                    <div className="flex items-center px-2 py-1.5">
-                        <div ref={navLinksRef} className="relative flex items-center space-x-1 pr-4 border-r border-white/10">
-                            {navIndicator && (
-                                <span
-                                    aria-hidden="true"
-                                    className={`absolute top-1/2 -translate-y-1/2 h-9 rounded-full transition-all duration-300 ease-out pointer-events-none ${accent.navIndicator}`}
-                                    style={{ left: navIndicator.left, width: navIndicator.width }}
-                                />
-                            )}
-                            {navItems.map(item => {
-                                const isItemActive = isActive(item.path);
-                                return (
-                                    <LocalizedLink
-                                        key={item.name}
-                                        to={item.path}
-                                        className={`relative z-10 px-3 xl:px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors duration-300 border border-transparent ${
-                                            isItemActive
-                                            ? accent.navActiveText
-                                            : 'text-gray-300 hover:text-white hover:bg-white/10'
-                                        }`}
-                                        aria-current={isItemActive ? 'page' : undefined}
-                                    >
-                                        {item.name}
-                                    </LocalizedLink>
-                                );
-                            })}
-                            <div className="relative">
-                                <button
-                                    ref={moreTriggerRef}
-                                    type="button"
-                                    onClick={openMore}
-                                    data-more-active={isMoreActive ? 'true' : undefined}
-                                    className={`relative z-10 flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 border border-transparent ${isMoreOpen ? 'bg-white/10 text-white shadow-inner' : isMoreActive ? accent.navActiveText : 'text-gray-300 hover:text-white hover:bg-white/10'}`}
-                                    aria-haspopup="menu"
-                                    aria-expanded={isMoreOpen}
-                                    aria-controls={isMoreOpen ? moreMenuId : undefined}
-                                    aria-label={t('a11y.moreMenu')}
-                                >
-                                    <span>{t('nav.More')}</span>
-                                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isMoreOpen ? 'rotate-180 text-white' : 'text-gray-400'}`} aria-hidden="true" />
-                                </button>
-                                {moreEl}
-                            </div>
-                        </div>
-
-                        <div className="flex items-center pl-4 space-x-3">
-                            {visitors !== null && (
-                                <div className="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/5 shadow-inner" title={t('a11y.uniqueVisitors')}>
-                                    <div className={`w-2 h-2 rounded-full animate-pulse ${accent.bgDot}`}></div>
-                                    <span className="text-gray-300 text-xs font-semibold tracking-wide whitespace-nowrap">
-                                        {t('nav.Visitors', { count: visitors })}
-                                    </span>
-                                </div>
-                            )}
-
-                            <LanguageSwitcher onLanguageChange={onLanguageChange} />
-
-                            <div className="relative">
-                                <button
-                                    ref={paletteTriggerRef}
-                                    type="button"
-                                    onClick={() => openPalette(paletteTriggerRef)}
-                                    className="p-2 rounded-full bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:bg-white/20 transition-all duration-300"
-                                    aria-label={t('a11y.themeMenu')}
-                                    aria-haspopup="menu"
-                                    aria-expanded={isPaletteOpen}
-                                    aria-controls={isPaletteOpen ? paletteMenuId : undefined}
-                                >
-                                    <Palette className="w-4 h-4" aria-hidden="true" />
-                                </button>
-                            </div>
-                        </div>
+            <nav className="desktop-header hidden lg:flex" aria-label={t('a11y.primaryNavigation')}>
+                <HomeLink />
+                <div className="desktop-links">
+                    {navItems.map(item => {
+                        const isItemActive = isActive(item.path);
+                        return (
+                            <LocalizedLink
+                                key={item.name}
+                                to={item.path}
+                                aria-current={isItemActive ? 'page' : undefined}
+                            >
+                                {item.name}
+                            </LocalizedLink>
+                        );
+                    })}
+                    <div className="relative">
+                        <button
+                            ref={moreTriggerRef}
+                            type="button"
+                            onClick={openMore}
+                            data-more-active={isMoreActive ? 'true' : undefined}
+                            aria-haspopup="menu"
+                            aria-expanded={isMoreOpen}
+                            aria-controls={isMoreOpen ? moreMenuId : undefined}
+                            aria-label={t('a11y.moreMenu')}
+                        >
+                            <span>{t('nav.More')}</span>
+                            <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isMoreOpen ? 'rotate-180 text-white' : 'text-gray-400'}`} aria-hidden="true" />
+                        </button>
+                        {moreEl}
                     </div>
-                </GlassCard>
+                </div>
+
+                <div className="desktop-controls">
+                    {visitors !== null && (
+                        <div className="desktop-visitors" title={t('a11y.uniqueVisitors')}>
+                            <div className={`w-2 h-2 rounded-full animate-pulse ${accent.bgDot}`}></div>
+                            <span className="text-gray-300 text-xs font-semibold tracking-wide whitespace-nowrap">
+                                {t('nav.Visitors', { count: visitors })}
+                            </span>
+                        </div>
+                    )}
+
+                    <LanguageSwitcher onLanguageChange={onLanguageChange} />
+
+                    <div className="relative">
+                        <button
+                            ref={paletteTriggerRef}
+                            type="button"
+                            onClick={() => openPalette(paletteTriggerRef)}
+                            className="palette-button"
+                            aria-label={t('a11y.themeMenu')}
+                            aria-haspopup="menu"
+                            aria-expanded={isPaletteOpen}
+                            aria-controls={isPaletteOpen ? paletteMenuId : undefined}
+                        >
+                            <Palette className="w-5 h-5" aria-hidden="true" />
+                        </button>
+                    </div>
+                </div>
             </nav>
 
             {/* Mobile & Tablet Navigation (< lg) */}
             <nav className="mobile-header lg:hidden" aria-label={t('a11y.primaryNavigation')}>
-                <GlassCard className="mobile-header-panel !rounded-full" theme={theme}>
-                    <div className="flex justify-between items-center gap-2">
-                        <LocalizedLink to="/" className="mobile-header-brand">
-                            <img src={Logo} width="216" height="216" alt={`Parjad Minooei — ${t('nav.Home')}`} />
-                        </LocalizedLink>
+                <div className="flex justify-between items-center gap-2">
+                    <HomeLink />
 
-                        <ul className="mobile-header-links hidden md:flex items-center gap-1">
-                            {navItems.map((item) => (
-                                <li key={item.path}>
-                                    <LocalizedLink to={item.path} aria-current={isActive(item.path) ? 'page' : undefined}>
-                                        {item.name}
-                                    </LocalizedLink>
-                                </li>
-                            ))}
-                        </ul>
+                    <ul className="mobile-header-links hidden md:flex items-center gap-1">
+                        {navItems.map((item) => (
+                            <li key={item.path}>
+                                <LocalizedLink to={item.path} aria-current={isActive(item.path) ? 'page' : undefined}>
+                                    {item.name}
+                                </LocalizedLink>
+                            </li>
+                        ))}
+                    </ul>
 
-                        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-                            <LanguageSwitcher onLanguageChange={onLanguageChange} />
-                            <button
-                                ref={mobilePaletteTriggerRef}
-                                type="button"
-                                onClick={() => openPalette(mobilePaletteTriggerRef)}
-                                className="mobile-header-control"
-                                aria-label={t('a11y.themeMenu')}
-                                aria-haspopup="menu"
-                                aria-expanded={isPaletteOpen}
-                                aria-controls={isPaletteOpen ? paletteMenuId : undefined}
-                            >
-                                <Palette className="size-5" aria-hidden="true" />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={showMobileMenu}
-                                className="mobile-header-control mobile-header-menu"
-                                aria-label={t('a11y.openMenu')}
-                                aria-expanded={isMobileMenuOpen}
-                                aria-haspopup="dialog"
-                                aria-controls={isMobileMenuOpen ? 'site-navigation-dialog' : undefined}
-                            >
-                                <Menu className="w-5 h-5" aria-hidden="true" />
-                            </button>
-                        </div>
+                    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                        <LanguageSwitcher onLanguageChange={onLanguageChange} />
+                        <button
+                            ref={mobilePaletteTriggerRef}
+                            type="button"
+                            onClick={() => openPalette(mobilePaletteTriggerRef)}
+                            className="mobile-header-control"
+                            aria-label={t('a11y.themeMenu')}
+                            aria-haspopup="menu"
+                            aria-expanded={isPaletteOpen}
+                            aria-controls={isPaletteOpen ? paletteMenuId : undefined}
+                        >
+                            <Palette className="size-5" aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={showMobileMenu}
+                            className="mobile-header-control mobile-header-menu"
+                            aria-label={t('a11y.openMenu')}
+                            aria-expanded={isMobileMenuOpen}
+                            aria-haspopup="dialog"
+                            aria-controls={isMobileMenuOpen ? 'site-navigation-dialog' : undefined}
+                        >
+                            <Menu className="w-5 h-5" aria-hidden="true" />
+                        </button>
                     </div>
-                </GlassCard>
+                </div>
 
                 {isMobileMenuOpen && typeof document !== 'undefined' && createPortal(
                     <div

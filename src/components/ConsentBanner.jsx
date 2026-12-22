@@ -54,44 +54,46 @@ export function ConsentBanner({ theme = 'emerald' }) {
           }}
           className="consent-banner-panel fixed bottom-24 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm lg:bottom-5 lg:right-24 rounded-2xl border p-4 shadow-2xl backdrop-blur-md transition-all"
         >
-          <div className="flex items-start justify-between gap-3">
-            <h2 className="text-sm font-semibold leading-snug" style={{ color: 'var(--contrast-text)' }}>
-              {t('consent.banner.title')}
-            </h2>
-            <button
-              type="button"
-              data-testid="consent-banner-close"
-              onClick={closeBanner}
-              aria-label={t('consent.banner.close')}
-              style={{ color: 'var(--contrast-muted)' }}
-              className="min-h-8 min-w-8 shrink-0 rounded-lg text-sm font-semibold hover:bg-white/10"
-            >
-              ×
-            </button>
+          <div className="consent-copy">
+            <div className="consent-heading flex items-start justify-between gap-3">
+              <h2 className="text-sm font-semibold leading-snug" style={{ color: 'var(--contrast-text)' }}>
+                {t('consent.banner.title')}
+              </h2>
+              <button
+                type="button"
+                data-testid="consent-banner-close"
+                onClick={closeBanner}
+                aria-label={t('consent.banner.close')}
+                style={{ color: 'var(--contrast-muted)' }}
+                className="min-h-8 min-w-8 shrink-0 rounded-lg text-sm font-semibold hover:bg-white/10"
+              >
+                ×
+              </button>
+            </div>
+
+            <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--contrast-muted)' }}>
+              {t('consent.banner.description')}{' '}
+              <LocalizedLink to="/privacy" className="underline underline-offset-2 hover:opacity-80">
+                {t('footer.privacy')}
+              </LocalizedLink>
+              {' · '}
+              <LocalizedLink to="/terms" className="underline underline-offset-2 hover:opacity-80">
+                {t('footer.terms')}
+              </LocalizedLink>
+            </p>
+
+            {state.gpcActive && (
+              <p
+                data-testid="consent-gpc-badge"
+                className="mt-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-medium"
+                style={{ color: 'var(--contrast-text)' }}
+              >
+                {t('consent.gpcNotice')}
+              </p>
+            )}
           </div>
 
-          <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--contrast-muted)' }}>
-            {t('consent.banner.description')}{' '}
-            <LocalizedLink to="/privacy" className="underline underline-offset-2 hover:opacity-80">
-              {t('footer.privacy')}
-            </LocalizedLink>
-            {' · '}
-            <LocalizedLink to="/terms" className="underline underline-offset-2 hover:opacity-80">
-              {t('footer.terms')}
-            </LocalizedLink>
-          </p>
-
-          {state.gpcActive && (
-            <p
-              data-testid="consent-gpc-badge"
-              className="mt-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-medium"
-              style={{ color: 'var(--contrast-text)' }}
-            >
-              {t('consent.gpcNotice')}
-            </p>
-          )}
-
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="consent-actions mt-3 grid grid-cols-2 gap-2">
             <button
               type="button"
               data-testid="consent-reject-all"
@@ -119,7 +121,7 @@ export function ConsentBanner({ theme = 'emerald' }) {
             data-testid="consent-customize"
             onClick={openPreferences}
             style={{ color: 'var(--contrast-accent)' }}
-            className="mt-2 min-h-11 w-full rounded-lg py-1.5 text-center text-xs font-medium underline underline-offset-2 hover:bg-white/5"
+            className="consent-customize mt-2 min-h-11 w-full rounded-lg py-1.5 text-center text-xs font-medium underline underline-offset-2 hover:bg-white/5"
           >
             {t('consent.actions.customize')}
           </button>
