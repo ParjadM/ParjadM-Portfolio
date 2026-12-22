@@ -1,17 +1,10 @@
-import { PUBLIC_STATIC_ROUTES } from '../../../src/config/publicRoutes.js'
 import { getClientIp, hashClientValue } from './clientIp.js'
 import { consumeRateLimit } from './rateLimit.js'
 
-const paths = new Set([...PUBLIC_STATIC_ROUTES.map(route => route.path), '/resume'])
+export { impressionPath, telemetryPath } from '../../../shared/telemetryPath.js'
+
 const oneMinute = 60_000
 const duplicatesFor = 3_000
-
-export function telemetryPath(value = '/') {
-  if (typeof value !== 'string' || value.length > 200) return null
-  const raw = value.split(/[?#]/, 1)[0].replace(/^\/fr(?=\/|$)/, '').replace(/\/$/, '') || '/'
-  if (paths.has(raw)) return raw
-  return /^\/blog\/[a-f0-9]{24}$/i.test(raw) ? raw.toLowerCase() : null
-}
 
 export function telemetryVisitor(value = '') {
   return typeof value === 'string' && (value === '' || /^[A-Za-z0-9_-]{16,64}$/.test(value)) ? value : null

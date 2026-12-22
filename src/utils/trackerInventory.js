@@ -55,14 +55,14 @@ export const TRACKER_INVENTORY = Object.freeze([
     },
   },
   {
-    name: 'verifiedVisitors, pwa_install_dismissed, parjadm_intro_seen',
+    name: 'verifiedImpressions, pwa_install_dismissed, parjadm_intro_seen',
     provider: 'parjadm.ca (First-party)',
     type: 'localStorage',
     category: 'preferences',
     duration: 'Persistent',
     purpose: {
-      en: 'Stores cached visitor count fallback, PWA install prompt dismissal, and intro state.',
-      fr: 'Conserve le repli du compteur de visites, l’état PWA et l’introduction.',
+      en: 'Stores the last confirmed impression count, PWA install prompt dismissal, and intro state.',
+      fr: 'Conserve le dernier nombre d’impressions confirmé, l’état PWA et l’introduction.',
     },
   },
   {

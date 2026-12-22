@@ -1,7 +1,7 @@
 import React, { useCallback, useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Palette, Menu } from '../ui/Icons.jsx';
-import { Monitor, Newspaper, Film, Terminal, MessageSquare, Activity, Shield, ChevronDown, ChevronRight, X } from 'lucide-react';
+import { Monitor, Newspaper, Film, Terminal, MessageSquare, Activity, Shield, ChevronDown, ChevronRight, Eye, X } from 'lucide-react';
 import {
     THEMES,
     THEME_TIME_ZONE_LABEL,
@@ -20,7 +20,7 @@ import { MOBILE_MENU_OPEN } from '../../utils/mobileMenuEvents.js';
 import { stripLocalePrefix } from '../../utils/i18nRouting.js';
 import { useSwipeDown } from '../../utils/useSwipeDown.js';
 import { useFocusTrap } from '../../utils/useFocusTrap.js';
-import { useVisitorCount } from '../../utils/useVisitorCount.js';
+import { useImpressionCount } from '../../utils/useImpressionCount.js';
 import { useMenuPopover } from '../../utils/useMenuPopover.js';
 import './ResponsiveNavigation.css';
 
@@ -58,7 +58,13 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
     const [isMoreOpen, setIsMoreOpen] = useState(false);
     const [moreRect, setMoreRect] = useState(null);
     const moreTriggerRef = useRef(null);
-    const visitors = useVisitorCount();
+    const impressions = useImpressionCount();
+    const impressionBadge = impressions !== null && (
+        <span className="site-impressions" title={t('a11y.impressions')}>
+            <Eye size={16} aria-hidden="true" />
+            {t('nav.Impressions', { count: impressions })}
+        </span>
+    );
     const location = useLocation();
     const navItems = [
         { name: t('nav.Home'), path: '/' },
@@ -423,14 +429,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                 </div>
 
                 <div className="desktop-controls">
-                    {visitors !== null && (
-                        <div className="desktop-visitors" title={t('a11y.uniqueVisitors')}>
-                            <div className={`w-2 h-2 rounded-full animate-pulse ${accent.bgDot}`}></div>
-                            <span className="text-gray-300 text-xs font-semibold tracking-wide whitespace-nowrap">
-                                {t('nav.Visitors', { count: visitors })}
-                            </span>
-                        </div>
-                    )}
+                    {impressionBadge}
 
                     <LanguageSwitcher onLanguageChange={onLanguageChange} />
 
@@ -551,12 +550,7 @@ export const Header = ({ setThemeId, currentThemeId, setCursorThemeId, currentCu
                                     ))}
                                 </div>
 
-                                {visitors !== null && (
-                                    <div className="site-menu-visitors flex items-center gap-2">
-                                        <div className={`size-2 rounded-full ${accent.bgDot}`} aria-hidden="true" />
-                                        <span>{t('nav.Visitors', { count: visitors })}</span>
-                                    </div>
-                                )}
+                                {impressionBadge}
 
                                 <div className="site-menu-settings">
                                     <div>

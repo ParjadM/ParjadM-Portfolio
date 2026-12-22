@@ -1,67 +1,64 @@
 import { useEffect, useState } from 'react'
 import { hasConsent } from './consentManager.js'
 
-const CACHE_KEY = 'verifiedVisitors'
-const VISIT_RECORDED = 'visitor-count:recorded'
-let memoryVerifiedVisitors = null
+const CACHE_KEY = 'verifiedImpressions'
+const VISIT_RECORDED = 'impression-count:recorded'
+let verifiedTotal = null
+
+function isCount(value) {
+  return Number.isSafeInteger(value) && value >= 0
+}
 
 export function applyRecordedVisit(data) {
-  const visitors = data?.uniqueVisitors
-  if (data?.ok === true && Number.isSafeInteger(visitors) && visitors >= 0) {
-    window.dispatchEvent(new CustomEvent(VISIT_RECORDED, { detail: visitors }))
+  if (data?.ok === true && !data.duplicate && isCount(data.pageviews)) {
+    window.dispatchEvent(new CustomEvent(VISIT_RECORDED, { detail: data.pageviews }))
   }
 }
 
-export function __resetVisitorCountMemory() {
-  memoryVerifiedVisitors = null
+export function __resetImpressionCountMemory() {
+  verifiedTotal = null
 }
 
 function readCachedCount() {
-  if (memoryVerifiedVisitors !== null) return memoryVerifiedVisitors
+  if (verifiedTotal !== null) return verifiedTotal
   if (!hasConsent('preferences')) return null
   try {
     const cached = localStorage.getItem(CACHE_KEY)
-    if (cached === null) return null
+    if (!cached || !/^\d+$/.test(cached)) return null
     const value = Number(cached)
-    return Number.isSafeInteger(value) && value >= 0 ? value : null
+    return isCount(value) ? value : null
   } catch { return null }
 }
 
-export function useVisitorCount() {
+export function useImpressionCount() {
   const [count, setCount] = useState(readCachedCount)
   useEffect(() => {
     const controller = new AbortController()
     let timer
     let pending = false
-    let visitVersion = 0
-    const updateCount = visitors => {
-      memoryVerifiedVisitors = visitors
-      setCount(visitors)
+    const updateCount = total => {
+      // A slow poll or a delayed POST response may predate the last confirmed pageview.
+      if (verifiedTotal !== null && total < verifiedTotal) return
+      verifiedTotal = total
+      setCount(total)
       if (hasConsent('preferences')) {
-        try { localStorage.setItem(CACHE_KEY, String(visitors)) } catch { /* Storage may be disabled. */ }
+        try { localStorage.setItem(CACHE_KEY, String(total)) } catch { /* Storage may be disabled. */ }
       }
     }
-    const onVisitRecorded = ({ detail: visitors }) => {
-      if (memoryVerifiedVisitors !== null && visitors < memoryVerifiedVisitors) return
-      visitVersion++
-      updateCount(visitors)
-    }
+    const onVisitRecorded = ({ detail }) => updateCount(detail)
     const refresh = async () => {
       if (pending || controller.signal.aborted) return
       pending = true
       clearTimeout(timer)
       let delay = 60_000
-      const requestedVersion = visitVersion
       try {
-        // Versioned URL avoids previously cached successful-looking fallback zeros.
-        const res = await fetch('/api/metrics?v=2', { cache: 'no-store', signal: controller.signal })
+        const res = await fetch('/api/metrics?v=3', { cache: 'no-store', signal: controller.signal })
         if (!res.ok) throw new Error('Metrics unavailable')
         const data = await res.json()
-        if (data.available !== true || !Number.isSafeInteger(data.uniqueVisitors) || data.uniqueVisitors < 0) {
+        if (data.available !== true || !isCount(data.pageviews)) {
           throw new Error('Unverified metrics')
         }
-        if (controller.signal.aborted || requestedVersion !== visitVersion) return
-        updateCount(data.uniqueVisitors)
+        if (!controller.signal.aborted) updateCount(data.pageviews)
       } catch {
         // Keep verified data; never turn an outage into a zero.
         delay = 10_000

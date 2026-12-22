@@ -66,7 +66,8 @@
     "Explore": "Explore",
     "Menu": "Menu",
     "More": "More",
-    "Visitors": "{{count}} Visitors"
+    "Impressions_one": "{{count, number}} Impression",
+    "Impressions_other": "{{count, number}} Impressions"
   },
   "language": {
     "label": "Language",
@@ -738,7 +739,7 @@
     "cursorThemes": "Cursor theme",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "uniqueVisitors": "Unique visitors",
+    "impressions": "Total recorded page views across the site",
     "routeAnnouncement": "Navigated to {{title}}"
   },
   "cursorThemes": {

@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { currentEngine } from '../db/index.js'
 import { Analytics, Visitor, AnalyticsDaily, VisitorDay, VisitorDayPath, DeviceStats, HourlyStats, AccessLog, WebVital } from '../db/mongo.js'
 import { parseUserAgent } from '../utils/userAgent.js'
-import { admitTelemetry, telemetryBucket, telemetryPath, telemetryVisitor } from '../utils/telemetry.js'
+import { admitTelemetry, impressionPath, telemetryBucket, telemetryPath, telemetryVisitor } from '../utils/telemetry.js'
 const router = Router()
 const vitalNames = ['CLS', 'INP', 'LCP', 'FCP', 'TTFB']
 
@@ -10,42 +10,39 @@ export function validateMetricsWrite(req, res, next) {
   const type = req.path.toLowerCase().replace(/\/$/, '')
   if (req.method !== 'POST' || !['/visit', '/vitals'].includes(type)) return next()
   const { name, value, path, visitorId } = req.body || {}
-  const safePath = telemetryPath(path)
+  const isVisit = type === '/visit'
+  const safePath = isVisit ? impressionPath(path) : telemetryPath(path)
   const safeVisitor = telemetryVisitor(visitorId)
   const validVital = vitalNames.includes(name) && typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 300_000
-  if (!safePath || safeVisitor === null || (type === '/vitals' && !validVital)) {
+  if (!safePath || safeVisitor === null || (isVisit ? !safeVisitor : !validVital)) {
     return res.status(400).json({ error: 'Invalid metrics submission' })
   }
   req.metricsWrite = { visitorId: safeVisitor, path: safePath }
   return next()
 }
 
-// POST /api/metrics/visit { visitorId?: string }
+function metricsUnavailable(res) {
+  return res.set('Cache-Control', 'no-store').status(503).json({ available: false, error: 'Metrics temporarily unavailable' })
+}
+
+// POST /api/metrics/visit { visitorId: string, path: string }
 router.post('/visit', async (req, res) => {
   try {
-    if (currentEngine !== 'mongo') {
-      res.setHeader('Cache-Control', 'no-store')
-      return res.status(503).json({ available: false, error: 'Metrics temporarily unavailable' })
-    }
+    if (currentEngine !== 'mongo') return metricsUnavailable(res)
 
     const { visitorId, path: requestPath } = req.metricsWrite
     const path = telemetryBucket(requestPath)
     const admission = await admitTelemetry(req, 'visit', visitorId, requestPath)
     if (admission === 0) return res.set('Retry-After', '60').status(429).json({ error: 'Too many requests' })
     if (admission === 2) return res.json({ ok: true, duplicate: true })
-    const today = new Date().toISOString().slice(0, 10)
+    const now = new Date()
+    const today = now.toISOString().slice(0, 10)
 
     // Stage 1: visitor uniqueness upserts (independent of each other)
     const [globalRes, dayRes, pathRes] = await Promise.all([
-      visitorId
-        ? Visitor.updateOne({ visitorId }, { $setOnInsert: { visitorId } }, { upsert: true })
-        : null,
-      visitorId
-        ? VisitorDay.updateOne({ date: today, visitorId }, { $setOnInsert: { date: today, visitorId } }, { upsert: true })
-        : null,
-      visitorId
-        ? VisitorDayPath.updateOne({ date: today, path, visitorId }, { $setOnInsert: { date: today, path, visitorId } }, { upsert: true })
-        : null,
+      Visitor.updateOne({ visitorId }, { $setOnInsert: { visitorId } }, { upsert: true }),
+      VisitorDay.updateOne({ date: today, visitorId }, { $setOnInsert: { date: today, visitorId } }, { upsert: true }),
+      VisitorDayPath.updateOne({ date: today, path, visitorId }, { $setOnInsert: { date: today, path, visitorId } }, { upsert: true }),
     ])
     const incUnique = globalRes?.upsertedCount > 0 ? 1 : 0
     const dayIncUnique = dayRes?.upsertedCount > 0 ? 1 : 0
@@ -54,7 +51,7 @@ router.post('/visit', async (req, res) => {
     // Parse User Agent manually or fallback to Unknown to prevent Vercel crashes
     const uaString = req.headers['user-agent'] || ''
     const { browser: browserName, os: osName } = parseUserAgent(uaString)
-    const currentHour = new Date().getHours()
+    const currentHour = now.getUTCHours()
 
     // Stage 2: all counter updates and the access log, in parallel
     const [updated] = await Promise.all([
@@ -87,10 +84,10 @@ router.post('/visit', async (req, res) => {
       }),
     ])
 
-    res.json({ ok: true, pageviews: updated?.pageviews || 0, uniqueVisitors: updated?.uniqueVisitors || 0 })
-  } catch (err) {
-    res.setHeader('Cache-Control', 'no-store')
-    res.status(503).json({ available: false, error: 'Metrics temporarily unavailable' })
+    if (!Number.isSafeInteger(updated?.pageviews) || updated.pageviews < 1) return metricsUnavailable(res)
+    res.json({ ok: true, pageviews: updated.pageviews, uniqueVisitors: updated.uniqueVisitors })
+  } catch {
+    return metricsUnavailable(res)
   }
 })
 
@@ -98,13 +95,12 @@ router.post('/visit', async (req, res) => {
 router.get('/', async (_req, res) => {
   try {
     res.setHeader('Cache-Control', 'no-store')
-    if (currentEngine !== 'mongo') return res.status(503).json({ available: false, error: 'Metrics temporarily unavailable' })
+    if (currentEngine !== 'mongo') return metricsUnavailable(res)
     const doc = await Analytics.findOne({ key: 'global' }).lean()
-    if (!doc) return res.status(503).json({ available: false, error: 'Metrics temporarily unavailable' })
+    if (!Number.isSafeInteger(doc?.pageviews) || doc.pageviews < 0) return metricsUnavailable(res)
     res.json({ available: true, pageviews: doc.pageviews, uniqueVisitors: doc.uniqueVisitors })
-  } catch (err) {
-    res.setHeader('Cache-Control', 'no-store')
-    res.status(503).json({ available: false, error: 'Metrics temporarily unavailable' })
+  } catch {
+    return metricsUnavailable(res)
   }
 })
 

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { useLocation, Routes } from 'react-router-dom';
 import { BackgroundBlobs } from '../ui/BackgroundBlobs.jsx';
 import { Header } from './Header.jsx';
@@ -10,9 +10,7 @@ import { Toast } from '../ui/Toast.jsx';
 import { OfflineBanner } from '../OfflineBanner.jsx';
 import { ChatbotLauncher } from '../ChatbotLauncher.jsx';
 import { NavigationEffects } from './NavigationEffects.jsx';
-import { getOrCreateVisitorId } from '../../utils/algorithmMemorizer/visitorId.js';
-import { getConsentState, getServerConsentState, subscribeConsent } from '../../utils/consentManager.js';
-import { applyRecordedVisit } from '../../utils/useVisitorCount.js';
+import { usePageImpression } from '../../utils/usePageImpression.js';
 
 const CustomCursor = lazy(() => import('../CustomCursor.jsx').then((m) => ({ default: m.CustomCursor })));
 const PwaInstallPrompt = lazy(() => import('../PwaInstallPrompt.jsx').then((m) => ({ default: m.PwaInstallPrompt })));
@@ -22,12 +20,11 @@ const ConsentBanner = lazy(() => import('../ConsentBanner.jsx'));
 import { getAccent } from '../../utils/themeTokens.js';
 import { getThemeConfig } from '../../utils/themeConfig.js';
 import { useReducedMotion } from '../../utils/useReducedMotion.js';
-import { isFullscreenPath, stripLocalePrefix } from '../../utils/i18nRouting.js';
+import { isFullscreenPath } from '../../utils/i18nRouting.js';
 
 export const Layout = ({ themeId, setThemeId, cursorThemeId, setCursorThemeId, toast, setToast }) => {
     const location = useLocation();
-    const consentState = useSyncExternalStore(subscribeConsent, getConsentState, getServerConsentState);
-    const analyticsAllowed = Boolean(consentState.categories?.analytics);
+    usePageImpression(location.pathname);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const themeConfig = getThemeConfig(themeId);
     const reducedMotion = useReducedMotion();
@@ -47,23 +44,6 @@ export const Layout = ({ themeId, setThemeId, cursorThemeId, setCursorThemeId, t
         mq.addEventListener('change', onChange);
         return () => mq.removeEventListener('change', onChange);
     }, []);
-
-    useEffect(() => {
-        if (!analyticsAllowed) return
-        try {
-            const path = stripLocalePrefix(location?.pathname || '/')
-            if (path.startsWith('/admin') || path === '/os' || path === '/cli') return
-            const vid = getOrCreateVisitorId()
-            if (!vid) return
-            fetch('/api/metrics/visit', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ visitorId: vid, path })
-            }).then(async (response) => {
-                if (response.ok) applyRecordedVisit(await response.json())
-            }).catch(() => {})
-        } catch {}
-    }, [location?.pathname, analyticsAllowed])
 
     // Manual SEO moved to SEO.jsx component on individual pages
 

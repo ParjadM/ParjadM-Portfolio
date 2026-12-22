@@ -15,7 +15,7 @@ test('homepage works with storage blocked and links to the featured demo', async
   await expect(page.getByRole('dialog')).toBeVisible()
 })
 
-test('visitor badge recovers from an outage without showing cached zero', async ({ page }) => {
+test('impression badge recovers from an outage without showing cached zero', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('cachedVisitors', '0'))
   let attempts = 0
   await page.route('**/api/metrics?*', route => {
@@ -25,9 +25,22 @@ test('visitor badge recovers from an outage without showing cached zero', async 
       : { json: { available: true, uniqueVisitors: 2034, pageviews: 10234 } })
   })
   await page.goto('/')
-  await expect(page.getByText('0 Visitors', { exact: true })).toHaveCount(0)
-  await expect(page.getByText(/2,?034 Visitors/).first()).toBeVisible({ timeout: 20000 })
+  await expect(page.getByText('0 Impressions', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('10,234 Impressions').first()).toBeVisible({ timeout: 20000 })
   expect(attempts).toBeGreaterThanOrEqual(2)
+})
+
+test('French mobile menu shows the localized lifetime impression count', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/api/metrics?*', route => route.fulfill({
+    json: { available: true, uniqueVisitors: 2034, pageviews: 10234 },
+  }))
+  await page.goto('/fr')
+  await page.getByTestId('consent-reject-all').click()
+  await page.getByRole('button', { name: 'Ouvrir le menu', exact: true }).click()
+  const badge = page.getByRole('dialog').getByText(/10\s234 impressions/)
+  await expect(badge).toBeVisible()
+  await expect(badge).toHaveAttribute('title', 'Nombre total de pages vues sur le site')
 })
 
 for (const type of ['projects', 'blog']) {

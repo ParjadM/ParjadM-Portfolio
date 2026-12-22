@@ -15,7 +15,7 @@ export const DEFAULT_CATEGORIES = Object.freeze({
 });
 
 export const PREFERENCE_STORAGE_KEYS = Object.freeze(
-  'i18nextLng,verifiedVisitors,portfolio_theme_id,portfolio_theme_manual,portfolio_theme_manual_est_day,portfolio_cursor_theme_id,pwa_install_dismissed,parjadm_intro_seen,os_wallpaper,os_theme,os_file_system,os_desktop_icons,os_windows,os_camera_photos,os_notepad_content,os_snake_highscore,parjadm_os_achievements,parjadm_os_session'.split(','),
+  'i18nextLng,verifiedVisitors,verifiedImpressions,portfolio_theme_id,portfolio_theme_manual,portfolio_theme_manual_est_day,portfolio_cursor_theme_id,pwa_install_dismissed,parjadm_intro_seen,os_wallpaper,os_theme,os_file_system,os_desktop_icons,os_windows,os_camera_photos,os_notepad_content,os_snake_highscore,parjadm_os_achievements,parjadm_os_session'.split(','),
 );
 
 export const PREFERENCE_SESSION_KEYS = Object.freeze(['os_booted']);

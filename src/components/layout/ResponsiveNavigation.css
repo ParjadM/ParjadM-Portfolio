@@ -28,15 +28,23 @@
 
 .desktop-links,
 .desktop-controls,
-.desktop-visitors {
+.site-impressions {
   display: flex;
   align-items: center;
 }
 
 .desktop-links { gap: clamp(1.375rem, 2.45vw, 2.75rem); }
 .desktop-controls { gap: .875rem; }
-.desktop-visitors {
+.site-impressions {
   gap: .5rem;
+  color: var(--contrast-muted);
+  font-size: .75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.site-impressions svg { color: var(--contrast-accent); }
+.desktop-controls .site-impressions {
   padding-right: 1.125rem;
   border-right: 1px solid var(--surface-border);
 }
@@ -300,14 +308,12 @@
     background-color: var(--menu-selection);
   }
 
-  .site-menu-visitors {
+  .site-menu .site-impressions {
     width: fit-content;
     margin-top: .875rem;
     padding: .375rem .625rem;
     border: 1px solid var(--toast-border);
     border-radius: 999px;
-    color: var(--contrast-muted);
-    font-size: .75rem;
   }
 
   .site-menu-settings {

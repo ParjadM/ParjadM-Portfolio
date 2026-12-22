@@ -43,9 +43,25 @@ test('first-party write policy preserves public reads and rejects external write
   const forbidden = await post('/api/Metrics/visit', { path: '/' }, external)
   assert.equal(forbidden.status, 403)
   assert.equal(forbidden.headers.get('access-control-allow-origin'), null)
-  const invalidRoute = await post('/api/metrics/visit', { path: '/unrecognized-page' })
+  const invalidRoute = await post('/api/metrics/visit', { path: '/unrecognized-page', visitorId: 'fixture-visitor-id-for-tests' })
   assert.equal(invalidRoute.status, 400)
   assert.equal(invalidRoute.headers.get('access-control-allow-origin'), base)
+  assert.equal(connect.mock.callCount(), 0)
+})
+
+test('impressions require an eligible public page and visitor ID before database access', async t => {
+  process.env.MONGODB_URI = 'mongodb://test.invalid/mock'
+  t.after(() => { delete process.env.MONGODB_URI })
+  const connect = t.mock.method(mongoose, 'connect', async () => {})
+  const { post } = await withServer(t)
+  for (const path of [undefined, '', '//', '?page=2', 'blog', '/fr/admin', '/os/', '/fr/cli', '/intro', '/resume', '/blog/missing']) {
+    const response = await post('/api/metrics/visit', { path, visitorId: 'fixture-visitor-id-for-tests' })
+    assert.equal(response.status, 400, String(path))
+  }
+  for (const visitorId of [undefined, '', 'short', null]) {
+    const response = await post('/api/metrics/visit', { path: '/', visitorId })
+    assert.equal(response.status, 400, String(visitorId))
+  }
   assert.equal(connect.mock.callCount(), 0)
 })
 
@@ -70,9 +86,20 @@ test('analytics records consented submissions and enforces limits when configure
     return lean({ count, windowStart: new Date() })
   })
   for (const model of [Visitor, VisitorDay, VisitorDayPath]) {
-    t.mock.method(model, 'updateOne', async () => ({ upsertedCount: 1 }))
+    const seen = new Set()
+    t.mock.method(model, 'updateOne', async filter => {
+      const key = JSON.stringify(filter)
+      const upsertedCount = seen.has(key) ? 0 : 1
+      seen.add(key)
+      return { upsertedCount }
+    })
   }
-  const globalUpdates = t.mock.method(Analytics, 'findOneAndUpdate', () => lean({ pageviews: 1, uniqueVisitors: 1 }))
+  const totals = { pageviews: 0, uniqueVisitors: 0 }
+  const globalUpdates = t.mock.method(Analytics, 'findOneAndUpdate', (_filter, { $inc }) => {
+    totals.pageviews += $inc.pageviews
+    totals.uniqueVisitors += $inc.uniqueVisitors
+    return lean({ ...totals })
+  })
   const preSeed = t.mock.method(Analytics, 'updateOne', async () => ({}))
   const dailyWrites = t.mock.method(AnalyticsDaily, 'bulkWrite', async () => ({}))
   const deviceWrites = t.mock.method(DeviceStats, 'bulkWrite', async () => ({}))
@@ -85,10 +112,14 @@ test('analytics records consented submissions and enforces limits when configure
   const first = await post('/api/metrics/visit', body)
   assert.equal(first.status, 200)
   assert.deepEqual(await first.json(), { ok: true, pageviews: 1, uniqueVisitors: 1 })
-  const next = await post('/api/metrics/visit', body)
-  assert.deepEqual(await next.json(), { ok: true, duplicate: true })
+  for (const path of [body.path, '/blog/0123456789ABCDEF01234567/?source=share#top']) {
+    const next = await post('/api/metrics/visit', { ...body, path })
+    assert.deepEqual(await next.json(), { ok: true, duplicate: true })
+  }
+  const anotherArticle = await post('/api/metrics/visit', { ...body, path: '/blog/0123456789abcdef01234568' })
+  assert.deepEqual(await anotherArticle.json(), { ok: true, pageviews: 2, uniqueVisitors: 1 })
 
-  const vital = { ...body, name: 'LCP', value: 35, rating: 'good' }
+  const vital = { path: '/fr/os', name: 'LCP', value: 35, rating: 'good' }
   const vitalResponse = await post('/api/metrics/vitals', vital)
   assert.equal(vitalResponse.status, 200)
 
@@ -100,12 +131,40 @@ test('analytics records consented submissions and enforces limits when configure
   }
 
   assert.equal(redisRequests, 0)
-  assert.equal(globalUpdates.mock.callCount(), 1)
+  assert.equal(globalUpdates.mock.callCount(), 2)
   assert.equal(preSeed.mock.callCount(), 0)
-  assert.equal(dailyWrites.mock.callCount(), 1)
-  assert.equal(deviceWrites.mock.callCount(), 1)
+  assert.equal(dailyWrites.mock.callCount(), 2)
+  assert.equal(deviceWrites.mock.callCount(), 2)
   assert.equal(vitalWrites.mock.callCount(), 1)
   assert.equal(dailyWrites.mock.calls[0].arguments[0][1].updateOne.filter.key, 'path:/blog')
+  const secondArticleBucket = dailyWrites.mock.calls[1].arguments[0][1].updateOne
+  assert.equal(secondArticleBucket.filter.key, 'path:/blog')
+  assert.deepEqual(secondArticleBucket.update.$inc, { pageviews: 1, uniqueVisitors: 0 })
+})
+
+test('incomplete analytics results cannot become a verified zero', async t => {
+  process.env.MONGODB_URI = 'mongodb://test.invalid/mock'
+  t.after(() => { delete process.env.MONGODB_URI })
+  t.mock.method(mongoose, 'connect', async () => {})
+  t.mock.method(RateLimit, 'findOneAndUpdate', () => lean({ count: 1, windowStart: new Date() }))
+  for (const model of [Visitor, VisitorDay, VisitorDayPath, HourlyStats]) {
+    t.mock.method(model, 'updateOne', async () => ({}))
+  }
+  t.mock.method(Analytics, 'findOneAndUpdate', () => lean(null))
+  t.mock.method(Analytics, 'findOne', () => lean({ uniqueVisitors: 1 }))
+  t.mock.method(AnalyticsDaily, 'bulkWrite', async () => ({}))
+  t.mock.method(DeviceStats, 'bulkWrite', async () => ({}))
+  t.mock.method(AccessLog, 'create', async () => ({}))
+  const { base, post } = await withServer(t)
+  const visit = await post('/api/metrics/visit', { path: '/fr', visitorId: 'fixture-visitor-id-for-tests' })
+  const read = await fetch(base + '/api/metrics')
+  for (const response of [visit, read]) {
+    assert.equal(response.status, 503)
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    const body = await response.json()
+    assert.equal(body.available, false)
+    assert.equal(body.pageviews, undefined)
+  }
 })
 
 test('contact delivery uses plain text and retains only a time-bounded copy', async t => {

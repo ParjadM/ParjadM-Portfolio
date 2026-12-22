@@ -4,6 +4,7 @@ const NON_ESSENTIAL_PREFIXES = [
   'visitorId',
   'i18nextLng',
   'verifiedVisitors',
+  'verifiedImpressions',
   'portfolio_theme',
   'portfolio_cursor_theme_id',
   'os_',
@@ -64,7 +65,7 @@ test.describe('Privacy & Consent Enforcement', () => {
     }));
     await page.route('**/api/metrics/visit', async (route) => {
       telemetryRequests.push({ method: route.request().method(), url: route.request().url() });
-      await route.fulfill({ json: { ok: true, uniqueVisitors: 2035, pageviews: 10235 } });
+      await route.fulfill({ json: { ok: true, uniqueVisitors: 2034, pageviews: 10235 } });
     });
     await page.route('**/api/algorithms/session', async (route) => {
       await route.fulfill({ status: 204, body: '' });
@@ -72,7 +73,7 @@ test.describe('Privacy & Consent Enforcement', () => {
 
     // 1. Reject All keeps non-essential trackers disabled across reload
     await page.goto('/');
-    await expect(page.getByText(/2,?034 Visitors/).first()).toBeVisible();
+    await expect(page.getByText('10,234 Impressions').first()).toBeVisible();
     await page.getByTestId('consent-reject-all').click();
     await expect(page.getByTestId('consent-banner')).toBeHidden();
 
@@ -111,7 +112,7 @@ test.describe('Privacy & Consent Enforcement', () => {
     await page.getByTestId('footer-cookie-settings').click();
     await page.getByTestId('consent-modal-accept-all').click();
     await expect.poll(() => telemetryRequests.length).toBe(1);
-    await expect(page.getByText(/2,?035 Visitors/).first()).toBeVisible();
+    await expect(page.getByText('10,235 Impressions').first()).toBeVisible();
 
     const afterAccept = await page.evaluate(() => ({
       visitorId: window.localStorage.getItem('visitorId'),
